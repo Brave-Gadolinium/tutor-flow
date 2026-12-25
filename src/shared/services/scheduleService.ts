@@ -30,6 +30,8 @@ export interface OneOffLessonInput {
   notes: string;
   participantCharges: ParticipantCharge[];
   status?: LessonStatus;
+  learningNodeId?: string | null;
+  lessonKind?: "regular" | "boss";
 }
 
 export interface RecurringLessonInput {
@@ -53,6 +55,8 @@ export interface OccurrenceUpdateInput {
   status: LessonStatus;
   isRegisteredInSelfEmployment?: boolean;
   participantCharges: ParticipantCharge[];
+  learningNodeId?: string | null;
+  lessonKind?: "regular" | "boss";
 }
 
 function createOccurrenceId(seriesId: string | null | undefined, occurrenceKey: string | null | undefined, fallbackId: string) {
@@ -91,6 +95,8 @@ function findParticipantsFromCharges(charges: ParticipantCharge[]) {
 export function normalizeLessonOverride(lesson: LessonOverride): LessonOverride {
   return {
     ...lesson,
+    learningNodeId: lesson.learningNodeId ?? null,
+    lessonKind: lesson.lessonKind === "boss" ? "boss" : "regular",
     isRegisteredInSelfEmployment:
       lesson.status === "completed" ? Boolean(lesson.isRegisteredInSelfEmployment) : false,
   };
@@ -112,6 +118,8 @@ export function createOverrideOccurrence(lesson: LessonOverride): LessonOccurren
     isRegisteredInSelfEmployment: normalizedLesson.isRegisteredInSelfEmployment,
     notes: normalizedLesson.notes,
     participantCharges: normalizedLesson.participantCharges,
+    learningNodeId: normalizedLesson.learningNodeId ?? null,
+    lessonKind: normalizedLesson.lessonKind === "boss" ? "boss" : "regular",
     seriesId: normalizedLesson.seriesId,
     occurrenceKey: normalizedLesson.occurrenceKey,
     recurringLessonId: normalizedLesson.seriesId,
@@ -136,6 +144,8 @@ function createRecurringOccurrence(
     isRegisteredInSelfEmployment: false,
     notes: lesson.notes,
     participantCharges: buildChargePreview(lesson.participantIds, students, lesson.durationMin),
+    learningNodeId: null,
+    lessonKind: "regular",
     seriesId: lesson.id,
     occurrenceKey,
     recurringLessonId: lesson.id,
@@ -258,6 +268,8 @@ export async function saveOneOffLesson(input: OneOffLessonInput) {
     isRegisteredInSelfEmployment: false,
     notes: input.notes,
     participantCharges: input.participantCharges,
+    learningNodeId: input.learningNodeId ?? existing?.learningNodeId ?? null,
+    lessonKind: input.lessonKind ?? existing?.lessonKind ?? "regular",
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
     seriesId: null,
@@ -285,6 +297,12 @@ export async function saveOccurrenceOverride(input: OccurrenceUpdateInput) {
           : false,
       notes: input.notes,
       participantCharges: input.participantCharges,
+      learningNodeId:
+        input.learningNodeId !== undefined
+          ? input.learningNodeId
+          : existing?.learningNodeId ?? input.occurrence.learningNodeId ?? null,
+      lessonKind:
+        input.lessonKind ?? existing?.lessonKind ?? input.occurrence.lessonKind ?? "regular",
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
       seriesId: null,
@@ -316,6 +334,12 @@ export async function saveOccurrenceOverride(input: OccurrenceUpdateInput) {
         : false,
     notes: input.notes,
     participantCharges: input.participantCharges,
+    learningNodeId:
+      input.learningNodeId !== undefined
+        ? input.learningNodeId
+        : existing?.learningNodeId ?? input.occurrence.learningNodeId ?? null,
+    lessonKind:
+      input.lessonKind ?? existing?.lessonKind ?? input.occurrence.lessonKind ?? "regular",
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
     seriesId: input.occurrence.seriesId ?? null,

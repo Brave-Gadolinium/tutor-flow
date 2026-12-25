@@ -1,7 +1,7 @@
 import { isAfter, parseISO } from "date-fns";
 import { useMemo } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { db } from "../../shared/db/appDb";
 import { formatCurrency } from "../../shared/lib/currency";
 import { formatDateTime } from "../../shared/lib/date";
@@ -72,6 +72,9 @@ export function StudentDetailPage() {
             <p className="section-copy">{student.contacts || "Контакты не заполнены"}</p>
           </div>
           <div className="button-row">
+            <Link className="ghost-button" to={`/teacher/students/${student.id}/learning`}>
+              Обучение
+            </Link>
             <button type="button" className="ghost-button" onClick={() => openStudentModal(student.id)}>
               Редактировать
             </button>

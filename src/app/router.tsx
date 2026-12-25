@@ -32,6 +32,41 @@ const AnalyticsPage = lazy(() =>
     default: module.AnalyticsPage,
   })),
 );
+const StudentHomePage = lazy(() =>
+  import("../pages/student/StudentHomePage").then((module) => ({
+    default: module.StudentHomePage,
+  })),
+);
+const CourseMapPage = lazy(() =>
+  import("../pages/student/CourseMapPage").then((module) => ({
+    default: module.CourseMapPage,
+  })),
+);
+const HomeworkPage = lazy(() =>
+  import("../pages/student/HomeworkPage").then((module) => ({
+    default: module.HomeworkPage,
+  })),
+);
+const AchievementsPage = lazy(() =>
+  import("../pages/student/AchievementsPage").then((module) => ({
+    default: module.AchievementsPage,
+  })),
+);
+const TeacherStudentLearningPage = lazy(() =>
+  import("../pages/teacher-learning/TeacherStudentLearningPage").then((module) => ({
+    default: module.TeacherStudentLearningPage,
+  })),
+);
+const TeacherCoursesPage = lazy(() =>
+  import("../pages/teacher-learning/TeacherCoursesPage").then((module) => ({
+    default: module.TeacherCoursesPage,
+  })),
+);
+const CourseEditorPage = lazy(() =>
+  import("../pages/teacher-learning/CourseEditorPage").then((module) => ({
+    default: module.CourseEditorPage,
+  })),
+);
 
 function withSuspense(node: ReactNode) {
   return (
@@ -69,6 +104,34 @@ export const router = createBrowserRouter([
       {
         path: "analytics",
         element: withSuspense(<AnalyticsPage />),
+      },
+      {
+        path: "student",
+        element: withSuspense(<StudentHomePage />),
+      },
+      {
+        path: "student/course/:courseId",
+        element: withSuspense(<CourseMapPage />),
+      },
+      {
+        path: "student/homework",
+        element: withSuspense(<HomeworkPage />),
+      },
+      {
+        path: "student/achievements",
+        element: withSuspense(<AchievementsPage />),
+      },
+      {
+        path: "teacher/students/:studentId/learning",
+        element: withSuspense(<TeacherStudentLearningPage />),
+      },
+      {
+        path: "teacher/courses",
+        element: withSuspense(<TeacherCoursesPage />),
+      },
+      {
+        path: "teacher/courses/:courseId",
+        element: withSuspense(<CourseEditorPage />),
       },
     ],
   },

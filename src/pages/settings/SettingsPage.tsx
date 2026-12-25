@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { db } from "../../shared/db/appDb";
 import { defaultSettings } from "../../entities/settings/model";
 import { exportJson, importJson } from "../../shared/services/backupService";
+import { seedDemoCourse } from "../../shared/services/courseService";
+import { useUiStore } from "../../app/stores/uiStore";
 import { EmptyState, PanelCard } from "../../shared/ui/components";
 
 const settingsSchema = z.object({
@@ -18,7 +21,16 @@ type SettingsFormValues = z.infer<typeof settingsSchema>;
 
 export function SettingsPage() {
   const settings = useLiveQuery(() => db.settings.get("app"), []);
+  const students = useLiveQuery(() => db.students.toArray(), []);
+  const learningRole = useUiStore((state) => state.learningRole);
+  const demoStudentId = useUiStore((state) => state.demoStudentId);
+  const setLearningRole = useUiStore((state) => state.setLearningRole);
+  const setDemoStudentId = useUiStore((state) => state.setDemoStudentId);
+  const navigate = useNavigate();
   const [importState, setImportState] = useState("");
+  const [importError, setImportError] = useState("");
+  const [demoMessage, setDemoMessage] = useState("");
+  const [demoBusy, setDemoBusy] = useState(false);
   const notificationPermission =
     typeof window !== "undefined" && "Notification" in window
       ? Notification.permission
@@ -57,9 +69,48 @@ export function SettingsPage() {
   }
 
   async function handleImport(file: File) {
-    const text = await file.text();
-    await importJson(text);
-    setImportState("Импорт завершен. Данные восстановлены.");
+    setImportState("");
+    setImportError("");
+    try {
+      const text = await file.text();
+      await importJson(text);
+      setImportState("Импорт завершен. Данные восстановлены.");
+    } catch (cause) {
+      setImportError(
+        cause instanceof Error
+          ? `Импорт не выполнен: ${cause.message}`
+          : "Импорт не выполнен: файл резервной копии повреждён или не поддерживается.",
+      );
+    }
+  }
+
+  const activeStudents = students ?? [];
+
+  function handleEnterStudentMode() {
+    if (!demoStudentId) {
+      setDemoMessage("Сначала выберите ученика из списка.");
+      return;
+    }
+    setLearningRole("student");
+    navigate("/student");
+  }
+
+  function handleEnterTeacherMode() {
+    setLearningRole("teacher");
+    navigate("/");
+  }
+
+  async function handleSeedDemoCourse() {
+    setDemoBusy(true);
+    setDemoMessage("");
+    try {
+      const course = await seedDemoCourse();
+      setDemoMessage(`Демо-курс готов: «${course.title}». Повторное нажатие не создаёт дубликат.`);
+    } catch (cause) {
+      setDemoMessage(cause instanceof Error ? `Не удалось создать курс: ${cause.message}` : "Не удалось создать демо-курс.");
+    } finally {
+      setDemoBusy(false);
+    }
   }
 
   return (
@@ -132,6 +183,70 @@ export function SettingsPage() {
       <PanelCard>
         <div className="section-header">
           <div>
+            <span className="eyebrow">Локальный MVP</span>
+            <h3 className="section-title">Демо-режим роли</h3>
+            <p className="section-copy">
+              Это не авторизация и не разграничение доступа: роль хранится только в этом браузере и нужна, чтобы посмотреть приложение глазами ученика. Игровые монеты не связаны с оплатами уроков.
+            </p>
+          </div>
+        </div>
+
+        <div className="stack-list">
+          <div className="role-demo-status">
+            <span className={`role-badge role-${learningRole}`}>
+              Сейчас: {learningRole === "student" ? "ученик (демо)" : "преподаватель"}
+            </span>
+            <button type="button" className="ghost-button" onClick={handleEnterTeacherMode}>
+              Режим преподавателя
+            </button>
+          </div>
+
+          <div className="field">
+            <label htmlFor="settings-demo-student">Демо-профиль ученика</label>
+            <select
+              id="settings-demo-student"
+              className="select"
+              value={demoStudentId}
+              onChange={(event) => setDemoStudentId(event.target.value)}
+            >
+              <option value="">— выберите ученика —</option>
+              {activeStudents.map((student) => (
+                <option key={student.id} value={student.id}>
+                  {student.name}
+                </option>
+              ))}
+            </select>
+            <span className="section-copy">
+              Профили учеников создаются автоматически при миграции. Если учеников ещё нет, сначала добавьте ученика в разделе «Ученики».
+            </span>
+          </div>
+
+          <div className="button-row">
+            <button
+              type="button"
+              className="button"
+              onClick={handleEnterStudentMode}
+              disabled={!demoStudentId}
+            >
+              Войти как ученик (демо)
+            </button>
+            <button
+              type="button"
+              className="ghost-button"
+              disabled={demoBusy}
+              onClick={() => void handleSeedDemoCourse()}
+            >
+              {demoBusy ? "Создаём…" : "Создать демо-курс"}
+            </button>
+          </div>
+
+          {demoMessage ? <p className="notice" role="status">{demoMessage}</p> : null}
+        </div>
+      </PanelCard>
+
+      <PanelCard>
+        <div className="section-header">
+          <div>
             <h3 className="section-title">Резервные копии</h3>
             <p className="section-copy">
               Экспортируйте данные в JSON и восстанавливайте их при необходимости.
@@ -171,7 +286,10 @@ export function SettingsPage() {
             </label>
           </div>
 
-          {importState ? <span className="tag success">{importState}</span> : null}
+          {importState ? <span className="tag success" role="status">{importState}</span> : null}
+          {importError ? (
+            <p className="error-text" role="alert">{importError}</p>
+          ) : null}
           <EmptyState
             title="Хранение локальное"
             description="Данные живут в браузере через IndexedDB, поэтому экспорт резервной копии лучше делать регулярно."

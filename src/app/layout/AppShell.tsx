@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../shared/db/appDb";
 import { ensureAppData } from "../../shared/db/bootstrap";
@@ -10,6 +10,7 @@ import { useUiStore } from "../stores/uiStore";
 import { LessonFormModal } from "../../features/lessons/LessonFormModal";
 import { LessonOccurrenceModal } from "../../features/lessons/LessonOccurrenceModal";
 import { StudentFormModal } from "../../features/students/StudentFormModal";
+import { RewardToastStack } from "../../features/learning/RewardToast";
 import { defaultSettings } from "../../entities/settings/model";
 import {
   getPendingSelfEmploymentBannerState,
@@ -38,13 +39,61 @@ const pageMeta: Record<string, { title: string; subtitle: string }> = {
     title: "Настройки",
     subtitle: "Напоминания, формат времени и резервные копии локальных данных.",
   },
+  "/student": {
+    title: "Мой профиль",
+    subtitle: "Персонаж, ближайший урок, следующий узел карты и активные задания.",
+  },
+  "/student/homework": {
+    title: "Домашние задания",
+    subtitle: "Что задано, сроки, статус проверки и обратная связь преподавателя.",
+  },
+  "/student/achievements": {
+    title: "Достижения и персонаж",
+    subtitle: "Открытые достижения и косметические предметы, купленные за монеты.",
+  },
+  "/teacher/courses": {
+    title: "Курсы и карты",
+    subtitle: "Учебные маршруты, узлы, награды и условия контрольных.",
+  },
 };
+
+function resolvePageMeta(pathname: string): { title: string; subtitle: string } {
+  if (pageMeta[pathname]) return pageMeta[pathname];
+  if (pathname.startsWith("/teacher/courses/")) {
+    return {
+      title: "Редактор курса",
+      subtitle: "Узлы карты, предварительные условия, уровни наград и условия боссов.",
+    };
+  }
+  if (pathname.startsWith("/teacher/students/") && pathname.endsWith("/learning")) {
+    return {
+      title: "Учебный профиль ученика",
+      subtitle: "Игровой прогресс, история наград, задания и журнал корректировок.",
+    };
+  }
+  if (pathname.startsWith("/student/course/")) {
+    return {
+      title: "Карта курса",
+      subtitle: "Текущий узел, доступные шаги и контрольные-боссы.",
+    };
+  }
+  return {
+    title: "Карточка ученика",
+    subtitle: "История уроков, долг и персональная ставка.",
+  };
+}
 
 export function AppShell() {
   const location = useLocation();
   const students = useLiveQuery(() => db.students.toArray(), []);
   const overrides = useLiveQuery(() => db.lessonOverrides.toArray(), []);
   const settings = useLiveQuery(() => db.settings.get("app"), []);
+  const learningRole = useUiStore((state) => state.learningRole);
+  const demoStudentId = useUiStore((state) => state.demoStudentId);
+  const demoProfile = useLiveQuery(
+    async () => (demoStudentId ? await db.studentProfiles.get(demoStudentId) : undefined),
+    [demoStudentId],
+  );
   const reminderBanners = useUiStore((state) => state.reminderBanners);
   const dismissReminderBanner = useUiStore((state) => state.dismissReminderBanner);
   const openStudentModal = useUiStore((state) => state.openStudentModal);
@@ -65,10 +114,8 @@ export function AppShell() {
     [overrides, students],
   );
 
-  const meta = pageMeta[location.pathname] ?? {
-    title: "Карточка ученика",
-    subtitle: "История уроков, долг и персональная ставка.",
-  };
+  const meta = resolvePageMeta(location.pathname);
+  const isStudentMode = learningRole === "student";
 
   const shouldRenderBannerStack =
     pendingSelfEmploymentLessons.length > 0 || reminderBanners.length > 0;
@@ -81,33 +128,74 @@ export function AppShell() {
           <div className="brand-mark">TF</div>
           <h1 className="brand-title">Tutor Flow</h1>
           <p className="brand-copy">
-            Личный центр управления занятиями, учениками и оплатами.
+            {isStudentMode
+              ? "Учебный режим: карта курса, задания и награды."
+              : "Личный центр управления занятиями, учениками и оплатами."}
           </p>
           <nav className="nav-list">
-            <SidebarLink
-              to="/"
-              label="Сегодня"
-              hint="фокус"
-              isActive={location.pathname === "/"}
-            />
-            <SidebarLink
-              to="/calendar"
-              label="Календарь"
-              hint="расписание"
-              isActive={location.pathname === "/calendar"}
-            />
-            <SidebarLink
-              to="/students"
-              label="Ученики"
-              hint={`${students?.length ?? 0} записей`}
-              isActive={location.pathname.startsWith("/students")}
-            />
-            <SidebarLink
-              to="/analytics"
-              label="Аналитика"
-              hint="доходы"
-              isActive={location.pathname === "/analytics"}
-            />
+            {isStudentMode ? (
+              <>
+                <SidebarLink
+                  to="/student"
+                  label="Мой профиль"
+                  hint="персонаж"
+                  isActive={location.pathname === "/student"}
+                />
+                {demoProfile?.currentCourseId ? (
+                  <SidebarLink
+                    to={`/student/course/${demoProfile.currentCourseId}`}
+                    label="Карта курса"
+                    hint="маршрут"
+                    isActive={location.pathname.startsWith("/student/course/")}
+                  />
+                ) : null}
+                <SidebarLink
+                  to="/student/homework"
+                  label="Домашние задания"
+                  hint="сдать работу"
+                  isActive={location.pathname === "/student/homework"}
+                />
+                <SidebarLink
+                  to="/student/achievements"
+                  label="Достижения"
+                  hint="достижения и магазин"
+                  isActive={location.pathname === "/student/achievements"}
+                />
+              </>
+            ) : (
+              <>
+                <SidebarLink
+                  to="/"
+                  label="Сегодня"
+                  hint="фокус"
+                  isActive={location.pathname === "/"}
+                />
+                <SidebarLink
+                  to="/calendar"
+                  label="Календарь"
+                  hint="расписание"
+                  isActive={location.pathname === "/calendar"}
+                />
+                <SidebarLink
+                  to="/students"
+                  label="Ученики"
+                  hint={`${students?.length ?? 0} записей`}
+                  isActive={location.pathname.startsWith("/students")}
+                />
+                <SidebarLink
+                  to="/teacher/courses"
+                  label="Курсы"
+                  hint="карты и боссы"
+                  isActive={location.pathname.startsWith("/teacher/courses")}
+                />
+                <SidebarLink
+                  to="/analytics"
+                  label="Аналитика"
+                  hint="доходы"
+                  isActive={location.pathname === "/analytics"}
+                />
+              </>
+            )}
             <SidebarLink
               to="/settings"
               label="Настройки"
@@ -120,22 +208,38 @@ export function AppShell() {
         <main className="main-panel">
           <section className="topbar">
             <div>
-              <p className="tag">{formatDateOnly(new Date())}</p>
+              <div className="topbar-meta">
+                <p className="tag">{formatDateOnly(new Date())}</p>
+                <span className={`role-badge role-${learningRole}`}>
+                  {isStudentMode ? "Роль: ученик (демо)" : "Роль: преподаватель"}
+                </span>
+                <Link className="role-switch-link" to="/settings">
+                  Сменить роль
+                </Link>
+              </div>
               <h2 className="headline">{meta.title}</h2>
               <p className="subtle">{meta.subtitle}</p>
             </div>
-            <div className="button-row">
-              <button type="button" className="ghost-button" onClick={() => openStudentModal()}>
-                Новый ученик
-              </button>
-              <button
-                type="button"
-                className="button"
-                onClick={() => openLessonModal({ defaultKind: "one-off" })}
-              >
-                Новый урок
-              </button>
-            </div>
+            {isStudentMode ? (
+              <div className="button-row">
+                <Link className="ghost-button" to="/student/homework">
+                  Мои задания
+                </Link>
+              </div>
+            ) : (
+              <div className="button-row">
+                <button type="button" className="ghost-button" onClick={() => openStudentModal()}>
+                  Новый ученик
+                </button>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => openLessonModal({ defaultKind: "one-off" })}
+                >
+                  Новый урок
+                </button>
+              </div>
+            )}
           </section>
 
           {shouldRenderBannerStack ? (
@@ -197,6 +301,7 @@ export function AppShell() {
       <StudentFormModal />
       <LessonFormModal />
       <LessonOccurrenceModal />
+      <RewardToastStack />
     </div>
   );
 }

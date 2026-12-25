@@ -37,6 +37,8 @@ export interface LessonOverride {
   updatedAt: string;
   seriesId?: string | null;
   occurrenceKey?: string | null;
+  learningNodeId?: string | null;
+  lessonKind?: "regular" | "boss";
 }
 
 export type LessonSource = "recurring" | "override" | "one-off";
@@ -51,6 +53,8 @@ export interface LessonOccurrence {
   isRegisteredInSelfEmployment: boolean;
   notes: string;
   participantCharges: ParticipantCharge[];
+  learningNodeId?: string | null;
+  lessonKind?: "regular" | "boss";
   seriesId?: string | null;
   occurrenceKey?: string | null;
   recurringLessonId?: string | null;
