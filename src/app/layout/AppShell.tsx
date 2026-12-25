@@ -91,7 +91,10 @@ export function AppShell() {
   const learningRole = useUiStore((state) => state.learningRole);
   const demoStudentId = useUiStore((state) => state.demoStudentId);
   const demoProfile = useLiveQuery(
-    async () => (demoStudentId ? await db.studentProfiles.get(demoStudentId) : undefined),
+    async () =>
+      demoStudentId
+        ? await db.studentProfiles.where("studentId").equals(demoStudentId).first()
+        : undefined,
     [demoStudentId],
   );
   const reminderBanners = useUiStore((state) => state.reminderBanners);
@@ -118,7 +121,7 @@ export function AppShell() {
   const isStudentMode = learningRole === "student";
 
   const shouldRenderBannerStack =
-    pendingSelfEmploymentLessons.length > 0 || reminderBanners.length > 0;
+    (!isStudentMode && pendingSelfEmploymentLessons.length > 0) || reminderBanners.length > 0;
 
   return (
     <div className="page-shell">
@@ -244,7 +247,7 @@ export function AppShell() {
 
           {shouldRenderBannerStack ? (
             <section className="banner-stack">
-              {pendingSelfEmploymentLessons.length ? (
+              {!isStudentMode && pendingSelfEmploymentLessons.length ? (
                 <div className="banner banner-warning">
                   <div style={{ flex: 1 }}>
                     <strong>Не все проведенные уроки внесены в Самозанятость</strong>
