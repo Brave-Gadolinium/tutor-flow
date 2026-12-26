@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../shared/db/appDb";
 import { useUiStore } from "../../app/stores/uiStore";
@@ -36,6 +36,13 @@ function txLabel(transaction: RewardTransaction): string {
 export function TeacherStudentLearningPage() {
   const { studentId } = useParams();
   const pushRewardToast = useUiStore((state) => state.pushRewardToast);
+  const setDemoStudentId = useUiStore((state) => state.setDemoStudentId);
+  const navigate = useNavigate();
+  const openStudentMap = (courseId: string) => {
+    if (!studentId) return;
+    setDemoStudentId(studentId);
+    navigate(`/student/course/${courseId}`);
+  };
   const [reviewing, setReviewing] = useState<HomeworkAssignment | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -207,7 +214,7 @@ export function TeacherStudentLearningPage() {
             <span className="eyebrow">Маршрут</span>
             <h3 className="section-title">Текущий курс и узлы</h3>
           </div>
-          {course ? <Link className="ghost-button" to={`/student/course/${course.id}`}>Открыть карту ученика</Link> : null}
+          {course ? <button type="button" className="ghost-button" onClick={() => openStudentMap(course.id)}>Открыть карту ученика</button> : null}
         </div>
         <div className="field-grid">
           <div className="field">

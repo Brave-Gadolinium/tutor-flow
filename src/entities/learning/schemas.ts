@@ -100,6 +100,13 @@ export const homeworkAssignmentSchema = z.object({
   reviewedAt: z.string().nullable(),
   createdAt: isoString,
   updatedAt: isoString,
+  /** Поля версии 4: старые резервные копии могут их не содержать. */
+  revision: z.number().int().min(1).optional(),
+  rewardRevision: z.number().int().min(0).nullable().optional(),
+  coinsAwarded: z.number().finite().nonnegative().optional(),
+  xpAwarded: z.number().finite().nonnegative().optional(),
+  rewardTier: z.enum(["low", "standard", "high"]).nullable().optional(),
+  submittedAt: isoString.nullable().optional(),
 });
 
 export const homeworkSubmissionSchema = z.object({
@@ -134,6 +141,10 @@ export const rewardTransactionSchema = z.object({
   reversalOfId: z.string().nullable(),
   createdBy: z.string(),
   createdAt: isoString,
+  levelBefore: z.number().int().min(1).nullable().optional(),
+  levelAfter: z.number().int().min(1).nullable().optional(),
+  idempotencyKey: z.string().nullable().optional(),
+  correctionKind: z.string().nullable().optional(),
 });
 
 export const achievementSchema = z.object({
@@ -157,9 +168,11 @@ export const characterItemSchema = z.object({
   id: z.string().min(1),
   code: z.string().min(1),
   title: z.string().min(1),
-  slot: z.enum(["avatar", "background", "badge", "frame"]),
+  slot: z.enum(["avatar", "background", "badge", "frame", "accessory"]),
   priceCoins: z.number().finite().nonnegative(),
   isActive: z.boolean(),
+  description: z.string().optional(),
+  icon: z.string().optional(),
 });
 
 export const studentInventoryItemSchema = z.object({

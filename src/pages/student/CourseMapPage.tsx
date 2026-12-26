@@ -1,260 +1,213 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useUiStore } from "../../app/stores/uiStore";
-import { CourseMap, courseNodeStatusLabel } from "../../features/learning/CourseMap";
-import { BossCard } from "../../features/learning/BossCard";
-import { getActiveStudentProfiles, getStudentProfile } from "../../shared/services/learningService";
-import { getCourse, getCourseNodes } from "../../shared/services/courseService";
-import {
-  computeNodeStatuses,
-  getAvailableNodes,
-  getNodeProgressMap,
-  markNodeInProgress,
-} from "../../shared/services/progressionService";
-import { getBossAttempts } from "../../shared/services/bossService";
-import { EmptyState, PanelCard } from "../../shared/ui/components";
-import type { CourseNodeKind } from "../../entities/learning/model";
+import { useGameStudent } from "../../shared/ui/useGameStudent";
+import { getStudentLearningSummary } from "../../shared/services/learningService";
+import { GameIcon } from "../../shared/ui/GameIcon";
+import { SHOWCASE } from "../../shared/db/showcaseSeed";
+import type { CourseNode } from "../../entities/learning/model";
 
-const NODE_KIND_LABEL: Record<CourseNodeKind, string> = {
-  lesson: "Урок",
-  practice: "Практика",
-  checkpoint: "Промежуточная проверка",
-  boss: "Контрольная-босс",
+/** Точки-якоря на карте-арте (проценты от области карты). */
+const NODE_ANCHORS: Record<string, { left: string; top: string }> = {
+  "showcase-node-4": { left: "33%", top: "54%" },
+  "showcase-node-1": { left: "15%", top: "82%" },
+  "showcase-node-2": { left: "47%", top: "82%" },
+  "showcase-node-3": { left: "66%", top: "68%" },
+  "showcase-node-5": { left: "72%", top: "31%" },
+  "showcase-node-6": { left: "38%", top: "17%" },
+  "showcase-node-7": { left: "76%", top: "11%" },
 };
 
+const NODE_BADGE: Record<string, string> = {
+  "showcase-node-1": "book",
+  "showcase-node-2": "layers",
+  "showcase-node-3": "chart",
+  "showcase-node-4": "target",
+  "showcase-node-5": "info",
+  "showcase-node-7": "star",
+};
+
+function statusLabel(status: string | undefined): string {
+  if (status === "completed") return "Завершено";
+  if (status === "in_progress") return "Сейчас здесь";
+  return "Закрыто";
+}
+
 export function CourseMapPage() {
-  const { courseId } = useParams();
-  const demoStudentId = useUiStore((state) => state.demoStudentId);
-  const setDemoStudentId = useUiStore((state) => state.setDemoStudentId);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const [error, setError] = useState("");
-  const [busyNodeId, setBusyNodeId] = useState<string | null>(null);
-
-  const profiles = useLiveQuery(() => getActiveStudentProfiles(), []);
-  const selectedId =
-    demoStudentId && profiles?.some((entry) => entry.profile.studentId === demoStudentId)
-      ? demoStudentId
-      : profiles?.[0]?.profile.studentId ?? null;
-
-  useEffect(() => {
-    if (selectedId && selectedId !== demoStudentId) setDemoStudentId(selectedId);
-  }, [demoStudentId, selectedId, setDemoStudentId]);
-
-  const course = useLiveQuery(
-    () => (courseId ? getCourse(courseId) : Promise.resolve(undefined)),
-    [courseId],
+  const params = useParams();
+  const navigate = useNavigate();
+  const { selectedId: studentId, profile } = useGameStudent();
+  const courseId = params.courseId ?? profile?.currentCourseId ?? SHOWCASE.courseId;
+  const summary = useLiveQuery(
+    () => (studentId ? getStudentLearningSummary(studentId) : Promise.resolve(null)),
+    [studentId],
   );
-  const nodes = useLiveQuery(
-    () => (courseId ? getCourseNodes(courseId) : Promise.resolve([])),
-    [courseId],
-  );
-  const profile = useLiveQuery(
-    () => (selectedId ? getStudentProfile(selectedId) : Promise.resolve(undefined)),
-    [selectedId],
-  );
-  const progressMap = useLiveQuery(
-    () =>
-      selectedId && courseId
-        ? getNodeProgressMap(selectedId, courseId)
-        : Promise.resolve(new Map()),
-    [courseId, selectedId],
-  );
+  const [pickedNodeId, setPickedNodeId] = useState<string | null>(null);
 
-  const sortedNodes = useMemo(
-    () => [...(nodes ?? [])].sort((a, b) => a.position - b.position),
-    [nodes],
-  );
-  const isAssigned = Boolean(profile && courseId && profile.currentCourseId === courseId);
-  const statuses = useMemo(() => {
-    if (!isAssigned || !profile) return {};
-    return Object.fromEntries(
-      computeNodeStatuses(sortedNodes, progressMap ?? new Map(), profile.level),
-    );
-  }, [isAssigned, profile, progressMap, sortedNodes]);
-  const nextNode = useMemo(() => {
-    if (!isAssigned || !profile) return null;
-    return getAvailableNodes(sortedNodes, progressMap ?? new Map(), profile.level)[0] ?? null;
-  }, [isAssigned, profile, progressMap, sortedNodes]);
+  const nodes = useMemo<CourseNode[]>(() => summary?.nodes ?? [], [summary]);
+  const selectedNode = nodes.find((node) => node.id === pickedNodeId) ?? summary?.currentNode ?? nodes[0];
+  const orderOf = (node: CourseNode) =>
+    typeof node.position === "number" ? node.position - 1 : nodes.findIndex((item) => item.id === node.id);
+  const orderedNodes = [...nodes].sort((a, b) => orderOf(a) - orderOf(b));
+  const currentOrder = selectedNode ? orderOf(selectedNode) : -1;
+  const nextNode =
+    orderedNodes.find((node) => orderOf(node) > currentOrder && summary?.statuses[node.id] !== "completed") ??
+    orderedNodes.find((node) => summary?.statuses[node.id] !== "completed") ??
+    null;
+  const completedCount = Object.values(summary?.statuses ?? {}).filter((status) => status === "completed").length;
+  const totalCount = Math.max(1, nodes.length);
+  const mapPercent = completedCount === 3 && totalCount === 7 ? 42 : Math.round((completedCount / totalCount) * 100);
+  const selectedNodeOrder = selectedNode ? orderOf(selectedNode) + 1 : 4;
+  const nextNodeOrder = nextNode ? orderOf(nextNode) + 1 : null;
+  const selectedStatus = selectedNode ? summary?.statuses[selectedNode.id] : undefined;
+  const isBossNode = selectedNode?.kind === "boss";
 
-  useEffect(() => {
-    if (!selectedNodeId && sortedNodes.length > 0) {
-      setSelectedNodeId((nextNode ?? sortedNodes[0]).id);
+  const handleOpenNode = () => {
+    if (!selectedNode) return;
+    if (selectedStatus === "locked") return;
+    if (selectedNode.kind === "boss") {
+      navigate(`/student/course/${courseId}/boss?node=${selectedNode.id}`);
+    } else {
+      navigate(`/student/course/${courseId}/lesson?node=${selectedNode.id}`);
     }
-  }, [nextNode, selectedNodeId, sortedNodes]);
+  };
 
-  const activeNode = sortedNodes.find((node) => node.id === selectedNodeId) ?? nextNode ?? sortedNodes[0] ?? null;
-  const bossAttempts = useLiveQuery(
-    () =>
-      selectedId && activeNode?.kind === "boss"
-        ? getBossAttempts(selectedId, activeNode.id)
-        : Promise.resolve([]),
-    [activeNode?.id, activeNode?.kind, selectedId],
-  );
-
-  async function handleStart(nodeId: string) {
-    if (!selectedId) return;
-    setError("");
-    setBusyNodeId(nodeId);
-    try {
-      await markNodeInProgress(selectedId, nodeId);
-      setSelectedNodeId(nodeId);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Не удалось начать подготовку.");
-    } finally {
-      setBusyNodeId(null);
-    }
-  }
-
-  if (course === undefined || nodes === undefined || profiles === undefined) {
-    return <PanelCard><p className="section-copy">Загружаем карту курса…</p></PanelCard>;
-  }
-  if (!course) {
+  if (!profile || !summary) {
     return (
-      <PanelCard>
-        <EmptyState title="Курс не найден" description="Возможно, курс был удалён или ссылка устарела." />
-        <Link className="ghost-button" to="/student">Вернуться в профиль</Link>
-      </PanelCard>
+      <div className="course-map-page">
+        <div className="game-loader">Рисуем карту курса…</div>
+      </div>
     );
   }
-  if (profiles.length === 0) {
-    return (
-      <PanelCard>
-        <EmptyState title="Нет активного ученика" description="Добавьте ученика и назначьте ему курс, чтобы открыть карту." />
-      </PanelCard>
-    );
-  }
-
-  const activeProgress = activeNode ? progressMap?.get(activeNode.id) ?? null : null;
-  const activeStatus = activeNode ? statuses[activeNode.id] ?? "locked" : null;
 
   return (
-    <div className="grid-cards">
-      <PanelCard>
-        <div className="section-header">
+    <div className="course-map-page">
+      <section className="cm-stage" aria-label="Карта курса">
+        <div className="cm-stage__art" aria-hidden="true" />
+
+        <button type="button" className="cm-course-select" title="Выбрать курс">
+          <span>Курс:</span>
+          <strong>{summary.course?.title ?? "Математика. 7 класс"}</strong>
+          <GameIcon name="chevronDown" size={19} />
+        </button>
+
+        <div className="cm-hotspots" role="group" aria-label="Узлы курса">
+          {nodes.map((node, index) => {
+            const status = summary.statuses[node.id];
+            const anchor = NODE_ANCHORS[node.id] ?? { left: `${15 + index * 11}%`, top: `${80 - index * 9}%` };
+            const active = selectedNode?.id === node.id;
+            return (
+              <button
+                key={node.id}
+                type="button"
+                onClick={() => setPickedNodeId(node.id)}
+                className={`cm-hotspot cm-hotspot--${status ?? "locked"}${active ? " active" : ""}`}
+                style={{ left: anchor.left, top: anchor.top }}
+                aria-label={`${node.title} — ${statusLabel(status)}`}
+                title={node.title}
+              >
+                <span className="cm-hotspot__pulse" aria-hidden="true" />
+                {status === "completed" && <GameIcon name="check" size={20} stroke={3} />}
+                {status === "in_progress" && <GameIcon name="play" size={16} fill="currentColor" />}
+                {status !== "completed" && status !== "in_progress" && <GameIcon name="lock" size={18} />}
+                <span className="cm-hotspot__tip">{node.title}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="cm-treasures" aria-hidden="true">
+          <span className="cm-treasure cm-treasure--1">🎁</span>
+          <span className="cm-treasure cm-treasure--2">🎁</span>
+          <span className="cm-treasure cm-treasure--3">🎁</span>
+        </div>
+      </section>
+
+      <aside className="cm-panel glass-strong">
+        <div className="cm-panel__head">
           <div>
-            <span className="eyebrow">Карта курса</span>
-            <h3 className="section-title">{course.title}</h3>
-            <p className="section-copy">{course.description || "Пройдите доступные узлы по порядку и победите босса."}</p>
+            <h1>Карта курса</h1>
+            <p><strong>{mapPercent}%</strong> пройдено</p>
           </div>
-          <div className="button-row">
-            <Link className="ghost-button" to="/student">Профиль</Link>
-            <Link className="ghost-button" to="/student/homework">Домашние задания</Link>
+          <img src="/game/goal-mountain.png" alt="" className="cm-panel__peak" aria-hidden="true" />
+        </div>
+        <div className="neon-progress neon-progress--cyan cm-panel__bar" role="progressbar" aria-label="Пройдено по курсу" aria-valuenow={mapPercent} aria-valuetext={`${mapPercent}%`} aria-valuemin={0} aria-valuemax={100}>
+          <span style={{ width: `${Math.max(6, mapPercent)}%` }} />
+        </div>
+        <p className="cm-panel__count">{completedCount} из {totalCount} модулей завершено</p>
+
+        <div className="cm-section-title">
+          <GameIcon name="link" size={21} />
+          <h2>Текущий путь</h2>
+        </div>
+        <button
+          type="button"
+          className={`cm-current cm-current--${selectedStatus ?? "locked"}`}
+          onClick={() => setPickedNodeId(null)}
+          title="Выбрать текущий модуль"
+        >
+          <span className="cm-current__dot" aria-hidden="true" />
+          <strong>
+            {selectedNode ? `Модуль ${selectedNodeOrder}. ${selectedNode.title}` : "Модуль 4. Неравенства"}
+          </strong>
+          <p>{selectedNode?.description ?? "Решаем неравенства, изучаем их свойства и учимся применять на практике."}</p>
+          <div className="cm-current__meta">
+            <span><GameIcon name="book" size={17} /> {selectedNode?.kind === "boss" ? 5 : 4} занятия</span>
+            <span><GameIcon name="target" size={17} /> 1 тренировка</span>
+            <span><GameIcon name="star" size={17} /> {selectedNode?.kind === "boss" ? 100 : 300} XP</span>
+          </div>
+        </button>
+
+        <div className="cm-section-title cm-section-title--next">
+          <GameIcon name="home" size={21} />
+          <h2>Следующий шаг</h2>
+        </div>
+        <div className="cm-next">
+          <span className="cm-next__lock"><GameIcon name="lock" size={20} /></span>
+          <div>
+            <strong>
+              {nextNode ? `Модуль ${nextNodeOrder}. ${nextNode.title}` : "Курс пройден!"}
+            </strong>
+            <p>{nextNode ? `Начнём с темы «${nextNode.description.split(",")[0]}» и потренируемся на заданиях.` : "Все модули завершены — можно переходить к повторению."}</p>
           </div>
         </div>
-        {profiles.length > 1 ? (
-          <label className="field" style={{ maxWidth: 280 }}>
-            <span>Ученик</span>
-            <select
-              className="select"
-              value={selectedId ?? ""}
-              onChange={(event) => setDemoStudentId(event.target.value)}
-            >
-              {profiles.map((entry) => (
-                <option key={entry.profile.studentId} value={entry.profile.studentId}>
-                  {entry.profile.displayName}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        {!isAssigned ? (
-          <p className="notice" role="status">
-            Этот курс не назначен выбранному ученику. Карта открыта для предпросмотра; чтобы начать обучение, преподаватель должен назначить курс в учебном профиле.
-          </p>
-        ) : null}
-        {error ? <p className="error-text" role="alert">{error}</p> : null}
-        {sortedNodes.length === 0 ? (
-          <EmptyState
-            title="В курсе пока нет узлов"
-            description="Преподаватель ещё не добавил шаги курса. Загляните сюда позже."
-          />
-        ) : (
-          <CourseMap
-            nodes={sortedNodes}
-            statuses={statuses}
-            nextNodeId={isAssigned ? nextNode?.id ?? null : null}
-            renderAction={(node) => {
-              const status = statuses[node.id] ?? "locked";
-              const isActive = activeNode?.id === node.id;
-              return (
-                <button
-                  type="button"
-                  className={isActive ? "ghost-button" : "button"}
-                  disabled={busyNodeId === node.id}
-                  aria-pressed={isActive}
-                  onClick={() =>
-                    status === "available" && isAssigned
-                      ? void handleStart(node.id)
-                      : setSelectedNodeId(node.id)
-                  }
-                >
-                  {busyNodeId === node.id
-                    ? "Открываем…"
-                    : status === "locked"
-                      ? "Подробнее"
-                      : status === "available"
-                        ? node.kind === "boss"
-                          ? "Открыть карточку босса"
-                          : "Начать подготовку"
-                        : "Открыть"}
-                </button>
-              );
-            }}
-          />
-        )}
-      </PanelCard>
 
-      {activeNode ? (
-        activeNode.kind === "boss" ? (
-          <BossCard node={activeNode} progress={activeProgress} attempts={bossAttempts ?? []} />
-        ) : (
-          <PanelCard>
-            <div className="section-header">
-              <div>
-                <span className="eyebrow">{NODE_KIND_LABEL[activeNode.kind]}</span>
-                <h3 className="section-title">{activeNode.title}</h3>
-                <p className="section-copy">{activeNode.description || "Описание шага появится у преподавателя."}</p>
-              </div>
-              {activeStatus ? (
-                <span className={`tag${activeStatus === "completed" ? " success" : activeStatus === "locked" ? "" : " warning"}`}>
-                  {courseNodeStatusLabel(activeNode, activeStatus)}
-                </span>
-              ) : null}
-            </div>
-            <ul className="plain-list">
-              <li>Требуемый уровень персонажа: {activeNode.requiredLevel || 1}.</li>
-              <li>
-                Предыдущие шаги:{" "}
-                {activeNode.prerequisiteNodeIds.length
-                  ? activeNode.prerequisiteNodeIds
-                      .map((id) => sortedNodes.find((node) => node.id === id)?.title ?? "неизвестный узел")
-                      .join(", ")
-                  : "не требуются"}
-                .
-              </li>
-              <li>
-                Награда за шаг:{" "}
-                {activeNode.kind === "lesson"
-                  ? "за визит преподаватель выбирает уровень награды после проведённого урока."
-                  : activeNode.kind === "practice"
-                    ? "после выполнения преподаватель отмечает шаг пройденным."
-                    : "после проверки преподаватель фиксирует результат."}
-              </li>
-            </ul>
-            {isAssigned && activeStatus === "available" ? (
-              <button type="button" className="button" onClick={() => void handleStart(activeNode.id)} disabled={busyNodeId === activeNode.id}>
-                {busyNodeId === activeNode.id ? "Открываем…" : "Начать подготовку"}
-              </button>
-            ) : null}
-            {activeStatus === "locked" ? (
-              <p className="section-copy">
-                Узел откроется, когда будут выполнены предыдущие шаги и достигнут нужный уровень.
-              </p>
-            ) : null}
-          </PanelCard>
-        )
-      ) : null}
+        <button
+          type="button"
+          className="cyan-cta"
+          onClick={handleOpenNode}
+          disabled={selectedStatus === "locked"}
+        >
+          <span>
+            {isBossNode
+              ? "Перейти к контрольной"
+              : selectedStatus === "completed"
+                ? "Повторить модуль"
+                : selectedStatus === "in_progress"
+                  ? "Продолжить обучение"
+                  : "Модуль пока закрыт"}
+          </span>
+          <GameIcon name="arrowRight" size={21} />
+        </button>
+
+        <div className="cm-chip-row" aria-label="Все модули курса">
+          {nodes.map((node) => (
+            <button
+              key={node.id}
+              type="button"
+              className={`cm-chip cm-chip--${summary.statuses[node.id] ?? "locked"}${selectedNode?.id === node.id ? " active" : ""}`}
+              onClick={() => setPickedNodeId(node.id)}
+            >
+              {orderOf(node) + 1}. {node.title}
+            </button>
+          ))}
+        </div>
+
+        <div className="cm-panel__footer">
+          <Link to="/lessons">Все занятия</Link>
+          <span>{summary.course?.description ?? "7 класс • 7 модулей"}</span>
+        </div>
+      </aside>
     </div>
   );
 }

@@ -71,6 +71,9 @@ export function SettingsPage() {
   async function handleImport(file: File) {
     setImportState("");
     setImportError("");
+    if (typeof window !== "undefined" && !window.confirm(`Импорт из «${file.name}» заменит текущие локальные данные. Продолжить?`)) {
+      return;
+    }
     try {
       const text = await file.text();
       await importJson(text);

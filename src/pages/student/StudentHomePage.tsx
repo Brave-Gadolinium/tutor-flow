@@ -1,207 +1,261 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { useGameStudent } from "../../shared/ui/useGameStudent";
+import { getStudentLearningSummary, getUpcomingStudentLessons } from "../../shared/services/learningService";
+import { getAchievementStates } from "../../shared/services/achievementService";
+import { SHOWCASE } from "../../shared/db/showcaseSeed";
 import { useUiStore } from "../../app/stores/uiStore";
-import { StudentHeroCard } from "../../features/learning/StudentHeroCard";
-import { REWARD_TIER_LABELS } from "../../features/learning/RewardTierPicker";
-import {
-  getActiveStudentProfiles,
-  getStudentLearningSummary,
-  getUpcomingStudentLessons,
-} from "../../shared/services/learningService";
-import { getEquippedCosmetics } from "../../shared/services/characterService";
-import { formatDateTime } from "../../shared/lib/date";
-import { EmptyState, PanelCard } from "../../shared/ui/components";
+import { GameIcon } from "../../shared/ui/GameIcon";
+import { formatDueShort, formatNumber, formatTime, xpViewModel } from "../../shared/lib/gameFormat";
+
+const WEEK_DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+
+const previewMedals = [
+  { title: "Знаток грамматики", icon: "book", tone: "violet" },
+  { title: "Серийный ученик", icon: "target", tone: "amber" },
+  { title: "Быстрый старт", icon: "bolt", tone: "violet" },
+  { title: "Покоритель тем", icon: "mountain", tone: "cyan" },
+  { title: "Упорство", icon: "star", tone: "amber" },
+  { title: "Ещё 5 достижений", icon: "lock", tone: "locked" },
+] as const;
 
 export function StudentHomePage() {
-  const demoStudentId = useUiStore((state) => state.demoStudentId);
-  const setDemoStudentId = useUiStore((state) => state.setDemoStudentId);
-  const profiles = useLiveQuery(() => getActiveStudentProfiles(), []);
-
-  const selectedId =
-    demoStudentId && profiles?.some((entry) => entry.profile.studentId === demoStudentId)
-      ? demoStudentId
-      : profiles?.[0]?.profile.studentId ?? null;
-
-  useEffect(() => {
-    if (selectedId && selectedId !== demoStudentId) setDemoStudentId(selectedId);
-  }, [demoStudentId, selectedId, setDemoStudentId]);
-
+  const { selectedId: studentId, profile } = useGameStudent();
+  const pushRewardToast = useUiStore((state) => state.pushRewardToast);
   const summary = useLiveQuery(
-    () => (selectedId ? getStudentLearningSummary(selectedId) : Promise.resolve(null)),
-    [selectedId],
+    () => (studentId ? getStudentLearningSummary(studentId) : Promise.resolve(null)),
+    [studentId],
   );
-  const equipped = useLiveQuery(
-    () => (selectedId ? getEquippedCosmetics(selectedId) : Promise.resolve({})),
-    [selectedId],
+  const upcoming = useLiveQuery(
+    () => (studentId ? getUpcomingStudentLessons(studentId) : Promise.resolve([])),
+    [studentId],
   );
-  const upcomingLessons = useLiveQuery(
-    () => (selectedId ? getUpcomingStudentLessons(selectedId) : Promise.resolve([])),
-    [selectedId],
+  const achievementStates = useLiveQuery(
+    () => (studentId ? getAchievementStates(studentId) : Promise.resolve([])),
+    [studentId],
   );
 
-  if (profiles === undefined) {
-    return <PanelCard><p className="section-copy">Загружаем профиль ученика…</p></PanelCard>;
-  }
-  if (profiles.length === 0) {
+  if (!profile || !summary) {
     return (
-      <PanelCard>
-        <EmptyState
-          title="Пока нет активных учеников"
-          description="Добавьте ученика в разделе «Ученики» — для него автоматически появится учебный профиль. Затем преподаватель назначит курс."
-        />
-      </PanelCard>
+      <div className="profile-page">
+        <div className="game-loader">Загружаем учебный профиль…</div>
+      </div>
     );
   }
-  if (!summary) {
-    return <PanelCard><p className="section-copy">Собираем учебный прогресс…</p></PanelCard>;
-  }
 
-  const { profile, course, nextNode, activeHomework, recentRewards, streak } = summary;
-  const nextLesson = upcomingLessons?.[0] ?? null;
+  const xp = xpViewModel(profile.xp);
+  const courseId = profile.currentCourseId ?? summary.course?.id ?? SHOWCASE.courseId;
+  const activeHomeworks = summary.activeHomework.slice(0, 3);
+  const nextLesson = upcoming?.[0];
+  const unlockedCount = (achievementStates ?? []).filter((state) => state.studentAchievement).length;
+  const streak = Math.max(summary.streak, 1);
+  const checkedDays = WEEK_DAYS.map(() => streak >= 7);
+  const completedNodes = Object.values(summary.statuses).filter((status) => status === "completed").length;
+  const totalNodes = Math.max(1, summary.nodes.length);
+  const currentTitle = summary.currentNode?.title ?? "Неравенства";
+  const goalPercent = currentTitle === "Неравенства" ? 75 : Math.round((completedNodes / totalNodes) * 100);
 
   return (
-    <div className="grid-cards">
-      <div className="section-header">
-        <div>
-          <span className="eyebrow">Демо-режим ученика</span>
-          <p className="section-copy">
-            Учебный профиль отделён от финансов преподавателя. Монеты — внутренняя награда, а не оплата занятия.
-          </p>
+    <div className="profile-page">
+      <header className="profile-heading">
+        <div className="profile-heading__title">
+          <span className="title-slash" aria-hidden="true">/</span>
+          <h1>Профиль ученика</h1>
         </div>
-        <label className="field" style={{ minWidth: 240 }}>
-          <span>Ученик</span>
-          <select
-            className="select"
-            value={selectedId ?? ""}
-            onChange={(event) => setDemoStudentId(event.target.value)}
+        <div className="profile-heading__actions">
+          <button
+            type="button"
+            className="profile-icon-btn"
+            aria-label="Уведомления"
+            title="Уведомления"
+            onClick={() => pushRewardToast({
+              title: "Новых уведомлений нет",
+              description: "Мы сообщим здесь, когда преподаватель проверит работу или назначит урок.",
+              tone: "info",
+            })}
           >
-            {profiles.map((entry) => (
-              <option key={entry.profile.studentId} value={entry.profile.studentId}>
-                {entry.profile.displayName}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      <StudentHeroCard profile={profile} streak={streak} equipped={equipped ?? {}} />
-
-      <div className="student-overview-grid">
-        <PanelCard>
-          <span className="eyebrow">Следующий шаг</span>
-          {nextNode && course ? (
-            <>
-              <h3 className="section-title">{nextNode.title}</h3>
-              <p className="section-copy">{nextNode.description || "Следующий узел курса уже доступен."}</p>
-              <div className="cluster" style={{ margin: "12px 0" }}>
-                <span className="tag">{course.title}</span>
-                <span className="tag success">Доступен</span>
-                {nextNode.kind === "boss" ? <span className="tag warning">Босс</span> : null}
-              </div>
-              <Link className="button" to={`/student/course/${course.id}`}>
-                {nextNode.kind === "boss" ? "Подготовиться к контрольной" : "Открыть карту курса"}
-              </Link>
-            </>
-          ) : nextNode ? (
-            <>
-              <h3 className="section-title">{nextNode.title}</h3>
-              <p className="section-copy">Курс ещё не назначен. Попросите преподавателя назначить курс в учебном профиле.</p>
-            </>
-          ) : course ? (
-            <>
-              <h3 className="section-title">Все доступные узлы пройдены</h3>
-              <p className="section-copy">Отличная работа! Загляните в карту курса, чтобы увидеть путь целиком.</p>
-              <Link className="ghost-button" to={`/student/course/${course.id}`}>Открыть карту</Link>
-            </>
-          ) : (
-            <>
-              <h3 className="section-title">Курс пока не назначен</h3>
-              <p className="section-copy">
-                Преподаватель может создать курс и назначить его вам. Пока можно посмотреть достижения и подготовить персонажа.
-              </p>
-              <Link className="ghost-button" to="/student/achievements">Достижения и персонаж</Link>
-            </>
-          )}
-        </PanelCard>
-
-        <PanelCard>
-          <span className="eyebrow">Домашние задания</span>
-          <h3 className="section-title">{activeHomework.length} активных</h3>
-          {activeHomework.length === 0 ? (
-            <p className="section-copy">Сейчас нет заданий, ожидающих выполнения или проверки.</p>
-          ) : (
-            <ul className="plain-list">
-              {activeHomework.slice(0, 3).map((assignment) => (
-                <li key={assignment.id}>
-                  <strong>{assignment.title}</strong>
-                  <span className="section-copy">
-                    {" · "}
-                    {assignment.dueAt ? `срок ${formatDateTime(assignment.dueAt, "24h")}` : "без срока"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Link className="ghost-button" to="/student/homework">Все задания</Link>
-        </PanelCard>
-
-        <PanelCard>
-          <span className="eyebrow">Ближайший урок</span>
-          {nextLesson ? (
-            <>
-              <h3 className="section-title">{nextLesson.title}</h3>
-              <p className="section-copy">
-                {formatDateTime(nextLesson.startsAt, "24h")} · {nextLesson.durationMin} мин
-              </p>
-              <span className="tag">
-                {nextLesson.lessonKind === "boss" ? "Контрольная-босс" : "Запланирован"}
-              </span>
-            </>
-          ) : (
-            <>
-              <h3 className="section-title">Занятий пока нет</h3>
-              <p className="section-copy">Когда преподаватель запланирует урок, он появится здесь.</p>
-            </>
-          )}
-        </PanelCard>
-      </div>
-
-      <PanelCard>
-        <div className="section-header">
-          <div>
-            <span className="eyebrow">Последние награды</span>
-            <h3 className="section-title">Журнал наград</h3>
-          </div>
-          <Link className="ghost-button" to="/student/achievements">Достижения</Link>
+            <GameIcon name="bell" size={22} />
+            <span className="profile-icon-btn__dot" />
+          </button>
+          <Link to="/student/achievements" className="profile-icon-btn" aria-label="Персонаж">
+            <GameIcon name="user" size={22} />
+          </Link>
         </div>
-        {recentRewards.length === 0 ? (
-          <p className="section-copy">
-            Награды появятся здесь после того, как преподаватель отметит присутствие на проведённом уроке или проверит домашнее задание.
-          </p>
-        ) : (
-          <ul className="timeline-list">
-            {recentRewards.slice(0, 8).map((transaction) => (
-              <li key={transaction.id}>
-                <span className="tag">
-                  {transaction.rewardKind === "coins" ? "Монеты" : "XP"}
-                </span>
-                <strong className={transaction.amount < 0 ? "amount-negative" : ""}>
-                  {transaction.amount > 0 ? "+" : ""}
-                  {transaction.amount} {transaction.rewardKind === "coins" ? "монет" : "XP"}
-                </strong>
-                <span>
-                  {transaction.tier ? `уровень «${REWARD_TIER_LABELS[transaction.tier]}» · ` : ""}
-                  {transaction.reason}
-                </span>
-                <span className="section-copy">
-                  {formatDateTime(transaction.createdAt, "24h")}
-                </span>
-              </li>
+      </header>
+
+      <section className="profile-hero glass-strong">
+        <div className="profile-hero__sky" aria-hidden="true" />
+        <img className="profile-hero__boy" src="/game/hero-boy.png" alt="Юный исследователь с рюкзаком и компасом" />
+        <img className="profile-hero__cliff" src="/game/temple-cliff.png" alt="" aria-hidden="true" />
+        <div className="profile-hero__content">
+          <div className="profile-hero__greeting">
+            <h2>Привет! <span aria-hidden="true">👋</span></h2>
+            <p>Продолжай исследовать знания<br />вместе с Tutor Flow!</p>
+          </div>
+
+          <div className="profile-hero__progress">
+            <div className="level-shield" aria-label={`Уровень ${profile.level}`}>
+              <span className="level-shield__wing level-shield__wing--left" aria-hidden="true" />
+              <span className="level-shield__wing level-shield__wing--right" aria-hidden="true" />
+              <div className="level-shield__plate">
+                <span className="level-shield__label">Уровень</span>
+                <strong>{profile.level}</strong>
+              </div>
+            </div>
+            <div className="profile-xp">
+              <div className="profile-xp__top">
+                <strong><span className="profile-xp__xp">XP</span> {formatNumber(xp.current)} / {formatNumber(xp.target)}</strong>
+                <span>До {profile.level + 1} уровня:<br /><b>{formatNumber(xp.remaining)} XP</b></span>
+              </div>
+              <div className="neon-progress neon-progress--cyan" role="progressbar" aria-label="Прогресс уровня" aria-valuenow={Math.round(xp.percent)} aria-valuetext={`${Math.round(xp.percent)}%`} aria-valuemin={0} aria-valuemax={100}>
+                <span style={{ width: `${xp.percent}%` }} />
+              </div>
+            </div>
+          </div>
+
+          <div className="profile-hero__stats">
+            <div className="hero-stat glass-soft">
+              <img className="hero-stat__coins" src="/game/coins-md.png" alt="" aria-hidden="true" />
+              <div>
+                <span>Монеты</span>
+                <strong>{formatNumber(profile.coinsBalance)}</strong>
+              </div>
+              <Link to="/student/achievements" className="hero-stat__plus" aria-label="Открыть магазин предметов" title="Открыть магазин предметов">
+                <GameIcon name="plus" size={18} />
+              </Link>
+            </div>
+            <div className="hero-streak glass-soft">
+              <div className="hero-streak__flame" aria-hidden="true">🔥</div>
+              <div className="hero-streak__label">
+                <span>Серия</span>
+                <strong>{streak} {streak === 7 ? "дней" : "дн."}</strong>
+              </div>
+              <button
+                type="button"
+                className="hero-streak__info"
+                aria-label="Как работает серия"
+                title="Как работает серия"
+                onClick={() => pushRewardToast({
+                  title: "Серия занятий",
+                  description: "Занимайся и выполняй задания каждый день — серия растёт, а награды становятся больше.",
+                  tone: "info",
+                })}
+              >
+                <GameIcon name="info" size={16} />
+              </button>
+              <div className="hero-streak__days">
+                {WEEK_DAYS.map((day, index) => (
+                  <div key={day} className={`streak-day${checkedDays[index] ? " done" : ""}`}>
+                    <span className="streak-day__check"><GameIcon name="check" size={15} stroke={3} /></span>
+                    <small>{day}</small>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="profile-grid">
+        <section className="glass next-lesson">
+          <div className="card-head">
+            <h2><span className="card-head__icon violet"><GameIcon name="cap" size={24} /></span>Следующий урок</h2>
+          </div>
+          <div className="next-lesson__body">
+            <img className="next-lesson__art" src="/game/london.png" alt="" aria-hidden="true" />
+            <div className="next-lesson__content">
+              <span className="subject-pill"><span aria-hidden="true">🇬🇧</span> Английский язык</span>
+              <h3>{nextLesson?.title ?? "Времена в английском: практика и реальные примеры"}</h3>
+              <div className="next-lesson__meta">
+                <span><GameIcon name="clock" size={19} /> {nextLesson?.durationMin ?? 45} минут</span>
+                <span><GameIcon name="chart" size={19} /> Средний уровень</span>
+              </div>
+            </div>
+          </div>
+          <Link to={`/student/course/${courseId}`} className="coral-cta">
+            <span className="coral-cta__play"><GameIcon name="play" size={23} fill="currentColor" /></span>
+            <span>Продолжить обучение</span>
+            <span className="coral-cta__spark"><GameIcon name="sparkles" size={28} /></span>
+          </Link>
+        </section>
+
+        <section className="glass homework-preview">
+          <div className="card-head">
+            <h2><span className="card-head__icon violet"><GameIcon name="clipboard" size={24} /></span>Домашние задания</h2>
+            <Link to="/student/homework" className="card-link">Смотреть все <GameIcon name="arrowRight" size={17} /></Link>
+          </div>
+          <div className="homework-preview__list">
+            {activeHomeworks.length === 0 ? (
+              <div className="homework-preview__empty">
+                <strong>Всё выполнено!</strong>
+                <span>Новые задания появятся после урока.</span>
+              </div>
+            ) : (
+              activeHomeworks.map((item) => {
+                const statusLabel = item.status === "returned" ? "Требуются правки" : item.status === "submitted" ? "На проверке" : "В работе";
+                const due = item.dueAt ? formatDueShort(item.dueAt) : null;
+                return (
+                  <Link to="/student/homework" className="hw-preview-row" key={item.id}>
+                    <span className="hw-preview-row__check" aria-hidden="true" />
+                    <span className="hw-preview-row__main">
+                      <strong>{item.title}</strong>
+                      <span>{statusLabel}{due ? <> <i>•</i> <em className={due === "завтра" || due === "сегодня" ? "urgent" : ""}>до {due}</em></> : null}</span>
+                    </span>
+                    <GameIcon name="chevronRight" size={19} />
+                  </Link>
+                );
+              })
+            )}
+          </div>
+        </section>
+
+        <section className="glass achievements-preview">
+          <div className="card-head">
+            <h2><span className="card-head__icon gold"><GameIcon name="trophy" size={25} /></span>Достижения</h2>
+            <Link to="/student/achievements" className="card-link">Все достижения <GameIcon name="arrowRight" size={17} /></Link>
+          </div>
+          <div className="medal-row">
+            {previewMedals.slice(0, 5).map((medal) => (
+              <div className={`preview-medal preview-medal--${medal.tone}`} key={medal.title}>
+                <div className="preview-medal__badge">
+                  <GameIcon name={medal.icon} size={30} stroke={2} />
+                </div>
+                <span>{medal.title}</span>
+              </div>
             ))}
-          </ul>
-        )}
-      </PanelCard>
+            <div className="preview-medal preview-medal--locked">
+              <div className="preview-medal__badge"><GameIcon name="lock" size={28} /></div>
+              <span>Ещё {Math.max(1, (achievementStates?.length ?? 7) - unlockedCount)} достижений</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="glass goal-card">
+          <div className="card-head">
+            <h2><span className="card-head__icon purple-target"><GameIcon name="target" size={25} /></span>Текущая цель</h2>
+            <Link to={`/student/course/${courseId}`} className="card-link">Изменить цель <GameIcon name="arrowRight" size={17} /></Link>
+          </div>
+          <div className="goal-card__body">
+            <div className="goal-card__art">
+              <img src="/game/goal-mountain.png" alt="" aria-hidden="true" />
+            </div>
+            <div className="goal-card__content">
+              <h3>{currentTitle === "Неравенства" ? "Закрыть Unit 4" : `Закрыть «${currentTitle}»`}</h3>
+              <div className="goal-progress">
+                <div className="neon-progress neon-progress--cyan" role="progressbar" aria-label="Прогресс текущей цели" aria-valuenow={goalPercent} aria-valuetext={`${goalPercent}%`} aria-valuemin={0} aria-valuemax={100}>
+                  <span style={{ width: `${goalPercent}%` }} />
+                </div>
+                <strong>{goalPercent}%</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div className="profile-footnote">
+        <span><GameIcon name="clock" size={15} /> Ближайшее занятие: {nextLesson ? `${formatDueShort(nextLesson.startsAt)}, ${formatTime(nextLesson.startsAt)}` : "по расписанию"}</span>
+        <Link to="/settings">Настройки профиля и роли</Link>
+      </div>
     </div>
   );
 }

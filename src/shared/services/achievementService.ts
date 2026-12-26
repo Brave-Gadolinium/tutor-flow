@@ -3,21 +3,38 @@ import { db } from "../db/appDb";
 import { createId } from "../lib/id";
 import { ACHIEVEMENTS } from "./learningCatalog";
 import { awardReward } from "./rewardService";
+import { calculateAttendanceStreaks } from "../lib/streak";
 
 async function ensureAchievementCatalog() {
   for (const achievement of ACHIEVEMENTS) {
-    if (!(await db.achievements.get(achievement.id))) {
+    const existing = await db.achievements.get(achievement.id);
+    if (!existing) {
       await db.achievements.put(achievement);
+    } else if ((existing.criteriaVersion ?? 1) < achievement.criteriaVersion) {
+      // Обновляем только устаревшие записи каталога, сохраняя пользовательские данные.
+      await db.achievements.put({ ...existing, ...achievement });
     }
   }
 }
 
 async function loadCriteriaFacts(studentId: string) {
-  const [profile, transactions, attempts] = await Promise.all([
+  const [profile, transactions, attempts, attendance] = await Promise.all([
     db.studentProfiles.where("studentId").equals(studentId).first(),
     db.rewardTransactions.where("studentId").equals(studentId).toArray(),
     db.bossAttempts.where("studentId").equals(studentId).toArray(),
+    db.lessonAttendances.where("studentId").equals(studentId).toArray(),
   ]);
+  const attendedLessonIds = [...new Set(attendance.map((entry) => entry.lessonOverrideId))];
+  const attendedLessons = (await db.lessonOverrides.bulkGet(attendedLessonIds)).filter(
+    (lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson),
+  );
+  const attendedLessonById = new Map(attendedLessons.map((lesson) => [lesson.id, lesson] as const));
+  const attendedStarts: string[] = [];
+  for (const entry of attendance) {
+    if (entry.status !== "present" && entry.status !== "late") continue;
+    const lesson = attendedLessonById.get(entry.lessonOverrideId);
+    if (lesson?.status === "completed") attendedStarts.push(lesson.startsAt);
+  }
   const reversals = new Set(
     transactions.filter((tx) => tx.reversalOfId).map((tx) => tx.reversalOfId as string),
   );
@@ -33,6 +50,7 @@ async function loadCriteriaFacts(studentId: string) {
   return {
     level: profile?.level ?? 1,
     lessonsAttended: lessonRewards.length,
+    longestLessonDayStreak: calculateAttendanceStreaks(attendedStarts).longest,
     homeworkReviewed: new Set(homeworkRewards.map((tx) => tx.sourceId)).size,
     homeworkRewardsStreak: homeworkRewards.length,
     bossesDefeated: attempts.filter((a) => a.result === "passed" || a.result === "passed_with_bonus").length,
@@ -49,7 +67,9 @@ export function checkAchievementCriterion(
     case "first_lesson":
       return facts.lessonsAttended >= 1;
     case "five_lessons":
-      return facts.lessonsAttended >= 5;
+      // Историческое имя кода сохранено для совместимости с уже сохранёнными достижениями.
+      // Награда «Серия 3 дня» выдаётся за три календарных дня занятий подряд.
+      return facts.longestLessonDayStreak >= 3;
     case "first_homework":
       return facts.homeworkReviewed >= 1;
     case "homework_streak_3":
@@ -79,6 +99,8 @@ export async function evaluateAchievements(studentId: string): Promise<StudentAc
       db.rewardTransactions,
       db.levelUpEvents,
       db.bossAttempts,
+      db.lessonAttendances,
+      db.lessonOverrides,
     ],
     async () => {
       const profile = await db.studentProfiles.where("studentId").equals(studentId).first();

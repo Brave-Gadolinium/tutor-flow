@@ -12,6 +12,7 @@ import type { LessonOccurrence } from "../../entities/lesson/model";
 import { db } from "../db/appDb";
 import { computeNodeStatuses, getAvailableNodes } from "./progressionService";
 import { getStudentOccurrences } from "./scheduleService";
+import { calculateAttendanceStreaks } from "../lib/streak";
 
 /**
  * Возвращает профиль обучения, создавая его для активного ученика при необходимости.
@@ -51,23 +52,18 @@ export async function getStudentProfile(studentId: string): Promise<StudentProfi
 export async function getStudentStreak(studentId: string): Promise<number> {
   const attendance = await db.lessonAttendances.where("studentId").equals(studentId).toArray();
   if (attendance.length === 0) return 0;
-  const lessons = await db.lessonOverrides.toArray();
+  const lessonIds = new Set(attendance.map((entry) => entry.lessonOverrideId));
+  const lessons = (await db.lessonOverrides.bulkGet([...lessonIds])).filter(
+    (lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson),
+  );
   const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson] as const));
-  const sorted = attendance
-    .filter((entry) => lessonById.has(entry.lessonOverrideId))
-    .sort((a, b) => {
-      const aStart = lessonById.get(a.lessonOverrideId)?.startsAt ?? "";
-      const bStart = lessonById.get(b.lessonOverrideId)?.startsAt ?? "";
-      return bStart.localeCompare(aStart);
-    });
-  let streak = 0;
-  for (const entry of sorted) {
+  const attendedStarts: string[] = [];
+  for (const entry of attendance) {
+    if (entry.status !== "present" && entry.status !== "late") continue;
     const lesson = lessonById.get(entry.lessonOverrideId);
-    if (!lesson || lesson.status !== "completed") continue;
-    if (entry.status === "present" || entry.status === "late") streak += 1;
-    else break;
+    if (lesson?.status === "completed") attendedStarts.push(lesson.startsAt);
   }
-  return streak;
+  return calculateAttendanceStreaks(attendedStarts).current;
 }
 
 export async function getUpcomingStudentLessons(studentId: string): Promise<LessonOccurrence[]> {

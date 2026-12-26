@@ -1,8 +1,10 @@
 import { useEffect, useMemo } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../shared/db/appDb";
 import { ensureAppData } from "../../shared/db/bootstrap";
+import { ensureShowcaseSeed } from "../../shared/db/showcaseSeed";
+import { GameShell } from "./GameShell";
 import { formatDateOnly, formatDateTime } from "../../shared/lib/date";
 import { SidebarLink } from "../../shared/ui/components";
 import { ReminderProvider } from "../providers/ReminderProvider";
@@ -104,7 +106,7 @@ export function AppShell() {
   const openOccurrenceModal = useUiStore((state) => state.openOccurrenceModal);
 
   useEffect(() => {
-    void ensureAppData();
+    void ensureAppData().then(() => ensureShowcaseSeed());
   }, []);
 
   const resolvedSettings = settings ?? defaultSettings;
@@ -116,6 +118,20 @@ export function AppShell() {
     () => getPendingSelfEmploymentBannerState(overrides ?? [], students ?? []),
     [overrides, students],
   );
+
+  const isGameRoute =
+    location.pathname === "/student" ||
+    location.pathname.startsWith("/student/") ||
+    location.pathname === "/lessons";
+  if (isGameRoute) {
+    return <GameShell />;
+  }
+
+  // Ученический демо-режим не должен открывать кабинет преподавателя.
+  // Это ограничение интерфейса, а не средство аутентификации.
+  if (learningRole === "student" && location.pathname !== "/settings") {
+    return <Navigate to="/student" replace />;
+  }
 
   const meta = resolvePageMeta(location.pathname);
   const isStudentMode = learningRole === "student";

@@ -386,6 +386,32 @@ describe("homeworkService", () => {
 });
 
 describe("bossService и достижения", () => {
+  it("не пропускает к боссу без записи прогресса, пока не выполнены предшественники", async () => {
+    const { course, boss } = await createGraph();
+    await createStudent("s-no-progress");
+    await assignCourse("s-no-progress", course.id);
+    // Воспроизводим неполный импорт/старую демо-базу: записи по боссу ещё нет.
+    await db.studentNodeProgress
+      .where("studentId")
+      .equals("s-no-progress")
+      .filter((p) => p.nodeId === boss.id)
+      .delete();
+
+    await expect(
+      recordBossResult({ studentId: "s-no-progress", nodeId: boss.id, result: "passed_with_bonus", createdBy: "teacher" }),
+    ).rejects.toThrow(/заблокирован/);
+
+    const profile = await db.studentProfiles.get("profile_s-no-progress");
+    expect(profile?.coinsBalance).toBe(0);
+    expect(profile?.xp).toBe(0);
+    expect(await db.bossAttempts.where("studentId").equals("s-no-progress").count()).toBe(0);
+    const bossTx = (await db.rewardTransactions.toArray()).filter((tx) => tx.source === "boss");
+    expect(bossTx).toHaveLength(0);
+    const progress = await db.studentNodeProgress
+      .where("studentId").equals("s-no-progress").filter((p) => p.nodeId === boss.id).first();
+    expect(progress?.status).toBe("locked");
+  });
+
   it("не позволяет превысить лимит попыток после поражений", async () => {
     const { course, start, branchA, branchB, boss } = await createGraph();
     await saveCourseNode({
