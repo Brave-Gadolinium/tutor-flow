@@ -178,3 +178,5 @@ export function GameShell() {
     </div>
   );
 }
+
+export const StudentShell = GameShell;
