@@ -6,6 +6,7 @@ import { createPool } from "./db/pool.js";
 import { sendJson } from "./http/json.js";
 import { getAuthenticatedUser, handleAuthRequest, HttpError } from "./auth/api.js";
 import { handleStudentRequest } from "./api/students.js";
+import { handleRewardRequest } from "./api/rewards.js";
 
 export interface ServerDependencies {
   config?: AppConfig;
@@ -61,6 +62,13 @@ async function handleRequest(
 
   if (await handleAuthRequest(request, response, pool, config, requestId)) return;
   if (await handleStudentRequest(
+    request,
+    response,
+    pool,
+    await getAuthenticatedUser(pool, request.headers.cookie),
+    requestId,
+  )) return;
+  if (await handleRewardRequest(
     request,
     response,
     pool,
