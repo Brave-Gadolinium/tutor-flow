@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { addDays, format, startOfDay, endOfDay } from "date-fns";
+import { addDays, endOfDay, format, isToday, isTomorrow, parseISO, startOfDay } from "date-fns";
+import { Link } from "react-router-dom";
 import { db } from "../../shared/db/appDb";
 import { getCalendarEventsForRange, saveOccurrenceOverride } from "../../shared/services/scheduleService";
 import { setLessonAttendance } from "../../shared/services/attendanceService";
@@ -12,10 +13,8 @@ import { formatLongDate, xpViewModel } from "../../shared/lib/gameFormat";
 import type { LessonOccurrence } from "../../entities/lesson/model";
 import { LessonCompletionModal } from "./LessonCompletionModal";
 
-const MONTHS_REVIEW = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
-
 export function LessonsPage() {
-  const [dayOffset, setDayOffset] = useState(0);
+  const [day, setDay] = useState(() => startOfDay(new Date()));
   const [modalTarget, setModalTarget] = useState<{ lessonId: string; studentId: string } | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
   const pushRewardToast = useUiStore((state) => state.pushRewardToast);
@@ -23,12 +22,8 @@ export function LessonsPage() {
   const isStudentView = learningRole === "student";
   const { selectedId, profile, setStudent } = useGameStudent();
 
-  const day = useMemo(() => {
-    const date = new Date();
-    date.setDate(date.getDate() + dayOffset);
-    return date;
-  }, [dayOffset]);
   const dayKey = format(day, "yyyy-MM-dd");
+  const dayLabel = isToday(day) ? "Сегодня" : isTomorrow(day) ? "Завтра" : formatLongDate(day);
 
   const events = useLiveQuery(async () => {
     const list = await getCalendarEventsForRange({ start: startOfDay(day), end: endOfDay(day) });
@@ -80,30 +75,40 @@ export function LessonsPage() {
   const xp = summary ? xpViewModel(summary.profile.xp) : null;
   const doneCount = (events ?? []).filter((event) => event.status === "completed").length;
 
+  function handleDateChange(value: string) {
+    if (!value) return;
+    const nextDay = parseISO(`${value}T00:00:00`);
+    if (!Number.isNaN(nextDay.getTime())) setDay(startOfDay(nextDay));
+  }
+
   return (
     <div className="lessons-page">
       <header className="lessons-head">
         <h1>Мои уроки</h1>
         <div className="lessons-head__controls">
-          <button type="button" className="lessons-arrow" aria-label="Предыдущий день" onClick={() => setDayOffset((value) => value - 1)}>
+          <button type="button" className="lessons-arrow" aria-label="Предыдущий день" onClick={() => setDay((value) => addDays(value, -1))}>
             <GameIcon name="arrowLeft" size={21} />
           </button>
-          <button type="button" className="lessons-arrow" aria-label="Следующий день" onClick={() => setDayOffset((value) => value + 1)}>
+          <button type="button" className="lessons-arrow" aria-label="Следующий день" onClick={() => setDay((value) => addDays(value, 1))}>
             <GameIcon name="arrowRight" size={21} />
           </button>
-          <button type="button" className="lessons-date" onClick={() => setDayOffset(0)}>
-            {dayOffset === 0 ? "Сегодня" : dayOffset === 1 ? "Завтра" : format(day, "d MMMM", { locale: undefined }).replace(/[а-я]+/i, (month) => month)}
-            {", "}
-            {day.getDate()} {MONTHS_REVIEW[day.getMonth()]}
-            <GameIcon name="chevronDown" size={18} />
-          </button>
+          <label className="lessons-date">
+            <span>{dayLabel}</span>
+            <input
+              className="lessons-date__input"
+              type="date"
+              value={dayKey}
+              aria-label="Выбрать дату уроков"
+              onChange={(event) => handleDateChange(event.target.value)}
+            />
+          </label>
         </div>
       </header>
 
       <div className="lessons-layout">
         <section className="lessons-day glass">
           <div className="lessons-day__head">
-            <h2>{dayOffset === 0 ? "Сегодня" : dayOffset === 1 ? "Завтра" : format(day, "d MMMM")}</h2>
+            <h2>{dayLabel}</h2>
             <span>{events?.length ?? 0} {events?.length === 1 ? "урок" : "уроков"} · {doneCount} проведено</span>
           </div>
           <div className="lessons-day__list">
@@ -134,9 +139,9 @@ export function LessonsPage() {
                   </span>
                   <div className="lesson-row__actions">
                     {!isStudentView && belongsToSelected && (
-                      <button type="button" className="lesson-row__view" onClick={() => setStudent(studentId)}>
-                        Мой профиль
-                      </button>
+                      <Link className="lesson-row__view" to={`/students/${studentId}`}>
+                        Карточка ученика
+                      </Link>
                     )}
                     {!isStudentView && !cancelled ? (
                       completed ? (
