@@ -1,12 +1,18 @@
 import type { Achievement, StudentAchievement } from "../../entities/learning/model";
 import { db } from "../db/appDb";
 import { createId } from "../lib/id";
-import { ACHIEVEMENTS } from "./learningCatalog";
 import { awardReward } from "./rewardService";
 import { calculateAttendanceStreaks } from "../lib/streak";
 
-async function ensureAchievementCatalog() {
-  for (const achievement of ACHIEVEMENTS) {
+type AchievementCatalogEntry = (typeof import("./learningCatalog"))["ACHIEVEMENTS"][number];
+
+async function loadAchievementCatalog(): Promise<AchievementCatalogEntry[]> {
+  const { ACHIEVEMENTS } = await import("./learningCatalog");
+  return ACHIEVEMENTS;
+}
+
+async function ensureAchievementCatalog(achievements: AchievementCatalogEntry[]) {
+  for (const achievement of achievements) {
     const existing = await db.achievements.get(achievement.id);
     if (!existing) {
       await db.achievements.put(achievement);
@@ -17,12 +23,25 @@ async function ensureAchievementCatalog() {
   }
 }
 
+export interface HomeworkRewardFact {
+  id: string;
+  createdAt: string;
+  rewarded: boolean;
+}
+
+export function calculateHomeworkRewardStreak(items: HomeworkRewardFact[]): number {
+  return [...items]
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .reduce((streak, item) => (item.rewarded ? streak + 1 : 0), 0);
+}
+
 async function loadCriteriaFacts(studentId: string) {
-  const [profile, transactions, attempts, attendance] = await Promise.all([
+  const [profile, transactions, attempts, attendance, homeworkAssignments] = await Promise.all([
     db.studentProfiles.where("studentId").equals(studentId).first(),
     db.rewardTransactions.where("studentId").equals(studentId).toArray(),
     db.bossAttempts.where("studentId").equals(studentId).toArray(),
     db.lessonAttendances.where("studentId").equals(studentId).toArray(),
+    db.homeworkAssignments.where("studentId").equals(studentId).toArray(),
   ]);
   const attendedLessonIds = [...new Set(attendance.map((entry) => entry.lessonOverrideId))];
   const attendedLessons = (await db.lessonOverrides.bulkGet(attendedLessonIds)).filter(
@@ -47,12 +66,22 @@ async function loadCriteriaFacts(studentId: string) {
   const homeworkRewards = active.filter(
     (tx) => tx.source === "homework" && tx.rewardKind === "coins",
   );
+  const homeworkRewardSources = new Set(homeworkRewards.map((tx) => tx.sourceId));
+  const homeworkRewardStreak = calculateHomeworkRewardStreak(
+    homeworkAssignments.map((assignment) => ({
+      id: assignment.id,
+      createdAt: assignment.createdAt,
+      rewarded: [...homeworkRewardSources].some((sourceId) =>
+        sourceId.startsWith(`${assignment.id}:rev`),
+      ),
+    })),
+  );
   return {
     level: profile?.level ?? 1,
     lessonsAttended: lessonRewards.length,
     longestLessonDayStreak: calculateAttendanceStreaks(attendedStarts).longest,
     homeworkReviewed: new Set(homeworkRewards.map((tx) => tx.sourceId)).size,
-    homeworkRewardsStreak: homeworkRewards.length,
+    homeworkRewardsStreak: homeworkRewardStreak,
     bossesDefeated: attempts.filter((a) => a.result === "passed" || a.result === "passed_with_bonus").length,
     bossesWithBonus: attempts.filter((a) => a.result === "passed_with_bonus").length,
   };
@@ -90,6 +119,7 @@ export function checkAchievementCriterion(
  * Повторная проверка не создает новые StudentAchievement и не начисляет reward повторно.
  */
 export async function evaluateAchievements(studentId: string): Promise<StudentAchievement[]> {
+  const achievementCatalog = await loadAchievementCatalog();
   return db.transaction(
     "rw",
     [
@@ -101,11 +131,12 @@ export async function evaluateAchievements(studentId: string): Promise<StudentAc
       db.bossAttempts,
       db.lessonAttendances,
       db.lessonOverrides,
+      db.homeworkAssignments,
     ],
     async () => {
       const profile = await db.studentProfiles.where("studentId").equals(studentId).first();
       if (!profile) return [];
-      await ensureAchievementCatalog();
+      await ensureAchievementCatalog(achievementCatalog);
       const facts = await loadCriteriaFacts(studentId);
       const achievements = await db.achievements.toArray();
       const unlocked = await db.studentAchievements.where("studentId").equals(studentId).toArray();
@@ -145,7 +176,7 @@ export interface AchievementState {
 }
 
 export async function getAchievementStates(studentId: string): Promise<AchievementState[]> {
-  await ensureAchievementCatalog();
+  await ensureAchievementCatalog(await loadAchievementCatalog());
   const [achievements, unlocked] = await Promise.all([
     db.achievements.toArray(),
     db.studentAchievements.where("studentId").equals(studentId).toArray(),

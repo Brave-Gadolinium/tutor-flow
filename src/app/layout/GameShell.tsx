@@ -4,6 +4,7 @@ import { RewardToastStack } from "../../features/learning/RewardToast";
 import { useGameStudent } from "../../shared/ui/useGameStudent";
 import { SHOWCASE } from "../../shared/db/showcaseSeed";
 import { useUiStore } from "../stores/uiStore";
+import { ReminderProvider } from "../providers/ReminderProvider";
 
 type Variant = "profile" | "course" | "homework" | "character" | "lessons";
 
@@ -103,6 +104,7 @@ export function GameShell() {
   if (variant === "character") {
     return (
       <div className="game-shell game-character" data-variant={variant}>
+        <ReminderProvider />
         <div className="character-stars" aria-hidden="true" />
         <CharacterTopBar pathname={location.pathname} />
         <main className="game-main">
@@ -115,6 +117,7 @@ export function GameShell() {
 
   return (
     <div className={`game-shell game-${variant}`} data-variant={variant}>
+      <ReminderProvider />
       <aside className="game-side">
         {variant === "profile" ? (
           <Link className="game-brand" to="/student">

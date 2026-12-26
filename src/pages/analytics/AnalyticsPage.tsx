@@ -1,10 +1,9 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -68,6 +67,34 @@ function StudentTooltip({
       <div className="chart-tooltip-copy">{formatCurrency(point.amount)}</div>
       <div className="chart-tooltip-copy">Оплат: {point.paymentsCount}</div>
     </ChartTooltipShell>
+  );
+}
+
+function ChartFrame({
+  height,
+  render,
+}: {
+  height: number;
+  render: (width: number) => ReactNode;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return undefined;
+
+    const updateSize = () => setWidth(container.clientWidth);
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className="chart-container" style={{ height }}>
+      {width > 0 ? render(width) : <span className="sr-only">График загружается</span>}
+    </div>
   );
 }
 
@@ -306,9 +333,10 @@ export function AnalyticsPage() {
                   </p>
                 </div>
               </div>
-              <div className="chart-container">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={timeline} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+              <ChartFrame
+                height={320}
+                render={(width) => (
+                  <BarChart width={width} height={320} data={timeline} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
                     <CartesianGrid stroke="rgba(17, 35, 53, 0.08)" vertical={false} />
                     <XAxis
                       dataKey="label"
@@ -332,8 +360,8 @@ export function AnalyticsPage() {
                       maxBarSize={48}
                     />
                   </BarChart>
-                </ResponsiveContainer>
-              </div>
+                )}
+              />
             </SurfaceCard>
 
             <SurfaceCard className="chart-card">
@@ -345,9 +373,12 @@ export function AnalyticsPage() {
                   </p>
                 </div>
               </div>
-              <div className="chart-container" style={{ height: studentChartHeight }}>
-                <ResponsiveContainer width="100%" height="100%">
+              <ChartFrame
+                height={studentChartHeight}
+                render={(width) => (
                   <BarChart
+                    width={width}
+                    height={studentChartHeight}
                     data={incomeByStudent}
                     layout="vertical"
                     margin={{ top: 8, right: 20, left: 18, bottom: 4 }}
@@ -377,8 +408,8 @@ export function AnalyticsPage() {
                       maxBarSize={32}
                     />
                   </BarChart>
-                </ResponsiveContainer>
-              </div>
+                )}
+              />
             </SurfaceCard>
           </div>
         </>

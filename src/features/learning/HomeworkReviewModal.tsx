@@ -103,6 +103,16 @@ export function HomeworkReviewModal({
             {currentSubmission.submissionUrl}
           </a>
         ) : null}
+        {currentSubmission?.attachments?.map((attachment) => (
+          <a
+            key={attachment.name}
+            className="homework-link"
+            href={attachment.dataUrl}
+            download={attachment.name}
+          >
+            Скачать файл: {attachment.name}
+          </a>
+        ))}
         {overdue ? <span className="tag warning">Срок истёк — награда всё равно доступна</span> : null}
       </div>
       {!alreadyReviewed ? (

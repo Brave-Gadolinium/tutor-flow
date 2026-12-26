@@ -23,12 +23,17 @@ import {
 } from "../shared/services/attendanceService";
 import {
   createHomework,
+  getHomeworkForLessonForStudent,
   reviewHomework,
   submitHomework,
   updateHomeworkComment,
 } from "../shared/services/homeworkService";
 import { recordBossResult } from "../shared/services/bossService";
-import { evaluateAchievements, getAchievementStates } from "../shared/services/achievementService";
+import {
+  calculateHomeworkRewardStreak,
+  evaluateAchievements,
+  getAchievementStates,
+} from "../shared/services/achievementService";
 import {
   equipItem,
   getInventoryWithItems,
@@ -327,9 +332,57 @@ describe("progressionService и attendanceService", () => {
     expect(statuses[boss.id]).toBe("locked");
     expect(statuses[finalLesson.id]).toBe("locked");
   });
+
+  it("не начисляет награду за урок, привязанный к узлу другого текущего курса", async () => {
+    const first = await createGraph();
+    const second = await createCourse({ title: "Другой курс" });
+    const foreignNode = await saveCourseNode({
+      courseId: second.id,
+      title: "Чужой узел",
+      description: "",
+      kind: "lesson",
+      position: 1,
+    });
+    await createStudent("s-cross-course");
+    await assignCourse("s-cross-course", first.course.id);
+    await createCompletedLesson("lesson-cross-course", "s-cross-course", foreignNode.id);
+    await setLessonAttendance({ lessonOverrideId: "lesson-cross-course", studentId: "s-cross-course", status: "present" });
+
+    await expect(
+      awardLessonAttendance({
+        lessonOverrideId: "lesson-cross-course",
+        studentId: "s-cross-course",
+        tier: "standard",
+        createdBy: "teacher",
+      }),
+    ).rejects.toThrow(/текущего курса|курс/i);
+  });
 });
 
 describe("homeworkService", () => {
+  it("возвращает только ДЗ выбранного ученика для группового урока", async () => {
+    const { course } = await createGraph();
+    await createStudent("s-homework-a", "Ученик А");
+    await createStudent("s-homework-b", "Ученик Б");
+    await assignCourse("s-homework-a", course.id);
+    await assignCourse("s-homework-b", course.id);
+    await createCompletedLesson("lesson-group-homework", "s-homework-a");
+    const lesson = (await db.lessonOverrides.get("lesson-group-homework"))!;
+    expect(lesson).toBeDefined();
+    await db.lessonOverrides.update(lesson.id, {
+      participantCharges: [
+        ...lesson.participantCharges,
+        { studentId: "s-homework-b", hourlyRateSnapshot: 2000, finalPrice: 2000, isPaid: false, paidAt: null },
+      ],
+    });
+    await createHomework({ studentId: "s-homework-a", lessonOverrideId: lesson.id, title: "ДЗ А" });
+    await createHomework({ studentId: "s-homework-b", lessonOverrideId: lesson.id, title: "ДЗ Б" });
+
+    const result = await getHomeworkForLessonForStudent(lesson.id, "s-homework-b");
+    expect(result).toHaveLength(1);
+    expect(result[0].title).toBe("ДЗ Б");
+  });
+
   it("проходит lifecycle, хранит ревизии и не начисляет награду дважды за одну ревизию", async () => {
     const { course } = await createGraph();
     await createStudent("s1");
@@ -382,6 +435,51 @@ describe("homeworkService", () => {
     expect(allHomeworkTransactions).toHaveLength(4);
     const history = await db.homeworkSubmissions.where("assignmentId").equals(homework.id).toArray();
     expect(history.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("сохраняет прикреплённый файл в отправленной ревизии", async () => {
+    await createStudent("s-attachment");
+    const homework = await createHomework({
+      studentId: "s-attachment",
+      lessonOverrideId: null,
+      courseNodeId: null,
+      title: "Файл к работе",
+      description: "Приложить результат",
+      dueAt: null,
+    });
+    const attachment = {
+      name: "result.pdf",
+      mimeType: "application/pdf",
+      size: 12,
+      dataUrl: "data:application/pdf;base64,UkVTVUxU",
+    };
+
+    const submitted = await (submitHomework as unknown as (
+      id: string,
+      input: { submissionText: string; attachments: typeof attachment[] },
+    ) => Promise<unknown>)(homework.id, {
+      submissionText: "Готово",
+      attachments: [attachment],
+    });
+    const storedAssignment = submitted as { attachments?: typeof attachment[] };
+    const history = await db.homeworkSubmissions.where("assignmentId").equals(homework.id).toArray();
+
+    expect(storedAssignment.attachments).toEqual([attachment]);
+    expect((history[0] as { attachments?: typeof attachment[] }).attachments).toEqual([attachment]);
+  });
+});
+
+describe("achievement streaks", () => {
+  it("сбрасывает серию ДЗ после задания без награды", () => {
+    expect(
+      calculateHomeworkRewardStreak([
+        { id: "hw-1", createdAt: "2026-01-01T10:00:00.000Z", rewarded: true },
+        { id: "hw-2", createdAt: "2026-01-02T10:00:00.000Z", rewarded: false },
+        { id: "hw-3", createdAt: "2026-01-03T10:00:00.000Z", rewarded: true },
+        { id: "hw-4", createdAt: "2026-01-04T10:00:00.000Z", rewarded: true },
+        { id: "hw-5", createdAt: "2026-01-05T10:00:00.000Z", rewarded: true },
+      ]),
+    ).toBe(3);
   });
 });
 
@@ -490,6 +588,25 @@ describe("bossService и достижения", () => {
     const finalProgress = await db.studentNodeProgress
       .where("studentId").equals("s1").filter((p) => p.nodeId === finalLesson.id).first();
     expect(finalProgress?.status).toBe("available");
+  });
+
+  it("сериализует параллельную фиксацию результата босса", async () => {
+    const { course, start, branchA, branchB, boss } = await createGraph();
+    await createStudent("s-parallel-boss");
+    await assignCourse("s-parallel-boss", course.id);
+    await completeNodeForStudent("s-parallel-boss", start.id);
+    await completeNodeForStudent("s-parallel-boss", branchA.id);
+    await completeNodeForStudent("s-parallel-boss", branchB.id);
+
+    const results = await Promise.allSettled([
+      recordBossResult({ studentId: "s-parallel-boss", nodeId: boss.id, result: "passed", createdBy: "teacher" }),
+      recordBossResult({ studentId: "s-parallel-boss", nodeId: boss.id, result: "passed", createdBy: "teacher" }),
+    ]);
+
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(await db.bossAttempts.where("studentId").equals("s-parallel-boss").count()).toBe(1);
+    // 50 - награда босса, ещё 40 - одноразовое достижение «Победитель босса».
+    expect((await db.studentProfiles.get("profile_s-parallel-boss"))?.coinsBalance).toBe(90);
   });
 
   it("повторная проверка критериев достижений идемпотентна", async () => {

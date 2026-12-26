@@ -101,8 +101,18 @@ export const homeworkAssignmentSchema = z.object({
   createdAt: isoString,
   updatedAt: isoString,
   /** Поля версии 4: старые резервные копии могут их не содержать. */
-  revision: z.number().int().min(1).optional(),
+  revision: z.number().int().min(0).optional(),
   rewardRevision: z.number().int().min(0).nullable().optional(),
+  attachments: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        mimeType: z.string().min(1),
+        size: z.number().int().nonnegative(),
+        dataUrl: z.string().startsWith("data:"),
+      }),
+    )
+    .optional(),
   coinsAwarded: z.number().finite().nonnegative().optional(),
   xpAwarded: z.number().finite().nonnegative().optional(),
   rewardTier: z.enum(["low", "standard", "high"]).nullable().optional(),
@@ -115,6 +125,16 @@ export const homeworkSubmissionSchema = z.object({
   revision: z.number().int().min(1),
   submissionText: z.string(),
   submissionUrl: z.string(),
+  attachments: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        mimeType: z.string().min(1),
+        size: z.number().int().nonnegative(),
+        dataUrl: z.string().startsWith("data:"),
+      }),
+    )
+    .optional(),
   submittedAt: isoString,
   reviewedAt: optionalIso,
   teacherComment: z.string(),
@@ -135,7 +155,7 @@ export const rewardTransactionSchema = z.object({
   ]),
   sourceId: z.string().min(1),
   rewardKind: z.enum(["coins", "xp"]),
-  amount: z.number().finite(),
+  amount: z.number().int().finite(),
   tier: z.enum(["low", "standard", "high"]).nullable(),
   reason: z.string(),
   reversalOfId: z.string().nullable(),

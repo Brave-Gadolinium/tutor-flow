@@ -44,4 +44,15 @@ describe("reminderService", () => {
 
     expect(candidates).toHaveLength(0);
   });
+
+  it("does not miss a reminder when the timer fires slightly late", () => {
+    const candidates = getReminderCandidates(
+      [lesson],
+      new Set<string>(),
+      new Date("2026-03-26T09:59:30.000Z"),
+      10,
+    );
+
+    expect(candidates).toHaveLength(1);
+  });
 });

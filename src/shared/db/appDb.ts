@@ -102,6 +102,45 @@ class TutorPlannerDb extends Dexie {
           await tx.table("studentProfiles").bulkPut(toCreate);
         }
       });
+
+    this.version(4)
+      .stores({
+        students: "id, name, isActive, createdAt",
+        recurringLessons: "id, weekday, startDate, endDate, createdAt",
+        lessonOverrides: "id, seriesId, occurrenceKey, startsAt, status, updatedAt",
+        payments:
+          "id, studentId, lessonOverrideId, paidAt, createdAt, [lessonOverrideId+studentId]",
+        settings: "id",
+        studentProfiles: "id, studentId, currentCourseId, currentNodeId",
+        courses: "id, isActive, createdAt",
+        courseNodes: "id, courseId, position, kind",
+        studentNodeProgress: "id, studentId, nodeId, status, [studentId+nodeId]",
+        lessonAttendances:
+          "id, lessonOverrideId, studentId, status, [lessonOverrideId+studentId]",
+        homeworkAssignments:
+          "id, studentId, lessonOverrideId, courseNodeId, status, dueAt",
+        homeworkSubmissions: "id, assignmentId, revision, [assignmentId+revision]",
+        rewardTransactions:
+          "id, studentId, source, sourceId, rewardKind, reversalOfId, createdAt, [source+sourceId], idempotencyKey",
+        achievements: "id, code",
+        studentAchievements:
+          "id, studentId, achievementId, [studentId+achievementId]",
+        characterItems: "id, code, slot, isActive",
+        studentInventoryItems:
+          "id, studentId, itemId, equipped, [studentId+itemId]",
+        bossAttempts: "id, studentId, nodeId, lessonOverrideId, createdAt",
+        levelUpEvents: "id, studentId, xpTransactionId, createdAt",
+      })
+      .upgrade(async (tx) => {
+        const assignments = await tx.table("homeworkAssignments").toArray();
+        const submissions = await tx.table("homeworkSubmissions").toArray();
+        await tx.table("homeworkAssignments").bulkPut(
+          assignments.map((item) => ({ ...item, attachments: item.attachments ?? [] })),
+        );
+        await tx.table("homeworkSubmissions").bulkPut(
+          submissions.map((item) => ({ ...item, attachments: item.attachments ?? [] })),
+        );
+      });
   }
 }
 

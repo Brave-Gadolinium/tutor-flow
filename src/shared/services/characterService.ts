@@ -5,9 +5,9 @@ import {
 import { db } from "../db/appDb";
 import { createId } from "../lib/id";
 import { applyManualAdjustment } from "./rewardService";
-import { CHARACTER_ITEMS } from "./learningCatalog";
 
 async function ensureCatalog() {
+  const { CHARACTER_ITEMS } = await import("./learningCatalog");
   for (const item of CHARACTER_ITEMS) {
     if (!(await db.characterItems.get(item.id))) await db.characterItems.put(item);
   }
@@ -31,7 +31,6 @@ export interface InventoryEntry {
 }
 
 export async function getInventoryWithItems(studentId: string): Promise<InventoryEntry[]> {
-  await ensureCatalog();
   const [inventory, items] = await Promise.all([
     getStudentInventory(studentId),
     db.characterItems.toArray(),

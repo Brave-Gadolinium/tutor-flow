@@ -29,7 +29,9 @@ export function getReminderCandidates(
 
       const minutesLeft = differenceInMinutes(parseISO(lesson.startsAt), now);
 
-      if (minutesLeft !== reminderMinutes) {
+      // Таймер браузера может сработать с задержкой. Оставляем двухминутное окно,
+      // чтобы напоминание не терялось между двумя тиками.
+      if (minutesLeft > reminderMinutes || minutesLeft < reminderMinutes - 1) {
         return null;
       }
 

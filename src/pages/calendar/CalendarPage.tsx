@@ -41,6 +41,7 @@ export function CalendarPage() {
   );
   const openOccurrenceModal = useUiStore((state) => state.openOccurrenceModal);
   const openLessonModal = useUiStore((state) => state.openLessonModal);
+  const pushRewardToast = useUiStore((state) => state.pushRewardToast);
 
   const resolvedSettings = settings ?? defaultSettings;
 
@@ -93,8 +94,13 @@ export function CalendarPage() {
       }
 
       await persistChange(occurrence, info.event.start, info.event.end);
-    } catch {
+    } catch (error) {
       info.revert();
+      pushRewardToast({
+        title: "Не удалось перенести урок",
+        description: error instanceof Error ? error.message : "Изменения отменены. Попробуйте ещё раз.",
+        tone: "error",
+      });
     }
   }
 
@@ -107,8 +113,13 @@ export function CalendarPage() {
       }
 
       await persistChange(occurrence, info.event.start, info.event.end);
-    } catch {
+    } catch (error) {
       info.revert();
+      pushRewardToast({
+        title: "Не удалось изменить длительность",
+        description: error instanceof Error ? error.message : "Изменения отменены. Попробуйте ещё раз.",
+        tone: "error",
+      });
     }
   }
 
@@ -133,7 +144,11 @@ export function CalendarPage() {
           </p>
         </div>
         <div className="filters">
+          <label className="sr-only" htmlFor="calendar-student-filter">
+            Ученик для фильтра
+          </label>
           <select
+            id="calendar-student-filter"
             className="select"
             style={{ width: 220 }}
             value={studentFilter}
@@ -147,7 +162,11 @@ export function CalendarPage() {
             ))}
           </select>
 
+          <label className="sr-only" htmlFor="calendar-status-filter">
+            Статус занятия для фильтра
+          </label>
           <select
+            id="calendar-status-filter"
             className="select"
             style={{ width: 180 }}
             value={statusFilter}

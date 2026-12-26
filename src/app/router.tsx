@@ -1,6 +1,7 @@
 import { Suspense, lazy, type ReactNode } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { AppShell } from "./layout/AppShell";
+import { NotFoundPage } from "../pages/not-found/NotFoundPage";
 
 const DashboardPage = lazy(() =>
   import("../pages/dashboard/DashboardPage").then((module) => ({
@@ -40,6 +41,11 @@ const StudentHomePage = lazy(() =>
 const CourseMapPage = lazy(() =>
   import("../pages/student/CourseMapPage").then((module) => ({
     default: module.CourseMapPage,
+  })),
+);
+const LessonActivityPage = lazy(() =>
+  import("../pages/student/LessonActivityPage").then((module) => ({
+    default: module.LessonActivityPage,
   })),
 );
 const BossPrepPage = lazy(() =>
@@ -90,6 +96,7 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <AppShell />,
+    errorElement: <NotFoundPage />,
     children: [
       {
         index: true,
@@ -124,6 +131,10 @@ export const router = createBrowserRouter([
         element: withSuspense(<CourseMapPage />),
       },
       {
+        path: "student/course/:courseId/lesson",
+        element: withSuspense(<LessonActivityPage />),
+      },
+      {
         path: "student/course/:courseId/boss",
         element: withSuspense(<BossPrepPage />),
       },
@@ -150,6 +161,10 @@ export const router = createBrowserRouter([
       {
         path: "teacher/courses/:courseId",
         element: withSuspense(<CourseEditorPage />),
+      },
+      {
+        path: "*",
+        element: <NotFoundPage />,
       },
     ],
   },

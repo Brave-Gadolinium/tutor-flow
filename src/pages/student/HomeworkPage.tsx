@@ -2,12 +2,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useGameStudent } from "../../shared/ui/useGameStudent";
-import { getHomeworkAssignments, submitHomework } from "../../shared/services/homeworkService";
+import {
+  getHomeworkAssignments,
+  MAX_HOMEWORK_ATTACHMENT_BYTES,
+  submitHomework,
+} from "../../shared/services/homeworkService";
 import { getStudentLearningSummary } from "../../shared/services/learningService";
 import { useUiStore } from "../../app/stores/uiStore";
 import { GameIcon } from "../../shared/ui/GameIcon";
 import { formatLongDate, formatNumber, formatDueShort, xpViewModel } from "../../shared/lib/gameFormat";
-import type { HomeworkAssignment, HomeworkStatus } from "../../entities/learning/model";
+import type { HomeworkAssignment, HomeworkAttachment, HomeworkStatus } from "../../entities/learning/model";
 
 const SHORT_MONTHS = ["янв.", "февр.", "мар.", "апр.", "мая", "июн.", "июл.", "авг.", "сент.", "окт.", "нояб.", "дек."];
 
@@ -23,7 +27,19 @@ const STATUS_LABEL: Record<HomeworkStatus, string> = {
 function currentStep(item: HomeworkAssignment): number {
   if (item.status === "reviewed" || item.status === "submitted") return 4;
   if (item.status === "returned") return 4;
-  return item.submissionText.trim() ? 4 : 2;
+  return item.submissionText.trim() || item.submissionUrl.trim() || item.attachments?.length ? 4 : 2;
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") resolve(reader.result);
+      else reject(new Error("Не удалось прочитать файл."));
+    };
+    reader.onerror = () => reject(new Error("Не удалось прочитать файл."));
+    reader.readAsDataURL(file);
+  });
 }
 
 export function HomeworkPage() {
@@ -42,7 +58,8 @@ export function HomeworkPage() {
   const [text, setText] = useState("");
   const [link, setLink] = useState("");
   const [linkOpen, setLinkOpen] = useState(false);
-  const [attachment, setAttachment] = useState<string | null>(null);
+  const [attachment, setAttachment] = useState<HomeworkAttachment | null>(null);
+  const [attachmentError, setAttachmentError] = useState("");
   const [busy, setBusy] = useState(false);
   const [showDraftHint, setShowDraftHint] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -98,7 +115,8 @@ export function HomeworkPage() {
     setText(activeItem.submissionText ?? "");
     setLink(activeItem.submissionUrl ?? "");
     setLinkOpen(Boolean(activeItem.submissionUrl));
-    setAttachment(null);
+    setAttachment(activeItem.attachments?.[0] ?? null);
+    setAttachmentError("");
     setShowDraftHint(false);
   }, [activeItem?.id]);
 
@@ -111,7 +129,7 @@ export function HomeworkPage() {
     ? `${dueDate.getDate()} ${SHORT_MONTHS[dueDate.getMonth()]}`
     : "без срока";
   const locked = activeItem?.status === "submitted" || activeItem?.status === "reviewed";
-  const canSubmit = Boolean(activeItem && (text.trim() || link.trim()) && !locked);
+  const canSubmit = Boolean(activeItem && (text.trim() || link.trim() || attachment) && !locked);
 
   const groups: Array<{ status: HomeworkStatus; title: string; icon: string }> = [
     { status: "assigned", title: "В работе", icon: "edit" },
@@ -125,7 +143,11 @@ export function HomeworkPage() {
     setBusy(true);
     const submittedId = activeItem.id;
     try {
-      await submitHomework(submittedId, { submissionText: text, submissionUrl: link });
+      await submitHomework(submittedId, {
+        submissionText: text,
+        submissionUrl: link,
+        attachments: attachment ? [attachment] : [],
+      });
       // Фиксируем выбранную работу: иначе после смены статуса список пересортируется,
       // и ученик неожиданно увидит чужое (уже проверенное) задание вместо отправленного.
       setActiveId(submittedId);
@@ -143,6 +165,26 @@ export function HomeworkPage() {
       });
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleAttachmentChange = async (file: File | undefined) => {
+    if (!file) return;
+    setAttachmentError("");
+    if (file.size > MAX_HOMEWORK_ATTACHMENT_BYTES) {
+      setAttachmentError("Файл должен быть не больше 5 МБ.");
+      return;
+    }
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      setAttachment({
+        name: file.name,
+        mimeType: file.type || "application/octet-stream",
+        size: file.size,
+        dataUrl,
+      });
+    } catch (error) {
+      setAttachmentError(error instanceof Error ? error.message : "Не удалось прикрепить файл.");
     }
   };
 
@@ -285,28 +327,35 @@ export function HomeworkPage() {
                     ref={fileInputRef}
                     type="file"
                     hidden
+                    aria-label="Прикрепить файл"
+                    disabled={locked}
                     accept=".zip,.pdf,.png,.jpg,.jpeg"
                     onChange={(event) => {
                       const file = event.target.files?.[0];
-                      if (file) setAttachment(file.name);
+                      void handleAttachmentChange(file);
                       event.target.value = "";
                     }}
                   />
-                  <button type="button" className="attach-btn" onClick={() => fileInputRef.current?.click()}>
-                    <GameIcon name="paperclip" size={19} /> {attachment ? attachment : "Прикрепить файл"}
+                  <button type="button" className="attach-btn" disabled={locked} onClick={() => fileInputRef.current?.click()}>
+                    <GameIcon name="paperclip" size={19} /> {attachment ? attachment.name : "Прикрепить файл"}
                   </button>
-                  <button type="button" className="attach-btn" onClick={() => setLinkOpen(true)}>
+                  <button type="button" className="attach-btn" disabled={locked} onClick={() => setLinkOpen(true)}>
                     <GameIcon name="link" size={19} /> Добавить ссылку
                   </button>
                   {attachment && (
                     <span className="hw-attachment-chip">
                       <GameIcon name="paperclip" size={13} />
-                      <span>{attachment}</span>
-                      <button type="button" aria-label={`Убрать файл ${attachment}`} onClick={() => setAttachment(null)}>
-                        <GameIcon name="close" size={11} stroke={2.6} />
-                      </button>
+                      <a href={attachment.dataUrl} download={attachment.name} aria-label={`Скачать файл ${attachment.name}`}>
+                        {attachment.name}
+                      </a>
+                      {!locked ? (
+                        <button type="button" aria-label={`Убрать файл ${attachment.name}`} onClick={() => setAttachment(null)}>
+                          <GameIcon name="close" size={11} stroke={2.6} />
+                        </button>
+                      ) : null}
                     </span>
                   )}
+                  {attachmentError ? <p className="hw-editor__error" role="alert">{attachmentError}</p> : null}
                   <p>Поддерживаются: .zip, .pdf, .png, .jpg, а также ссылка на GitHub, Replit и др.</p>
                 </div>
                 <div className="hw-editor__footer">

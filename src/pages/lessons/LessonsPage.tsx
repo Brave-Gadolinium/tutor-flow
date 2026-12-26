@@ -3,7 +3,11 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { addDays, endOfDay, format, isToday, isTomorrow, parseISO, startOfDay } from "date-fns";
 import { Link } from "react-router-dom";
 import { db } from "../../shared/db/appDb";
-import { getCalendarEventsForRange, saveOccurrenceOverride } from "../../shared/services/scheduleService";
+import {
+  getCalendarEventsForRange,
+  getLessonOverrideForOccurrence,
+  saveOccurrenceOverride,
+} from "../../shared/services/scheduleService";
 import { setLessonAttendance } from "../../shared/services/attendanceService";
 import { getAchievementStates } from "../../shared/services/achievementService";
 import { getStudentLearningSummary } from "../../shared/services/learningService";
@@ -11,7 +15,7 @@ import { useGameStudent } from "../../shared/ui/useGameStudent";
 import { useUiStore } from "../../app/stores/uiStore";
 import { GameIcon } from "../../shared/ui/GameIcon";
 import { formatLongDate, xpViewModel } from "../../shared/lib/gameFormat";
-import type { LessonOccurrence } from "../../entities/lesson/model";
+import type { LessonOccurrence, LessonOverride } from "../../entities/lesson/model";
 import { LessonCompletionModal } from "./LessonCompletionModal";
 
 const ACHIEVEMENT_IMAGES: Record<string, string> = {
@@ -26,12 +30,12 @@ const ACHIEVEMENT_IMAGES: Record<string, string> = {
 
 export function LessonsPage() {
   const [day, setDay] = useState(() => startOfDay(new Date()));
-  const [modalTarget, setModalTarget] = useState<{ lessonId: string; studentId: string } | null>(null);
+  const [modalTarget, setModalTarget] = useState<{ lesson: LessonOverride; studentId: string } | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
   const pushRewardToast = useUiStore((state) => state.pushRewardToast);
   const learningRole = useUiStore((state) => state.learningRole);
   const isStudentView = learningRole === "student";
-  const { selectedId, profile, setStudent } = useGameStudent();
+  const { selectedId, profile } = useGameStudent();
 
   const dayKey = format(day, "yyyy-MM-dd");
   const dayLabel = isToday(day) ? "Сегодня" : isTomorrow(day) ? "Завтра" : formatLongDate(day);
@@ -62,7 +66,7 @@ export function LessonsPage() {
     if (isStudentView || completingId) return;
     setCompletingId(event.id);
     try {
-      await saveOccurrenceOverride({
+      const savedLesson = await saveOccurrenceOverride({
         occurrence: event,
         title: event.title,
         startsAt: event.startsAt,
@@ -73,8 +77,8 @@ export function LessonsPage() {
         learningNodeId: event.learningNodeId ?? null,
         lessonKind: event.lessonKind ?? "regular",
       });
-      await setLessonAttendance({ lessonOverrideId: event.id, studentId, status: "present" });
-      setModalTarget({ lessonId: event.id, studentId });
+      await setLessonAttendance({ lessonOverrideId: savedLesson.id, studentId, status: "present" });
+      setModalTarget({ lesson: savedLesson, studentId });
     } catch (error) {
       pushRewardToast({
         title: "Не удалось завершить урок",
@@ -86,7 +90,18 @@ export function LessonsPage() {
     }
   };
 
-  const modalEvent = modalTarget ? events?.find((event) => event.id === modalTarget.lessonId) : undefined;
+  async function openLessonSummary(event: LessonOccurrence, studentId: string) {
+    const lesson = await getLessonOverrideForOccurrence(event);
+    if (!lesson) {
+      pushRewardToast({
+        title: "Не удалось открыть итоги урока",
+        description: "Запись проведённого урока не найдена в локальной базе.",
+        tone: "error",
+      });
+      return;
+    }
+    setModalTarget({ lesson, studentId });
+  }
   const xp = summary ? xpViewModel(summary.profile.xp) : null;
   const doneCount = (events ?? []).filter((event) => event.status === "completed").length;
 
@@ -163,7 +178,7 @@ export function LessonsPage() {
                         <button
                           type="button"
                           className="lesson-row__finish ready"
-                          onClick={() => setModalTarget({ lessonId: event.id, studentId })}
+                          onClick={() => void openLessonSummary(event, studentId)}
                         >
                           <GameIcon name="gift" size={18} /> Итоги урока
                         </button>
@@ -260,9 +275,9 @@ export function LessonsPage() {
         </aside>
       </div>
 
-      {!isStudentView && modalTarget && modalEvent && (
+      {!isStudentView && modalTarget && (
         <LessonCompletionModal
-          lesson={modalEvent}
+          lesson={modalTarget.lesson}
           studentId={modalTarget.studentId}
           onClose={() => setModalTarget(null)}
         />

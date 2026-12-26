@@ -12,6 +12,11 @@ export function plural(n: number, one: string, few: string, many: string): strin
   return many;
 }
 
+export function formatStudentCount(count: number): string {
+  const safeCount = Math.max(0, Math.floor(count));
+  return `${safeCount} ${plural(safeCount, "ученик", "ученика", "учеников")}`;
+}
+
 export function formatDueShort(iso: string | null | undefined): string {
   if (!iso) return "без срока";
   const date = new Date(iso);

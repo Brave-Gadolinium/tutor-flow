@@ -109,6 +109,16 @@ export function HomeworkCard({
               <strong>Ответ отправлен, ждём проверки учителя.</strong>
               {assignment.submissionText ? <p>{assignment.submissionText}</p> : null}
               {assignment.submissionUrl ? <span className="homework-link">{assignment.submissionUrl}</span> : null}
+              {assignment.attachments?.map((attachment) => (
+                <a
+                  key={attachment.name}
+                  className="homework-link"
+                  href={attachment.dataUrl}
+                  download={attachment.name}
+                >
+                  Скачать файл: {attachment.name}
+                </a>
+              ))}
             </div>
           ) : null}
           {assignment.status === "returned" ? (
@@ -201,6 +211,16 @@ export function HomeworkCard({
               {assignment.submissionUrl}
             </a>
           ) : null}
+          {assignment.attachments?.map((attachment) => (
+            <a
+              key={attachment.name}
+              className="homework-link"
+              href={attachment.dataUrl}
+              download={attachment.name}
+            >
+              Скачать файл: {attachment.name}
+            </a>
+          ))}
           {reviewed ? (
             <div className="homework-result">
               <div className="reward-result-values">

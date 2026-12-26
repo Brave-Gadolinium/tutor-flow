@@ -183,6 +183,7 @@ export function CharacterPage() {
             <p>Твои вехи в обучении. Собирай их все!</p>
           </div>
         </header>
+        <h2 className="sr-only">Список достижений</h2>
         <div className="char-achievements__list">
           {[...(achievements ?? [])].sort((a, b) => ACH_ORDER.indexOf(a.achievement.code) - ACH_ORDER.indexOf(b.achievement.code)).map((state) => {
             const style = ACH_STYLE[state.achievement.code] ?? { img: "/game/ach-book.png", description: state.achievement.description, coins: state.achievement.rewardCoins };
