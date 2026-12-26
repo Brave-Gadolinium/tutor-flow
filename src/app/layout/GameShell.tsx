@@ -3,6 +3,7 @@ import { GameIcon } from "../../shared/ui/GameIcon";
 import { RewardToastStack } from "../../features/learning/RewardToast";
 import { useGameStudent } from "../../shared/ui/useGameStudent";
 import { SHOWCASE } from "../../shared/db/showcaseSeed";
+import { useUiStore } from "../stores/uiStore";
 
 type Variant = "profile" | "course" | "homework" | "character" | "lessons";
 
@@ -11,7 +12,6 @@ interface NavItem {
   label: string;
   icon: string;
   activeOn?: "exact" | "prefix";
-  extraMatch?: string;
 }
 
 const avatarSrc = "/game/hero-boy.png";
@@ -25,7 +25,6 @@ function variantFor(pathname: string): Variant {
 }
 
 function isActive(pathname: string, item: NavItem): boolean {
-  if (item.extraMatch && pathname.startsWith(item.extraMatch)) return true;
   if (item.to === "/student" || item.to === "/lessons" || item.to === "/settings") {
     return pathname === item.to || (item.to === "/student" && pathname === "/student/");
   }
@@ -36,45 +35,21 @@ function isActive(pathname: string, item: NavItem): boolean {
   return pathname === item.to;
 }
 
-function getNav(variant: Variant): NavItem[] {
-  if (variant === "profile") {
+function getNav(isStudentMode: boolean, coursePath: string): NavItem[] {
+  if (isStudentMode) {
     return [
-      { to: "/student", label: "Профиль ученика", icon: "home" },
+      { to: "/student", label: "Главная", icon: "home" },
       { to: "/lessons", label: "Мои уроки", icon: "cap" },
+      { to: coursePath, label: "Карта курса", icon: "map", activeOn: "prefix" },
       { to: "/student/homework", label: "Домашние задания", icon: "clipboard" },
-      { to: "/student/course", label: "Прогресс", icon: "chart", activeOn: "prefix" },
       { to: "/student/achievements", label: "Достижения", icon: "trophy" },
-      { to: "/student/course", label: "Материалы", icon: "book", extraMatch: "/student/materials" },
-      { to: "/lessons", label: "Расписание", icon: "calendar" },
-    ];
-  }
-  if (variant === "course") {
-    return [
-      { to: "/student", label: "Главная", icon: "home" },
-      { to: "/student/course", label: "Карта курса", icon: "map", activeOn: "prefix" },
-      { to: "/lessons", label: "Занятия", icon: "cap" },
-      { to: "/student", label: "Прогресс", icon: "chart" },
-      { to: "/student/achievements", label: "Достижения", icon: "trophy" },
-      { to: "/student/achievements", label: "Награды", icon: "bag" },
-      { to: "/lessons", label: "Расписание", icon: "calendar" },
-    ];
-  }
-  if (variant === "homework") {
-    return [
-      { to: "/student", label: "Главная", icon: "home" },
-      { to: "/student/homework", label: "Домашние задания", icon: "task" },
-      { to: "/lessons", label: "Занятия", icon: "cap" },
-      { to: "/student/course", label: "Прогресс", icon: "chart" },
-      { to: "/student/achievements", label: "Достижения", icon: "trophy" },
-      { to: "/student/course", label: "Мой путь", icon: "bag" },
     ];
   }
   return [
-    { to: "/lessons", label: "Уроки", icon: "calendar" },
+    { to: "/lessons", label: "Расписание", icon: "calendar" },
     { to: "/students", label: "Ученики", icon: "users" },
-    { to: "/student/homework", label: "Задания", icon: "clipboard" },
-    { to: "/analytics", label: "Прогресс", icon: "chart" },
-    { to: "/teacher/courses", label: "Материалы", icon: "book" },
+    { to: "/analytics", label: "Аналитика", icon: "chart" },
+    { to: "/teacher/courses", label: "Курсы", icon: "book" },
     { to: "/settings", label: "Настройки", icon: "settings" },
   ];
 }
@@ -120,7 +95,10 @@ export function GameShell() {
   const location = useLocation();
   const variant = variantFor(location.pathname);
   const { profile } = useGameStudent();
-  const nav = getNav(variant);
+  const learningRole = useUiStore((state) => state.learningRole);
+  const isStudentMode = learningRole === "student";
+  const coursePath = `/student/course/${profile?.currentCourseId ?? SHOWCASE.courseId}`;
+  const nav = getNav(isStudentMode, coursePath);
 
   if (variant === "character") {
     return (
@@ -156,14 +134,10 @@ export function GameShell() {
         <nav className="game-nav" aria-label="Навигация Tutor Flow">
           {nav.map((item) => {
             const active = isActive(location.pathname, item);
-            const target =
-              item.to === "/student/course"
-                ? `/student/course/${profile?.currentCourseId ?? SHOWCASE.courseId}`
-                : item.to;
             return (
               <Link
-                key={`${item.label}-${item.to}`}
-                to={target}
+                key={item.label}
+                to={item.to}
                 className={`game-nav__item game-nav__item--${variant}${active ? " active" : ""}`}
                 aria-current={active ? "page" : undefined}
               >
