@@ -1,4 +1,4 @@
-import { type PropsWithChildren, type ReactNode } from "react";
+import { useEffect, useId, useRef, type PropsWithChildren, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { LessonStatus } from "../../entities/lesson/model";
 
@@ -38,15 +38,77 @@ export function Modal({
   description?: string;
   onClose: () => void;
 }>) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+
+    const focusableSelector =
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const getFocusable = () =>
+      Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector)).filter(
+        (element) => element.getAttribute("aria-hidden") !== "true",
+      );
+
+    (closeButtonRef.current ?? getFocusable()[0] ?? dialog).focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus();
+    };
+  }, []);
+
   return (
-    <div className="modal-backdrop" onClick={onClose} role="presentation">
-      <div className="modal-card" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true">
+    <div className="modal-backdrop" role="presentation">
+      <div
+        ref={dialogRef}
+        className="modal-card"
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        tabIndex={-1}
+      >
         <div className="section-header">
           <div>
-            <h2 className="section-title">{title}</h2>
-            {description ? <p className="section-copy">{description}</p> : null}
+            <h2 id={titleId} className="section-title">{title}</h2>
+            {description ? <p id={descriptionId} className="section-copy">{description}</p> : null}
           </div>
-          <button type="button" className="ghost-button" onClick={onClose}>
+          <button ref={closeButtonRef} type="button" className="ghost-button" onClick={onClose}>
             Закрыть
           </button>
         </div>

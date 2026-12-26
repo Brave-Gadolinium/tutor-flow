@@ -792,6 +792,8 @@ body:has(.game-shell) {
 }
 .lessons-arrow { width: 2.5em; display: grid; place-items: center; }
 .lessons-date { display: flex; align-items: center; gap: 0.5em; padding: 0 0.9em; font-size: 0.85em; font-weight: 600; }
+.lessons-date__input { width: 1.25em; min-width: 1.25em; height: 1.25em; padding: 0; border: 0; background: transparent; color: #ded9fb; color-scheme: dark; cursor: pointer; }
+.lessons-date__input::-webkit-calendar-picker-indicator { filter: invert(0.9); cursor: pointer; }
 .lessons-layout { display: grid; grid-template-columns: minmax(0, 1fr) 21em; gap: 1em; align-items: start; }
 .lessons-day { padding: 1.05em 1.05em 1.15em; min-height: 39em; background: linear-gradient(160deg, rgba(35, 31, 84, 0.72), rgba(19, 18, 54, 0.75)); }
 .lessons-day__head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.7em; }
@@ -2038,6 +2040,7 @@ body:has(.game-shell) {
 .lessons-arrow:hover, .lessons-date:hover { border-color: rgba(186, 168, 255, 0.65); background-color: rgba(68, 57, 138, 0.6); }
 .lessons-badges img { transition: transform 0.2s ease; }
 .lessons-badges > div span:hover img { transform: scale(1.12) rotate(-3deg); }
+.lessons-badges__message { color: #aaa7d0; font-size: 0.75em; }
 
 /* домашние задания */
 .hw-companion > img { animation: catFloat 5s ease-in-out infinite; transform-origin: 50% 100%; }
