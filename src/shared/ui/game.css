@@ -2040,6 +2040,7 @@ body:has(.game-shell) {
 .lessons-arrow:hover, .lessons-date:hover { border-color: rgba(186, 168, 255, 0.65); background-color: rgba(68, 57, 138, 0.6); }
 .lessons-badges img { transition: transform 0.2s ease; }
 .lessons-badges > div span:hover img { transform: scale(1.12) rotate(-3deg); }
+.lessons-badges__message { color: #aaa7d0; font-size: 0.75em; }
 
 /* домашние задания */
 .hw-companion > img { animation: catFloat 5s ease-in-out infinite; transform-origin: 50% 100%; }

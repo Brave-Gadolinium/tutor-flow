@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { db } from "../../shared/db/appDb";
 import { getCalendarEventsForRange, saveOccurrenceOverride } from "../../shared/services/scheduleService";
 import { setLessonAttendance } from "../../shared/services/attendanceService";
+import { getAchievementStates } from "../../shared/services/achievementService";
 import { getStudentLearningSummary } from "../../shared/services/learningService";
 import { useGameStudent } from "../../shared/ui/useGameStudent";
 import { useUiStore } from "../../app/stores/uiStore";
@@ -12,6 +13,16 @@ import { GameIcon } from "../../shared/ui/GameIcon";
 import { formatLongDate, xpViewModel } from "../../shared/lib/gameFormat";
 import type { LessonOccurrence } from "../../entities/lesson/model";
 import { LessonCompletionModal } from "./LessonCompletionModal";
+
+const ACHIEVEMENT_IMAGES: Record<string, string> = {
+  first_lesson: "/game/ach-book.png",
+  five_lessons: "/game/ach-fire.png",
+  first_boss: "/game/ach-dragon.png",
+  level_5: "/game/ach-shield.png",
+  first_homework: "/game/ach-book.png",
+  homework_streak_3: "/game/ach-fire.png",
+  boss_without_hints: "/game/ach-dragon.png",
+};
 
 export function LessonsPage() {
   const [day, setDay] = useState(() => startOfDay(new Date()));
@@ -36,6 +47,10 @@ export function LessonsPage() {
   const students = useLiveQuery(() => db.students.toArray(), []);
   const summary = useLiveQuery(
     () => (selectedId ? getStudentLearningSummary(selectedId) : Promise.resolve(null)),
+    [selectedId],
+  );
+  const achievements = useLiveQuery(
+    () => (selectedId ? getAchievementStates(selectedId) : Promise.resolve([])),
     [selectedId],
   );
   const eventsLoading = events === undefined;
@@ -211,11 +226,23 @@ export function LessonsPage() {
               <div className="lessons-badges">
                 <h3>Достижения</h3>
                 <div>
-                  <span><img src="/game/ach-book.png" alt="Первые шаги" /></span>
-                  <span><img src="/game/ach-fire.png" alt="Серия дней" /></span>
-                  <span><img src="/game/ach-dragon.png" alt="Победитель босса" /></span>
-                  <span><img src="/game/ach-shield.png" alt="Уровень" /></span>
-                  <span className="locked"><GameIcon name="lock" size={20} /></span>
+                  {achievements === undefined ? (
+                    <span className="lessons-badges__message">Загружаем…</span>
+                  ) : achievements.filter((state) => state.studentAchievement).length > 0 ? (
+                    achievements
+                      .filter((state) => state.studentAchievement)
+                      .slice(0, 4)
+                      .map((state) => (
+                        <span key={state.achievement.id} title={state.achievement.title}>
+                          <img
+                            src={ACHIEVEMENT_IMAGES[state.achievement.code] ?? "/game/ach-book.png"}
+                            alt={state.achievement.title}
+                          />
+                        </span>
+                      ))
+                  ) : (
+                    <span className="lessons-badges__message">Пока нет открытых достижений</span>
+                  )}
                 </div>
               </div>
             </>
