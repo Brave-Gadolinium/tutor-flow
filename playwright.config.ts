@@ -12,7 +12,7 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL,
-    channel: "chrome",
+    browserName: "chromium",
     headless: true,
     viewport: { width: 1264, height: 805 },
     locale: "ru-RU",
