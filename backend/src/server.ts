@@ -9,6 +9,7 @@ import { handleStudentRequest } from "./api/students.js";
 import { handleRewardRequest } from "./api/rewards.js";
 import { logStructured } from "./observability/logger.js";
 import { RequestMetrics } from "./observability/metrics.js";
+import { buildSecurityHeaders } from "./security/headers.js";
 
 export interface ServerDependencies {
   config?: AppConfig;
@@ -29,9 +30,9 @@ async function handleRequest(
 ): Promise<void> {
   const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
   response.setHeader("x-request-id", requestId);
-  response.setHeader("x-content-type-options", "nosniff");
-  response.setHeader("x-frame-options", "DENY");
-  response.setHeader("referrer-policy", "no-referrer");
+  for (const [header, value] of Object.entries(buildSecurityHeaders(config.nodeEnv))) {
+    response.setHeader(header, value);
+  }
 
   const origin = request.headers.origin;
   if (origin && config.corsOrigins.includes(origin)) {
