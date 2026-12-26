@@ -18,6 +18,32 @@ const settingsSchema = z.object({
 });
 
 type SettingsFormValues = z.infer<typeof settingsSchema>;
+type NotificationStatus = NotificationPermission | "unsupported";
+
+function readNotificationStatus(): NotificationStatus {
+  return typeof window !== "undefined" && "Notification" in window
+    ? Notification.permission
+    : "unsupported";
+}
+
+const notificationStatusCopy: Record<NotificationStatus, { label: string; description: string }> = {
+  default: {
+    label: "Не запрошено",
+    description: "Разрешите уведомления, чтобы получать напоминания браузера.",
+  },
+  granted: {
+    label: "Разрешено",
+    description: "Браузер может показывать напоминания о ближайших уроках.",
+  },
+  denied: {
+    label: "Запрещено",
+    description: "Разрешите уведомления в настройках браузера, затем повторите запрос.",
+  },
+  unsupported: {
+    label: "Не поддерживается",
+    description: "Этот браузер не поддерживает уведомления.",
+  },
+};
 
 export function SettingsPage() {
   const settings = useLiveQuery(() => db.settings.get("app"), []);
@@ -29,12 +55,11 @@ export function SettingsPage() {
   const navigate = useNavigate();
   const [importState, setImportState] = useState("");
   const [importError, setImportError] = useState("");
+  const [settingsMessage, setSettingsMessage] = useState("");
+  const [settingsError, setSettingsError] = useState("");
   const [demoMessage, setDemoMessage] = useState("");
   const [demoBusy, setDemoBusy] = useState(false);
-  const notificationPermission =
-    typeof window !== "undefined" && "Notification" in window
-      ? Notification.permission
-      : "unsupported";
+  const [notificationPermission, setNotificationPermission] = useState<NotificationStatus>(readNotificationStatus);
 
   const {
     register,
@@ -51,11 +76,34 @@ export function SettingsPage() {
   }, [reset, settings]);
 
   const onSubmit = handleSubmit(async (values) => {
-    await db.settings.put({
-      id: "app",
-      ...values,
-    });
+    setSettingsMessage("");
+    setSettingsError("");
+    try {
+      await db.settings.put({
+        id: "app",
+        ...values,
+      });
+      setSettingsMessage("Настройки сохранены.");
+    } catch (cause) {
+      setSettingsError(cause instanceof Error ? `Не удалось сохранить настройки: ${cause.message}` : "Не удалось сохранить настройки.");
+    }
   });
+
+  useEffect(() => {
+    setNotificationPermission(readNotificationStatus());
+  }, []);
+
+  async function requestNotificationPermission() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setNotificationPermission("unsupported");
+      return;
+    }
+    try {
+      setNotificationPermission(await Notification.requestPermission());
+    } catch {
+      setNotificationPermission("denied");
+    }
+  }
 
   async function handleExport() {
     const json = await exportJson();
@@ -71,7 +119,10 @@ export function SettingsPage() {
   async function handleImport(file: File) {
     setImportState("");
     setImportError("");
-    if (typeof window !== "undefined" && !window.confirm(`Импорт из «${file.name}» заменит текущие локальные данные. Продолжить?`)) {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(`Импорт из «${file.name}» заменит текущие локальные данные. Продолжить?`)
+    ) {
       return;
     }
     try {
@@ -88,6 +139,7 @@ export function SettingsPage() {
   }
 
   const activeStudents = students ?? [];
+  const notificationCopy = notificationStatusCopy[notificationPermission];
 
   function handleEnterStudentMode() {
     if (!demoStudentId) {
@@ -160,18 +212,16 @@ export function SettingsPage() {
           <div className="list-row">
             <div>
               <h4 className="list-title">Разрешение на уведомления</h4>
-              <p className="list-copy">Текущий статус: {notificationPermission}</p>
+              <p className="list-copy">Текущий статус: {notificationCopy.label}</p>
+              <p className="list-copy">{notificationCopy.description}</p>
             </div>
             <button
               type="button"
               className="ghost-button"
-              onClick={() => {
-                if (typeof window !== "undefined" && "Notification" in window) {
-                  void Notification.requestPermission();
-                }
-              }}
+              onClick={() => void requestNotificationPermission()}
+              disabled={notificationPermission === "granted" || notificationPermission === "unsupported"}
             >
-              Запросить доступ
+              {notificationPermission === "granted" ? "Доступ разрешён" : "Запросить доступ"}
             </button>
           </div>
 
@@ -180,6 +230,8 @@ export function SettingsPage() {
               Сохранить настройки
             </button>
           </div>
+          {settingsMessage ? <p className="notice" role="status">{settingsMessage}</p> : null}
+          {settingsError ? <p className="error-text" role="alert">{settingsError}</p> : null}
         </form>
       </PanelCard>
 
@@ -273,20 +325,22 @@ export function SettingsPage() {
               <h4 className="list-title">Импорт</h4>
               <p className="list-copy">Восстановит все локальные данные из файла резервной копии.</p>
             </div>
-            <label className="ghost-button" style={{ display: "inline-flex", alignItems: "center" }}>
+            <label htmlFor="settings-backup-file" className="ghost-button" style={{ display: "inline-flex", alignItems: "center" }}>
               Выбрать файл
-              <input
+            </label>
+            <input
+                id="settings-backup-file"
                 type="file"
                 accept="application/json"
-                style={{ display: "none" }}
+                className="sr-only"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
+                  event.target.value = "";
                   if (file) {
                     void handleImport(file);
                   }
                 }}
-              />
-            </label>
+            />
           </div>
 
           {importState ? <span className="tag success" role="status">{importState}</span> : null}
