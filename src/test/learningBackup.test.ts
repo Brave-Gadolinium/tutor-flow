@@ -5,6 +5,7 @@ import { db } from "../shared/db/appDb";
 import { ensureLearningProfiles } from "../shared/db/bootstrap";
 import { exportJson, importJson } from "../shared/services/backupService";
 import { awardReward, getRewardTransactions } from "../shared/services/rewardService";
+import { createHomework } from "../shared/services/homeworkService";
 import type { LessonOverride, RecurringLesson } from "../entities/lesson/model";
 import type { PaymentRecord } from "../entities/payment/model";
 import type { Student } from "../entities/student/model";
@@ -262,6 +263,22 @@ describe("backup: старые и новые форматы", () => {
     await expect(importJson("{not json")).rejects.toThrow(/корректным JSON/);
     expect(await db.students.count()).toBe(1);
     expect(await db.studentProfiles.count()).toBe(1);
+  });
+
+  it("экспортирует и импортирует ещё не отправленное ДЗ с ревизией 0", async () => {
+    await importJson(makeLegacyBackup());
+    const assignment = await createHomework({
+      studentId: "s-active",
+      title: "Черновое ДЗ",
+      description: "Пока без ответа",
+    });
+    expect(assignment.revision).toBe(0);
+
+    const raw = await exportJson();
+    await importJson(raw);
+
+    const restored = await db.homeworkAssignments.get(assignment.id);
+    expect(restored).toMatchObject({ id: assignment.id, revision: 0, status: "assigned" });
   });
 });
 

@@ -43,3 +43,24 @@ test("кабинет преподавателя и модалки не имею�
   await expect(page.getByRole("dialog")).toBeVisible();
   await expectNoAxeViolations(page, "модалка награды за урок");
 });
+
+test("основные поля управления имеют явные доступные имена", async ({ page }) => {
+  await openAs(page, "teacher", "/lessons");
+  await page.goto("/calendar", { waitUntil: "networkidle" });
+  await expect(page.getByLabel("Ученик для фильтра")).toBeVisible();
+  await expect(page.getByLabel("Статус занятия для фильтра")).toBeVisible();
+
+  await page.goto("/students", { waitUntil: "networkidle" });
+  await expect(page.getByLabel("Поиск по ученикам")).toBeVisible();
+});
+
+test("список достижений сохраняет иерархию заголовков", async ({ page }) => {
+  await openAs(page, "student", "/student");
+  await page.goto("/student/achievements", { waitUntil: "networkidle" });
+  await expect(page.getByRole("heading", { name: "Список достижений", level: 2 })).toBeAttached();
+  const levels = await page.locator("h1, h2, h3, h4, h5, h6").evaluateAll((nodes) =>
+    nodes.map((node) => Number(node.tagName.slice(1))),
+  );
+  expect(levels.indexOf(3)).toBeGreaterThanOrEqual(0);
+  expect(levels.indexOf(2)).toBeLessThan(levels.indexOf(3));
+});

@@ -30,6 +30,11 @@ test.describe("Сквозной сценарий ученика", () => {
     await expect(page.getByRole("button", { name: /Модуль пока закрыт/ })).toBeDisabled();
     await page.locator(".cm-current").click();
     await expect(page.locator(".cm-current")).toContainText("Модуль 4. Неравенства");
+    await page.getByRole("button", { name: "Продолжить обучение" }).click();
+    await expect(page).toHaveURL(/\/student\/course\/showcase-course-math7\/lesson\?node=showcase-node-4$/);
+    await expect(page.getByRole("heading", { name: "Урок", level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: "К карте курса" }).click();
+    await expect(page).toHaveURL(/\/student\/course\/showcase-course-math7$/);
     await expectNoHorizontalOverflow(page);
 
     // 3. Домашнее задание: реальная отправка текста и смена статуса на «Проверяется».
@@ -47,6 +52,12 @@ test.describe("Сквозной сценарий ученика", () => {
     await solution.fill("Сделал интерактивный проект на React: таймер и список задач. Использовал хуки состояния.");
     await page.getByRole("button", { name: "Добавить ссылку" }).click();
     await page.getByLabel("Ссылка на работу").fill("https://github.com/example/student-project");
+    await page.locator('.hw-editor__attachments input[type="file"]').setInputFiles({
+      name: "solution.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4 tutor-flow-test"),
+    });
+    await expect(page.getByRole("link", { name: "Скачать файл solution.pdf" })).toBeVisible();
     await expect(page.locator(".hw-submit")).toBeEnabled();
     // Форматирование работает по выделенному фрагменту, а не по всему тексту.
     await solution.fill("Привет мир");
@@ -62,6 +73,16 @@ test.describe("Сквозной сценарий ученика", () => {
     await expect(page.locator(".quest-status-pill")).toContainText("Проверяется");
     await expect(page.locator(".hw-submit")).toBeDisabled();
     await expect(page.locator(".hw-submit")).toContainText("Отправлено на проверку");
+    const storedAttachment = await page.evaluate(async () => {
+      const { db } = await import("/src/shared/db/appDb.ts");
+      const submitted = await db.homeworkAssignments
+        .where("studentId")
+        .equals("showcase-artem")
+        .filter((item) => item.status === "submitted" && item.attachments?.length === 1)
+        .first();
+      return submitted?.attachments?.[0]?.name;
+    });
+    expect(storedAttachment).toBe("solution.pdf");
     const afterSubmitted = await page.locator(".hw-group").filter({ hasText: "Проверяется" }).locator(".hw-list-item").count();
     expect(afterSubmitted).toBe(beforeSubmitted + 1);
     await expectNoHorizontalOverflow(page);

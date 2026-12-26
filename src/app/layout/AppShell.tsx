@@ -1,23 +1,38 @@
-import { useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo } from "react";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../shared/db/appDb";
 import { ensureAppData } from "../../shared/db/bootstrap";
 import { ensureShowcaseSeed } from "../../shared/db/showcaseSeed";
-import { GameShell } from "./GameShell";
+import { StudentShell } from "./GameShell";
+import { resolveShellKind } from "./shellModel";
 import { formatDateOnly, formatDateTime } from "../../shared/lib/date";
+import { formatStudentCount } from "../../shared/lib/gameFormat";
 import { SidebarLink } from "../../shared/ui/components";
 import { ReminderProvider } from "../providers/ReminderProvider";
 import { useUiStore } from "../stores/uiStore";
-import { LessonFormModal } from "../../features/lessons/LessonFormModal";
-import { LessonOccurrenceModal } from "../../features/lessons/LessonOccurrenceModal";
-import { StudentFormModal } from "../../features/students/StudentFormModal";
 import { RewardToastStack } from "../../features/learning/RewardToast";
 import { defaultSettings } from "../../entities/settings/model";
 import {
   getPendingSelfEmploymentBannerState,
   getPendingSelfEmploymentLessons,
 } from "../../shared/services/selfEmploymentService";
+
+const LessonFormModal = lazy(() =>
+  import("../../features/lessons/LessonFormModal").then((module) => ({
+    default: module.LessonFormModal,
+  })),
+);
+const LessonOccurrenceModal = lazy(() =>
+  import("../../features/lessons/LessonOccurrenceModal").then((module) => ({
+    default: module.LessonOccurrenceModal,
+  })),
+);
+const StudentFormModal = lazy(() =>
+  import("../../features/students/StudentFormModal").then((module) => ({
+    default: module.StudentFormModal,
+  })),
+);
 
 const pageMeta: Record<string, { title: string; subtitle: string }> = {
   "/": {
@@ -119,12 +134,9 @@ export function AppShell() {
     [overrides, students],
   );
 
-  const isGameRoute =
-    location.pathname === "/student" ||
-    location.pathname.startsWith("/student/") ||
-    location.pathname === "/lessons";
-  if (isGameRoute) {
-    return <GameShell />;
+  const shellKind = resolveShellKind(location.pathname, learningRole);
+  if (shellKind === "student") {
+    return <StudentShell />;
   }
 
   // Ученический демо-режим не должен открывать кабинет преподавателя.
@@ -140,7 +152,7 @@ export function AppShell() {
     (!isStudentMode && pendingSelfEmploymentLessons.length > 0) || reminderBanners.length > 0;
 
   return (
-    <div className="page-shell">
+    <div className="page-shell" data-shell="teacher">
       <ReminderProvider />
       <div className="page-grid">
         <aside className="sidebar">
@@ -198,7 +210,7 @@ export function AppShell() {
                 <SidebarLink
                   to="/students"
                   label="Ученики"
-                  hint={`${students?.length ?? 0} записей`}
+                  hint={formatStudentCount(students?.length ?? 0)}
                   isActive={location.pathname.startsWith("/students")}
                 />
                 <SidebarLink
@@ -317,9 +329,11 @@ export function AppShell() {
         </main>
       </div>
 
-      <StudentFormModal />
-      <LessonFormModal />
-      <LessonOccurrenceModal />
+      <Suspense fallback={null}>
+        <StudentFormModal />
+        <LessonFormModal />
+        <LessonOccurrenceModal />
+      </Suspense>
       <RewardToastStack />
     </div>
   );

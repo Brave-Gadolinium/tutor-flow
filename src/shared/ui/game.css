@@ -2156,6 +2156,55 @@ body:has(.game-shell) {
   }
 }
 
+/* ---------- lesson activity route ---------- */
+.lesson-activity-page {
+  min-height: 100%;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.2rem;
+}
+.lesson-activity__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  color: #b6eaff;
+  font-weight: 700;
+}
+.lesson-activity__card {
+  display: grid;
+  gap: 0.9rem;
+  padding: clamp(1.3rem, 3vw, 2.4rem);
+  border: 1px solid rgba(146, 200, 255, 0.28);
+  border-radius: 1.5rem;
+}
+.lesson-activity__card h1,
+.lesson-activity__card h2,
+.lesson-activity__card p { margin: 0; }
+.lesson-activity__card h1 { font-size: clamp(2rem, 5vw, 3.4rem); color: #fff; }
+.lesson-activity__card h2 { font-size: clamp(1.35rem, 3vw, 2rem); color: #d7f4ff; }
+.lesson-activity__eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; }
+.lesson-activity__eyebrow { color: #8ddfff; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.lesson-activity__status { padding: 0.35rem 0.7rem; border-radius: 99rem; font-size: 0.78rem; font-weight: 800; }
+.lesson-activity__status--locked { color: #ffd2d8; background: rgba(165, 54, 80, 0.34); }
+.lesson-activity__status--available,
+.lesson-activity__status--in_progress { color: #c9fff0; background: rgba(28, 143, 111, 0.34); }
+.lesson-activity__status--completed { color: #e8dcff; background: rgba(109, 79, 190, 0.34); }
+.lesson-activity__description { max-width: 48rem; color: #d2e7fb; font-size: 1rem; line-height: 1.65; }
+.lesson-activity__meta { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; color: #b9d1e8; font-size: 0.86rem; }
+.lesson-activity__meta span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.lesson-activity__notice { padding: 0.85rem 1rem; border: 1px solid rgba(102, 210, 255, 0.2); border-radius: 0.9rem; color: #d8efff; background: rgba(23, 79, 117, 0.38); line-height: 1.5; }
+.lesson-activity__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin-top: 0.35rem; }
+.lesson-activity__secondary { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1rem; border: 1px solid rgba(170, 214, 255, 0.34); border-radius: 0.8rem; color: #d5edff; font-weight: 700; }
+@media (max-width: 900px) {
+  .lesson-activity-page { padding: 0.7rem; }
+  .lesson-activity__card { padding: 1.1rem; border-radius: 1.2rem; }
+  .lesson-activity__actions > * { width: 100%; justify-content: center; }
+}
+
 /* =====================================================================
    RESPONSIVE · планшеты и смартфоны (до 900px)
    ===================================================================== */

@@ -1,8 +1,10 @@
+import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import type { LessonOverride, RecurringLesson } from "../entities/lesson/model";
 import type { Student } from "../entities/student/model";
 import { buildIsoFromDateAndTime } from "../shared/lib/date";
-import { getCalendarEvents } from "../shared/services/scheduleService";
+import { db } from "../shared/db/appDb";
+import { getCalendarEvents, getLessonOverrideForOccurrence } from "../shared/services/scheduleService";
 
 const lessonSeries: RecurringLesson = {
   id: "series-1",
@@ -153,5 +155,37 @@ describe("scheduleService", () => {
 
     expect(completedEvent?.participantCharges[0].finalPrice).toBe(1800);
     expect(futureScheduledEvent?.participantCharges[0].finalPrice).toBe(2200);
+  });
+
+  it("resolves the persisted override id for a recurring occurrence", async () => {
+    await db.lessonOverrides.put({
+      id: "override-completed",
+      title: "Алгоритмы",
+      startsAt: march09OccurrenceKey,
+      durationMin: 60,
+      status: "completed",
+      isRegisteredInSelfEmployment: false,
+      notes: "",
+      createdAt: march09OccurrenceKey,
+      updatedAt: march09OccurrenceKey,
+      seriesId: "series-1",
+      occurrenceKey: march09OccurrenceKey,
+      participantCharges: [
+        { studentId: "s1", hourlyRateSnapshot: 1800, finalPrice: 1800, isPaid: false, paidAt: null },
+      ],
+    });
+
+    const [occurrence] = getCalendarEvents(
+      {
+        start: new Date("2026-03-09T00:00:00.000Z"),
+        end: new Date("2026-03-16T00:00:00.000Z"),
+      },
+      [],
+      [lessonSeries],
+      await db.lessonOverrides.toArray(),
+    );
+
+    const resolved = await getLessonOverrideForOccurrence(occurrence);
+    expect(resolved?.id).toBe("override-completed");
   });
 });

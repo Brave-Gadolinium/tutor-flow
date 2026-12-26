@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "../shared/db/appDb";
 import { calculateAttendanceStreaks } from "../shared/lib/streak";
-import { xpViewModel } from "../shared/lib/gameFormat";
+import { formatStudentCount, xpViewModel } from "../shared/lib/gameFormat";
 import { ensureStudentProfile, getStudentStreak } from "../shared/services/learningService";
 import { awardReward, getStudentBalance, reverseReward } from "../shared/services/rewardService";
 import { levelForXp, xpForLevel } from "../shared/services/progressionService";
@@ -20,6 +20,15 @@ async function createStudent(id = "s1") {
   });
   await ensureStudentProfile(id);
 }
+
+describe("Russian count labels", () => {
+  it("uses the correct student noun form", () => {
+    expect(formatStudentCount(0)).toBe("0 учеников");
+    expect(formatStudentCount(1)).toBe("1 ученик");
+    expect(formatStudentCount(4)).toBe("4 ученика");
+    expect(formatStudentCount(11)).toBe("11 учеников");
+  });
+});
 
 function localDate(daysAgo: number, hour = 10): Date {
   const date = new Date();

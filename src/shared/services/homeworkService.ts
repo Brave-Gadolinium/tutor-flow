@@ -1,6 +1,7 @@
 import {
   type Course,
   type HomeworkAssignment,
+  type HomeworkAttachment,
   type HomeworkStatus,
   type HomeworkSubmission,
   type RewardTier,
@@ -8,6 +9,32 @@ import {
 import { db } from "../db/appDb";
 import { createId } from "../lib/id";
 import { evaluateAchievements } from "./achievementService";
+
+export const MAX_HOMEWORK_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+const MAX_HOMEWORK_ATTACHMENTS = 3;
+
+function normalizeAttachments(input: HomeworkAttachment[] | undefined): HomeworkAttachment[] {
+  const attachments = input ?? [];
+  if (attachments.length > MAX_HOMEWORK_ATTACHMENTS) {
+    throw new Error(`Можно прикрепить не больше ${MAX_HOMEWORK_ATTACHMENTS} файлов.`);
+  }
+  return attachments.map((attachment) => {
+    const name = attachment.name.trim();
+    if (!name) throw new Error("У прикреплённого файла нет имени.");
+    if (!attachment.dataUrl.startsWith("data:")) {
+      throw new Error(`Файл «${name}» имеет неподдерживаемый формат хранения.`);
+    }
+    if (!Number.isInteger(attachment.size) || attachment.size < 0 || attachment.size > MAX_HOMEWORK_ATTACHMENT_BYTES) {
+      throw new Error(`Файл «${name}» должен быть не больше 5 МБ.`);
+    }
+    return {
+      name,
+      mimeType: attachment.mimeType || "application/octet-stream",
+      size: attachment.size,
+      dataUrl: attachment.dataUrl,
+    };
+  });
+}
 import { awardReward } from "./rewardService";
 
 const TIERS: RewardTier[] = ["low", "standard", "high"];
@@ -39,6 +66,19 @@ export async function getHomeworkForLesson(lessonOverrideId: string): Promise<Ho
     .equals(lessonOverrideId)
     .toArray();
   return items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export async function getHomeworkForLessonForStudent(
+  lessonOverrideId: string,
+  studentId: string,
+): Promise<HomeworkAssignment[]> {
+  const items = await db.homeworkAssignments
+    .where("lessonOverrideId")
+    .equals(lessonOverrideId)
+    .toArray();
+  return items
+    .filter((item) => item.studentId === studentId)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 export async function getHomeworkSubmissionHistory(
@@ -97,6 +137,7 @@ export async function createHomework(input: CreateHomeworkInput): Promise<Homewo
     xpAwarded: 0,
     rewardTier: null,
     submittedAt: null,
+    attachments: [],
   };
   await db.homeworkAssignments.add(assignment);
   return assignment;
@@ -105,12 +146,13 @@ export async function createHomework(input: CreateHomeworkInput): Promise<Homewo
 /** Отправка/переотправка создает новую ревизию; история прошлых проверок сохраняется. */
 export async function submitHomework(
   assignmentId: string,
-  input: { submissionText?: string; submissionUrl?: string },
+  input: { submissionText?: string; submissionUrl?: string; attachments?: HomeworkAttachment[] },
 ): Promise<HomeworkAssignment> {
   const submissionText = input.submissionText?.trim() ?? "";
   const submissionUrl = input.submissionUrl?.trim() ?? "";
-  if (!submissionText && !submissionUrl) {
-    throw new Error("Добавьте текст ответа или ссылку на работу.");
+  const attachments = normalizeAttachments(input.attachments);
+  if (!submissionText && !submissionUrl && attachments.length === 0) {
+    throw new Error("Добавьте текст ответа или ссылку либо прикрепите файл к работе.");
   }
   return db.transaction("rw", [db.homeworkAssignments, db.homeworkSubmissions], async () => {
     const existing = await db.homeworkAssignments.get(assignmentId);
@@ -122,6 +164,7 @@ export async function submitHomework(
       status: "submitted",
       submissionText,
       submissionUrl,
+      attachments,
       teacherComment: "",
       reviewedAt: null,
       submittedAt: now,
@@ -138,6 +181,7 @@ export async function submitHomework(
       revision,
       submissionText,
       submissionUrl,
+      attachments,
       submittedAt: now,
       reviewedAt: null,
       teacherComment: "",

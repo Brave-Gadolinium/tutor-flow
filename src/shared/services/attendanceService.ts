@@ -91,6 +91,9 @@ export async function awardLessonAttendance(input: {
   if (lesson.status !== "completed") {
     throw new Error("Награду за урок можно выдать только после проведения урока.");
   }
+  if (!lesson.participantCharges.some((charge) => charge.studentId === input.studentId)) {
+    throw new Error("Ученик не участвует в этом уроке.");
+  }
   const attendance = await getStudentAttendanceForLesson(input.lessonOverrideId, input.studentId);
   if (!attendance || attendance.status !== "present") {
     throw new Error("Награду за урок можно выдать только присутствующему ученику.");
@@ -103,6 +106,9 @@ export async function awardLessonAttendance(input: {
   if (!profile) throw new Error("Профиль ученика не найден.");
   const courseId = node?.courseId ?? profile.currentCourseId;
   if (!courseId) throw new Error("Сначала назначьте ученику курс.");
+  if (profile.currentCourseId !== courseId) {
+    throw new Error("Узел урока не относится к текущему курсу ученика.");
+  }
   const course = await db.courses.get(courseId);
   if (!course) throw new Error("Курс не найден.");
 

@@ -128,6 +128,21 @@ export function createOverrideOccurrence(lesson: LessonOverride): LessonOccurren
   };
 }
 
+/** Возвращает фактическую запись override для события календаря. */
+export async function getLessonOverrideForOccurrence(
+  occurrence: Pick<LessonOccurrence, "id" | "source" | "seriesId" | "occurrenceKey">,
+): Promise<LessonOverride | undefined> {
+  if (occurrence.source === "one-off") {
+    return db.lessonOverrides.get(occurrence.id);
+  }
+  if (!occurrence.seriesId || !occurrence.occurrenceKey) return undefined;
+  return db.lessonOverrides
+    .where("seriesId")
+    .equals(occurrence.seriesId)
+    .filter((lesson) => lesson.occurrenceKey === occurrence.occurrenceKey)
+    .first();
+}
+
 function createRecurringOccurrence(
   lesson: RecurringLesson,
   startsAt: string,

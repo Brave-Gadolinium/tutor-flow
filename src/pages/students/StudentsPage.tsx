@@ -54,7 +54,11 @@ export function StudentsPage() {
           </p>
         </div>
         <div className="button-row">
+          <label className="sr-only" htmlFor="students-search">
+            Поиск по ученикам
+          </label>
           <input
+            id="students-search"
             className="input"
             style={{ width: 280 }}
             placeholder="Поиск по имени, контактам, заметкам"

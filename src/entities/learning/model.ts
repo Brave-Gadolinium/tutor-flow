@@ -120,10 +120,19 @@ export interface HomeworkAssignment {
   revision: number;
   /** Ревизия, за которую выдана награда (для идемпотентности review). */
   rewardRevision: number | null;
+  /** Файлы текущей отправленной ревизии в local-first формате data URL. */
+  attachments?: HomeworkAttachment[];
   coinsAwarded: number;
   xpAwarded: number;
   rewardTier: RewardTier | null;
   submittedAt: string | null;
+}
+
+export interface HomeworkAttachment {
+  name: string;
+  mimeType: string;
+  size: number;
+  dataUrl: string;
 }
 
 /** История отправок и проверок домашней работы (не перезаписывается при новой ревизии). */
@@ -133,6 +142,7 @@ export interface HomeworkSubmission {
   revision: number;
   submissionText: string;
   submissionUrl: string;
+  attachments?: HomeworkAttachment[];
   submittedAt: string;
   reviewedAt: string | null;
   teacherComment: string;

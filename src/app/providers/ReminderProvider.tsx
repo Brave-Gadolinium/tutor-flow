@@ -37,11 +37,13 @@ export function ReminderProvider() {
         }
 
         shownKeysRef.current.add(candidate.key);
-        pushReminderBanner({
-          id: createId(),
-          title: `Через ${candidate.minutesLeft} минут: ${candidate.lesson.title}`,
-          description: formatDateTime(candidate.lesson.startsAt, resolvedSettings.timeFormat),
-        });
+        if (resolvedSettings.reminderMode !== "browser") {
+          pushReminderBanner({
+            id: createId(),
+            title: `Через ${candidate.minutesLeft} минут: ${candidate.lesson.title}`,
+            description: formatDateTime(candidate.lesson.startsAt, resolvedSettings.timeFormat),
+          });
+        }
 
         if (
           typeof window !== "undefined" &&

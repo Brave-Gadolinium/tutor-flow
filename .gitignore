@@ -5,3 +5,5 @@ coverage/
 *.log
 *.tsbuildinfo
 .env*
+!.env.example
+.superpowers/

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import type { LessonOccurrence } from "../../entities/lesson/model";
+import type { LessonOverride } from "../../entities/lesson/model";
 import { db } from "../../shared/db/appDb";
 import { getLessonAttendances, awardLessonAttendance } from "../../shared/services/attendanceService";
-import { getHomeworkForLesson, reviewHomework } from "../../shared/services/homeworkService";
+import { getHomeworkForLessonForStudent, reviewHomework } from "../../shared/services/homeworkService";
 import { getStudentLearningSummary } from "../../shared/services/learningService";
 import { useUiStore } from "../../app/stores/uiStore";
 import { GameIcon } from "../../shared/ui/GameIcon";
@@ -21,7 +21,7 @@ export function LessonCompletionModal({
   studentId,
   onClose,
 }: {
-  lesson: LessonOccurrence;
+  lesson: LessonOverride;
   studentId: string;
   onClose: () => void;
 }) {
@@ -76,7 +76,10 @@ export function LessonCompletionModal({
     () => getLessonAttendances(lesson.id).then((items) => items.find((item) => item.studentId === studentId)),
     [lesson.id, studentId],
   );
-  const homework = useLiveQuery(() => getHomeworkForLesson(lesson.id), [lesson.id]);
+  const homework = useLiveQuery(
+    () => getHomeworkForLessonForStudent(lesson.id, studentId),
+    [lesson.id, studentId],
+  );
   const transactions = useLiveQuery(
     () => db.rewardTransactions.where("sourceId").equals(lesson.id).toArray(),
     [lesson.id],
