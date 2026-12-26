@@ -5,6 +5,7 @@ import { useGameStudent } from "../../shared/ui/useGameStudent";
 import { getStudentLearningSummary } from "../../shared/services/learningService";
 import { GameIcon } from "../../shared/ui/GameIcon";
 import { SHOWCASE } from "../../shared/db/showcaseSeed";
+import { courseProgressPercent } from "../../shared/lib/studentView";
 import type { CourseNode } from "../../entities/learning/model";
 
 /** Точки-якоря на карте-арте (проценты от области карты). */
@@ -30,6 +31,7 @@ const NODE_BADGE: Record<string, string> = {
 function statusLabel(status: string | undefined): string {
   if (status === "completed") return "Завершено";
   if (status === "in_progress") return "Сейчас здесь";
+  if (status === "available") return "Доступно";
   return "Закрыто";
 }
 
@@ -56,11 +58,15 @@ export function CourseMapPage() {
     null;
   const completedCount = Object.values(summary?.statuses ?? {}).filter((status) => status === "completed").length;
   const totalCount = Math.max(1, nodes.length);
-  const mapPercent = completedCount === 3 && totalCount === 7 ? 42 : Math.round((completedCount / totalCount) * 100);
+  const mapPercent = courseProgressPercent(completedCount, totalCount);
   const selectedNodeOrder = selectedNode ? orderOf(selectedNode) + 1 : 4;
   const nextNodeOrder = nextNode ? orderOf(nextNode) + 1 : null;
   const selectedStatus = selectedNode ? summary?.statuses[selectedNode.id] : undefined;
   const isBossNode = selectedNode?.kind === "boss";
+  const showcaseStatuses = ["completed", "completed", "completed", "in_progress", "locked", "locked", "locked"];
+  const usesShowcaseArtwork = nodes.length === showcaseStatuses.length && nodes.every(
+    (node, index) => summary?.statuses[node.id] === showcaseStatuses[index],
+  );
 
   const handleOpenNode = () => {
     if (!selectedNode) return;
@@ -82,8 +88,38 @@ export function CourseMapPage() {
 
   return (
     <div className="course-map-page">
-      <section className="cm-stage" aria-label="Карта курса">
+      <section className={`cm-stage${usesShowcaseArtwork ? "" : " cm-stage--dynamic"}`} aria-label="Карта курса">
         <div className="cm-stage__art" aria-hidden="true" />
+
+        {!usesShowcaseArtwork && (
+          <div className="cm-dynamic-map" aria-label="Актуальное состояние курса">
+            <div className="cm-dynamic-map__intro">
+              <GameIcon name="map" size={30} />
+              <div>
+                <strong>Актуальная карта курса</strong>
+                <span>{completedCount} из {totalCount} модулей завершено</span>
+              </div>
+            </div>
+            <div className="cm-dynamic-map__nodes">
+              {orderedNodes.map((node) => {
+                const status = summary.statuses[node.id] ?? "locked";
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    className={`cm-dynamic-node cm-dynamic-node--${status}${selectedNode?.id === node.id ? " active" : ""}`}
+                    onClick={() => setPickedNodeId(node.id)}
+                  >
+                    <span className="cm-dynamic-node__icon">
+                      <GameIcon name={status === "completed" ? "check" : status === "locked" ? "lock" : "play"} size={18} stroke={2.5} />
+                    </span>
+                    <span><b>Модуль {node.position}. {node.title}</b><small>{statusLabel(status)}</small></span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <button type="button" className="cm-course-select" title="Выбрать курс">
           <span>Курс:</span>
@@ -185,6 +221,8 @@ export function CourseMapPage() {
                 ? "Повторить модуль"
                 : selectedStatus === "in_progress"
                   ? "Продолжить обучение"
+                  : selectedStatus === "available"
+                    ? "Начать обучение"
                   : "Модуль пока закрыт"}
           </span>
           <GameIcon name="arrowRight" size={21} />

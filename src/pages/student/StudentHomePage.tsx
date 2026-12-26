@@ -7,17 +7,17 @@ import { SHOWCASE } from "../../shared/db/showcaseSeed";
 import { useUiStore } from "../../app/stores/uiStore";
 import { GameIcon } from "../../shared/ui/GameIcon";
 import { formatDueShort, formatNumber, formatTime, xpViewModel } from "../../shared/lib/gameFormat";
+import { checkedStudentWeekDays, STUDENT_WEEK_DAYS } from "../../shared/lib/studentView";
 
-const WEEK_DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
-
-const previewMedals = [
-  { title: "Знаток грамматики", icon: "book", tone: "violet" },
-  { title: "Серийный ученик", icon: "target", tone: "amber" },
-  { title: "Быстрый старт", icon: "bolt", tone: "violet" },
-  { title: "Покоритель тем", icon: "mountain", tone: "cyan" },
-  { title: "Упорство", icon: "star", tone: "amber" },
-  { title: "Ещё 5 достижений", icon: "lock", tone: "locked" },
-] as const;
+const achievementPreviewMeta: Record<string, { icon: string; tone: string }> = {
+  first_lesson: { icon: "book", tone: "violet" },
+  five_lessons: { icon: "target", tone: "amber" },
+  first_boss: { icon: "trophy", tone: "violet" },
+  level_5: { icon: "mountain", tone: "cyan" },
+  first_homework: { icon: "clipboard", tone: "violet" },
+  homework_streak_3: { icon: "bolt", tone: "amber" },
+  boss_without_hints: { icon: "star", tone: "amber" },
+};
 
 export function StudentHomePage() {
   const { selectedId: studentId, profile } = useGameStudent();
@@ -48,12 +48,19 @@ export function StudentHomePage() {
   const activeHomeworks = summary.activeHomework.slice(0, 3);
   const nextLesson = upcoming?.[0];
   const unlockedCount = (achievementStates ?? []).filter((state) => state.studentAchievement).length;
-  const streak = Math.max(summary.streak, 1);
-  const checkedDays = WEEK_DAYS.map(() => streak >= 7);
+  const streak = Math.max(0, summary.streak);
+  const checkedDays = checkedStudentWeekDays(streak);
   const completedNodes = Object.values(summary.statuses).filter((status) => status === "completed").length;
   const totalNodes = Math.max(1, summary.nodes.length);
   const currentTitle = summary.currentNode?.title ?? "Неравенства";
-  const goalPercent = currentTitle === "Неравенства" ? 75 : Math.round((completedNodes / totalNodes) * 100);
+  const goalPercent = Math.round((completedNodes / totalNodes) * 100);
+  const previewAchievements = (achievementStates ?? []).slice(0, 5).map((state) => ({
+    title: state.achievement.title,
+    icon: achievementPreviewMeta[state.achievement.code]?.icon ?? "lock",
+    tone: state.studentAchievement ? achievementPreviewMeta[state.achievement.code]?.tone ?? "violet" : "locked",
+    unlocked: Boolean(state.studentAchievement),
+  }));
+  const lockedAchievementCount = Math.max(0, (achievementStates?.length ?? 0) - unlockedCount);
 
   return (
     <div className="profile-page">
@@ -144,7 +151,7 @@ export function StudentHomePage() {
                 <GameIcon name="info" size={16} />
               </button>
               <div className="hero-streak__days">
-                {WEEK_DAYS.map((day, index) => (
+                {STUDENT_WEEK_DAYS.map((day, index) => (
                   <div key={day} className={`streak-day${checkedDays[index] ? " done" : ""}`}>
                     <span className="streak-day__check"><GameIcon name="check" size={15} stroke={3} /></span>
                     <small>{day}</small>
@@ -215,18 +222,26 @@ export function StudentHomePage() {
             <Link to="/student/achievements" className="card-link">Все достижения <GameIcon name="arrowRight" size={17} /></Link>
           </div>
           <div className="medal-row">
-            {previewMedals.slice(0, 5).map((medal) => (
-              <div className={`preview-medal preview-medal--${medal.tone}`} key={medal.title}>
-                <div className="preview-medal__badge">
-                  <GameIcon name={medal.icon} size={30} stroke={2} />
-                </div>
-                <span>{medal.title}</span>
-              </div>
-            ))}
-            <div className="preview-medal preview-medal--locked">
-              <div className="preview-medal__badge"><GameIcon name="lock" size={28} /></div>
-              <span>Ещё {Math.max(1, (achievementStates?.length ?? 7) - unlockedCount)} достижений</span>
-            </div>
+            {achievementStates === undefined ? (
+              <div className="preview-medals-empty">Загружаем достижения…</div>
+            ) : (
+              <>
+                {previewAchievements.map((medal) => (
+                  <div className={`preview-medal preview-medal--${medal.tone}${medal.unlocked ? " is-unlocked" : ""}`} key={medal.title}>
+                    <div className="preview-medal__badge">
+                      <GameIcon name={medal.unlocked ? medal.icon : "lock"} size={30} stroke={2} />
+                    </div>
+                    <span>{medal.title}</span>
+                  </div>
+                ))}
+                {lockedAchievementCount > 0 ? (
+                  <div className="preview-medal preview-medal--locked">
+                    <div className="preview-medal__badge"><GameIcon name="lock" size={28} /></div>
+                    <span>Ещё {lockedAchievementCount} достижений</span>
+                  </div>
+                ) : null}
+              </>
+            )}
           </div>
         </section>
 
@@ -240,7 +255,7 @@ export function StudentHomePage() {
               <img src="/game/goal-mountain.png" alt="" aria-hidden="true" />
             </div>
             <div className="goal-card__content">
-              <h3>{currentTitle === "Неравенства" ? "Закрыть Unit 4" : `Закрыть «${currentTitle}»`}</h3>
+              <h3>{summary.currentNode ? `Закрыть «${currentTitle}»` : "Курс не выбран"}</h3>
               <div className="goal-progress">
                 <div className="neon-progress neon-progress--cyan" role="progressbar" aria-label="Прогресс текущей цели" aria-valuenow={goalPercent} aria-valuetext={`${goalPercent}%`} aria-valuemin={0} aria-valuemax={100}>
                   <span style={{ width: `${goalPercent}%` }} />

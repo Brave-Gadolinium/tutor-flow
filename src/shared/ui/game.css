@@ -646,6 +646,42 @@ body:has(.game-shell) {
   position: absolute; inset: 0;
   background: url('/game/map-world.png') center / 100% 100% no-repeat;
 }
+.cm-stage--dynamic {
+  background:
+    radial-gradient(80% 75% at 50% 35%, rgba(80, 83, 190, 0.62), transparent 70%),
+    linear-gradient(150deg, #1a1b58 0%, #111543 55%, #0c1032 100%);
+}
+.cm-stage--dynamic .cm-stage__art { opacity: 0.18; filter: blur(1px) saturate(0.7); }
+.cm-stage--dynamic .cm-hotspots { display: none; }
+.cm-dynamic-map {
+  position: absolute;
+  inset: 15% 8% 8%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+  max-width: 46em;
+  margin: auto;
+  padding: 1.5em;
+  border: 1px solid rgba(151, 221, 255, 0.42);
+  border-radius: 1.4em;
+  background: linear-gradient(145deg, rgba(20, 27, 86, 0.94), rgba(11, 17, 53, 0.9));
+  box-shadow: 0 1em 2.4em rgba(2, 4, 30, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.cm-dynamic-map__intro { display: flex; align-items: center; gap: 0.75em; color: #8feaff; }
+.cm-dynamic-map__intro strong { display: block; color: #fff; font-size: 1.2em; }
+.cm-dynamic-map__intro span { display: block; margin-top: 0.25em; color: #c4c9ef; font-size: 0.76em; }
+.cm-dynamic-map__nodes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55em; overflow: auto; }
+.cm-dynamic-node { display: flex; align-items: center; gap: 0.65em; min-width: 0; padding: 0.7em; text-align: left; border: 1px solid rgba(150, 150, 240, 0.28); border-radius: 0.85em; background: rgba(26, 31, 94, 0.72); color: #d7d9f7; }
+.cm-dynamic-node:hover, .cm-dynamic-node.active { border-color: #73eaff; background: rgba(45, 99, 157, 0.58); }
+.cm-dynamic-node--completed { border-color: rgba(255, 209, 106, 0.42); }
+.cm-dynamic-node--in_progress { border-color: rgba(93, 235, 255, 0.7); box-shadow: 0 0 1em rgba(80, 225, 255, 0.18); }
+.cm-dynamic-node__icon { display: grid; place-items: center; flex: 0 0 2em; width: 2em; height: 2em; border-radius: 50%; background: rgba(104, 110, 211, 0.35); color: #b6baff; }
+.cm-dynamic-node--completed .cm-dynamic-node__icon { color: #ffe08a; background: rgba(133, 95, 31, 0.42); }
+.cm-dynamic-node--in_progress .cm-dynamic-node__icon { color: #79f2ff; background: rgba(34, 123, 156, 0.42); }
+.cm-dynamic-node b, .cm-dynamic-node small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-dynamic-node b { color: #fff; font-size: 0.78em; }
+.cm-dynamic-node small { margin-top: 0.2em; color: #b7b9df; font-size: 0.64em; }
 .cm-course-select {
   position: absolute;
   top: 1.95%; left: 2.45%;
@@ -839,6 +875,7 @@ body:has(.game-shell) {
 .lessons-balance span { color: #a8a6cf; }
 .lessons-badges > div { display: flex; gap: 0.45em; flex-wrap: wrap; }
 .lessons-badges > div span { width: 2.7em; height: 2.7em; display: grid; place-items: center; border-radius: 0.65em; background: rgba(32, 31, 84, 0.65); border: 1px solid rgba(157, 147, 245, 0.3); overflow: hidden; }
+.lessons-badges > div span.lessons-badges__message { width: auto; height: auto; min-height: 0; display: block; padding: 0; border: 0; border-radius: 0; background: transparent; overflow: visible; color: #aaa7d0; line-height: 1.45; white-space: normal; }
 .lessons-badges img { width: 100%; height: 100%; object-fit: contain; }
 .lessons-badges .locked { color: #8e8cba; }
 .lessons-side__tip { display: flex; gap: 0.5em; margin-top: 1.1em; padding: 0.65em 0.7em; border-radius: 0.8em; background: rgba(41, 38, 100, 0.5); border: 1px solid rgba(153, 148, 245, 0.2); color: #b4b0e0; }
