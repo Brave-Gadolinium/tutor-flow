@@ -1,0 +1,58 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, for example 0.2.0"
+        required: true
+        type: string
+      deploy_production:
+        description: "Run the production deployment command configured by the environment"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run bundle:check
+      - run: tar -czf tutor-flow-${{ inputs.version }}.tgz dist backend package.json package-lock.json docker docker-compose.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tutor-flow-${{ inputs.version }}
+          path: tutor-flow-${{ inputs.version }}.tgz
+
+  staging:
+    needs: package
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tutor-flow-${{ inputs.version }}
+      - run: echo "Configure the staging deploy command in the protected environment before enabling this step"
+
+  production:
+    if: ${{ inputs.deploy_production }}
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tutor-flow-${{ inputs.version }}
+      - run: echo "Production deployment requires the protected environment's approved deploy command"
