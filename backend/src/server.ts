@@ -4,6 +4,8 @@ import type pg from "pg";
 import { readConfig, type AppConfig } from "./config.js";
 import { createPool } from "./db/pool.js";
 import { sendJson } from "./http/json.js";
+import { getAuthenticatedUser, handleAuthRequest, HttpError } from "./auth/api.js";
+import { handleStudentRequest } from "./api/students.js";
 
 export interface ServerDependencies {
   config?: AppConfig;
@@ -57,6 +59,15 @@ async function handleRequest(
     return;
   }
 
+  if (await handleAuthRequest(request, response, pool, config, requestId)) return;
+  if (await handleStudentRequest(
+    request,
+    response,
+    pool,
+    await getAuthenticatedUser(pool, request.headers.cookie),
+    requestId,
+  )) return;
+
   if (isApiRequest(request)) {
     sendJson(response, 404, { error: { code: "NOT_FOUND", message: "Route not found" } }, requestId);
     return;
@@ -73,10 +84,12 @@ export function createServer(dependencies: ServerDependencies = {}) {
     const requestId = request.headers["x-request-id"]?.toString() || randomUUID();
     void handleRequest(request, response, pool, config, requestId).catch((error: unknown) => {
       const message = error instanceof Error ? error.message : "Unexpected server error";
+      const status = error instanceof HttpError ? error.status : 500;
+      const code = error instanceof HttpError ? error.code : "INTERNAL_ERROR";
       sendJson(
         response,
-        500,
-        { error: { code: "INTERNAL_ERROR", message: config.nodeEnv === "production" ? "Internal server error" : message } },
+        status,
+        { error: { code, message: status === 500 && config.nodeEnv === "production" ? "Internal server error" : message } },
         requestId,
       );
     });
