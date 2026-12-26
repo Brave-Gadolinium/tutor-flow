@@ -1,8 +1,10 @@
 import { useEffect, useMemo } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../shared/db/appDb";
 import { ensureAppData } from "../../shared/db/bootstrap";
+import { ensureShowcaseSeed } from "../../shared/db/showcaseSeed";
+import { GameShell } from "./GameShell";
 import { formatDateOnly, formatDateTime } from "../../shared/lib/date";
 import { SidebarLink } from "../../shared/ui/components";
 import { ReminderProvider } from "../providers/ReminderProvider";
@@ -91,7 +93,10 @@ export function AppShell() {
   const learningRole = useUiStore((state) => state.learningRole);
   const demoStudentId = useUiStore((state) => state.demoStudentId);
   const demoProfile = useLiveQuery(
-    async () => (demoStudentId ? await db.studentProfiles.get(demoStudentId) : undefined),
+    async () =>
+      demoStudentId
+        ? await db.studentProfiles.where("studentId").equals(demoStudentId).first()
+        : undefined,
     [demoStudentId],
   );
   const reminderBanners = useUiStore((state) => state.reminderBanners);
@@ -101,7 +106,7 @@ export function AppShell() {
   const openOccurrenceModal = useUiStore((state) => state.openOccurrenceModal);
 
   useEffect(() => {
-    void ensureAppData();
+    void ensureAppData().then(() => ensureShowcaseSeed());
   }, []);
 
   const resolvedSettings = settings ?? defaultSettings;
@@ -114,11 +119,25 @@ export function AppShell() {
     [overrides, students],
   );
 
+  const isGameRoute =
+    location.pathname === "/student" ||
+    location.pathname.startsWith("/student/") ||
+    location.pathname === "/lessons";
+  if (isGameRoute) {
+    return <GameShell />;
+  }
+
+  // Ученический демо-режим не должен открывать кабинет преподавателя.
+  // Это ограничение интерфейса, а не средство аутентификации.
+  if (learningRole === "student" && location.pathname !== "/settings") {
+    return <Navigate to="/student" replace />;
+  }
+
   const meta = resolvePageMeta(location.pathname);
   const isStudentMode = learningRole === "student";
 
   const shouldRenderBannerStack =
-    pendingSelfEmploymentLessons.length > 0 || reminderBanners.length > 0;
+    (!isStudentMode && pendingSelfEmploymentLessons.length > 0) || reminderBanners.length > 0;
 
   return (
     <div className="page-shell">
@@ -244,7 +263,7 @@ export function AppShell() {
 
           {shouldRenderBannerStack ? (
             <section className="banner-stack">
-              {pendingSelfEmploymentLessons.length ? (
+              {!isStudentMode && pendingSelfEmploymentLessons.length ? (
                 <div className="banner banner-warning">
                   <div style={{ flex: 1 }}>
                     <strong>Не все проведенные уроки внесены в Самозанятость</strong>

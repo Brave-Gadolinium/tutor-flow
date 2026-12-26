@@ -18,6 +18,7 @@ const SLOT_LABEL: Record<string, string> = {
   background: "Фон",
   badge: "Значок",
   frame: "Рамка",
+  accessory: "Аксессуар",
 };
 
 export function CharacterInventory({ studentId }: CharacterInventoryProps) {

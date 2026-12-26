@@ -146,7 +146,7 @@ export const useUiStore = create<UiState>((set) => ({
       rewardToasts: [
         ...state.rewardToasts,
         { ...toast, id: toast.id ?? `toast_${Date.now()}_${Math.random().toString(36).slice(2, 7)}` },
-      ].slice(-4),
+      ].slice(-2),
     })),
   dismissRewardToast: (id) =>
     set((state) => ({ rewardToasts: state.rewardToasts.filter((toast) => toast.id !== id) })),

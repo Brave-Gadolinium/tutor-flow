@@ -42,14 +42,24 @@ const CourseMapPage = lazy(() =>
     default: module.CourseMapPage,
   })),
 );
+const BossPrepPage = lazy(() =>
+  import("../pages/student/BossPrepPage").then((module) => ({
+    default: module.BossPrepPage,
+  })),
+);
 const HomeworkPage = lazy(() =>
   import("../pages/student/HomeworkPage").then((module) => ({
     default: module.HomeworkPage,
   })),
 );
 const AchievementsPage = lazy(() =>
-  import("../pages/student/AchievementsPage").then((module) => ({
-    default: module.AchievementsPage,
+  import("../pages/student/CharacterPage").then((module) => ({
+    default: module.CharacterPage,
+  })),
+);
+const LessonsPage = lazy(() =>
+  import("../pages/lessons/LessonsPage").then((module) => ({
+    default: module.LessonsPage,
   })),
 );
 const TeacherStudentLearningPage = lazy(() =>
@@ -114,12 +124,20 @@ export const router = createBrowserRouter([
         element: withSuspense(<CourseMapPage />),
       },
       {
+        path: "student/course/:courseId/boss",
+        element: withSuspense(<BossPrepPage />),
+      },
+      {
         path: "student/homework",
         element: withSuspense(<HomeworkPage />),
       },
       {
         path: "student/achievements",
         element: withSuspense(<AchievementsPage />),
+      },
+      {
+        path: "lessons",
+        element: withSuspense(<LessonsPage />),
       },
       {
         path: "teacher/students/:studentId/learning",

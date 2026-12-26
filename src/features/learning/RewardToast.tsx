@@ -1,17 +1,50 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useUiStore, type RewardToastData } from "../../app/stores/uiStore";
+
+const TOAST_LIFETIME_MS = 8000;
 
 function ToastItem({ toast }: { toast: RewardToastData }) {
   const dismissRewardToast = useUiStore((state) => state.dismissRewardToast);
+  const timerRef = useRef<number | null>(null);
+  const startedAtRef = useRef(0);
+  const remainingRef = useRef(TOAST_LIFETIME_MS);
+
+  const resume = () => {
+    if (timerRef.current !== null) return;
+    startedAtRef.current = Date.now();
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      dismissRewardToast(toast.id);
+    }, Math.max(400, remainingRef.current));
+  };
+
+  const pause = () => {
+    if (timerRef.current === null) return;
+    window.clearTimeout(timerRef.current);
+    timerRef.current = null;
+    remainingRef.current = Math.max(400, remainingRef.current - (Date.now() - startedAtRef.current));
+  };
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => dismissRewardToast(toast.id), 6500);
-    return () => window.clearTimeout(timeout);
-  }, [dismissRewardToast, toast.id]);
+    resume();
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+    // Запускаем таймер один раз для каждого уведомления.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toast.id]);
 
   const tone = toast.tone ?? "info";
   return (
-    <div className={`reward-toast tone-${tone}`} role="status" aria-live="polite">
+    <div
+      className={`reward-toast tone-${tone}`}
+      role="status"
+      aria-live="polite"
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onFocus={pause}
+      onBlur={resume}
+    >
       <div className="reward-toast-body">
         <strong>{toast.title}</strong>
         {toast.description ? <span>{toast.description}</span> : null}

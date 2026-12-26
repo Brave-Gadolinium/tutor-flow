@@ -74,25 +74,21 @@ export async function recordBossResult(input: BossResultInput): Promise<BossResu
   }
   const course = await db.courses.get(node.courseId);
   if (!course) throw new Error("Курс не найден.");
-  const progress = await db.studentNodeProgress
-    .where("studentId")
-    .equals(input.studentId)
-    .filter((p) => p.nodeId === node.id)
-    .first();
-  if (progress?.status === "locked") {
+  // Всегда пересчитываем статусы перед допуском. Раньше отсутствие записи прогресса
+  // пропускало проверку locked, и босса можно было победить до выполнения модулей.
+  const snapshot = await recalculateStudentProgress(input.studentId);
+  const status = snapshot?.statuses[node.id];
+  if (!status || status === "locked") {
     throw new Error("Босс ещё заблокирован: не выполнены предыдущие узлы или уровень недостаточен.");
   }
-  if (progress?.status === "completed") {
+  if (status === "completed") {
     throw new Error("Босс уже побежден. Повторный результат не требуется.");
   }
+  const progress = snapshot?.progress.find((item) => item.nodeId === node.id);
   const previousAttempts = progress?.attempts ?? 0;
   const allowed = node.bossConfig?.attemptsAllowed ?? null;
   if (allowed !== null && previousAttempts >= allowed) {
     throw new Error("Лимит попыток исчерпан. Преподаватель может изменить условия босса в настройках курса.");
-  }
-  if (!progress) {
-    // Убедимся, что запись прогресса существует (курс назначен выше).
-    await recalculateStudentProgress(input.studentId);
   }
   const now = new Date().toISOString();
   const attempts = previousAttempts + 1;

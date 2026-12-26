@@ -186,7 +186,7 @@ export interface CharacterItem {
   code: string;
   title: string;
   description: string;
-  slot: "avatar" | "background" | "badge" | "frame";
+  slot: "avatar" | "background" | "badge" | "frame" | "accessory";
   priceCoins: number;
   isActive: boolean;
   icon: string;
