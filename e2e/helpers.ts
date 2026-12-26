@@ -13,7 +13,7 @@ export async function openAs(page: Page, role: "teacher" | "student", path = "/s
     [DEMO_ROLE_KEY, role, DEMO_STUDENT_KEY] as const,
   );
   await page.goto(path);
-  await expect(page.locator(".game-shell, .app-shell, .boss-page").first()).toBeVisible();
+  await expect(page.locator(".game-shell, .page-shell, .app-shell, .boss-page").first()).toBeVisible();
   await page.waitForLoadState("networkidle");
 }
 
