@@ -7,6 +7,8 @@ import { sendJson } from "./http/json.js";
 import { getAuthenticatedUser, handleAuthRequest, HttpError } from "./auth/api.js";
 import { handleStudentRequest } from "./api/students.js";
 import { handleRewardRequest } from "./api/rewards.js";
+import { logStructured } from "./observability/logger.js";
+import { RequestMetrics } from "./observability/metrics.js";
 
 export interface ServerDependencies {
   config?: AppConfig;
@@ -23,6 +25,7 @@ async function handleRequest(
   pool: pg.Pool,
   config: AppConfig,
   requestId: string,
+  metrics: RequestMetrics,
 ): Promise<void> {
   const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
   response.setHeader("x-request-id", requestId);
@@ -52,6 +55,11 @@ async function handleRequest(
   if (request.method === "GET" && url.pathname === "/readyz") {
     await pool.query("SELECT 1");
     sendJson(response, 200, { status: "ready" }, requestId);
+    return;
+  }
+
+  if (request.method === "GET" && url.pathname === "/metrics") {
+    sendJson(response, 200, metrics.snapshot(), requestId);
     return;
   }
 
@@ -87,10 +95,17 @@ async function handleRequest(
 export function createServer(dependencies: ServerDependencies = {}) {
   const config = dependencies.config ?? readConfig();
   const pool = dependencies.pool ?? createPool(config);
+  const metrics = new RequestMetrics();
 
   return createHttpServer((request, response) => {
     const requestId = request.headers["x-request-id"]?.toString() || randomUUID();
-    void handleRequest(request, response, pool, config, requestId).catch((error: unknown) => {
+    const startedAt = Date.now();
+    response.once("finish", () => {
+      const route = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`).pathname;
+      metrics.record({ method: request.method ?? "UNKNOWN", route, status: response.statusCode, durationMs: Date.now() - startedAt });
+      logStructured({ level: response.statusCode >= 500 ? "error" : "info", event: "request.completed", requestId, method: request.method, route, status: response.statusCode, durationMs: Date.now() - startedAt });
+    });
+    void handleRequest(request, response, pool, config, requestId, metrics).catch((error: unknown) => {
       const message = error instanceof Error ? error.message : "Unexpected server error";
       const status = error instanceof HttpError ? error.status : 500;
       const code = error instanceof HttpError ? error.code : "INTERNAL_ERROR";
