@@ -18,6 +18,10 @@ function requireTeacher(user: AuthUser | null): AuthUser {
   return user;
 }
 
+export function isStudentRoute(pathname: string): boolean {
+  return /^\/api\/v1\/students(?:\/[^/]+)?$/.test(pathname);
+}
+
 export function ownershipClause(user: AuthUser, parameterIndex: number): { sql: string; params: string[] } {
   return user.role === "admin"
     ? { sql: "", params: [] }
@@ -32,7 +36,7 @@ export async function handleStudentRequest(
   requestId: string,
 ): Promise<boolean> {
   const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
-  if (!url.pathname.startsWith("/api/v1/students")) return false;
+  if (!isStudentRoute(url.pathname)) return false;
   const teacher = requireTeacher(user);
   const studentId = url.pathname.split("/")[4];
 
