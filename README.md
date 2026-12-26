@@ -1,6 +1,7 @@
 # Tutor-Flow
 
-A frontend application for organizing tutoring work: students, lessons, schedules, payments, reminders, and analytics in one workspace.
+A production-oriented tutoring workspace for students, lessons, schedules,
+payments, reminders and learning progression.
 
 ## Purpose
 
@@ -16,6 +17,9 @@ Tutor-Flow is designed as a practical local-first planning tool for tutors. It k
 - Reminder and notification flow
 - Local backup and restore helpers
 - Automated service tests
+- TypeScript API foundation with PostgreSQL migrations, secure sessions and
+  server-side role/ownership checks
+- Docker Compose local environment and protected release workflow
 
 ## Stack
 
@@ -38,12 +42,17 @@ Tutor-Flow is designed as a practical local-first planning tool for tutors. It k
 - `src/shared/services/` - scheduling, billing, reminders, analytics, and backup services
 - `src/shared/db/` - local database bootstrap
 - `src/test/` - automated tests
+- `backend/` - API, auth, migrations, observability and reliable mutations
+- `docker/` - provider-neutral API/web images and security headers
 
 ## Run locally
 
 ```powershell
 npm install
 npm run dev
+
+# API + PostgreSQL + web containers
+docker compose up --build
 ```
 
 ## Test and build
@@ -51,15 +60,20 @@ npm run dev
 ```powershell
 npm test
 npm run build
+npm run typecheck
+npm run bundle:check
+npm run test:e2e
 ```
 
 ## Status
 
-Active frontend prototype with a local-first data model and test coverage for core services.
+Release candidate with a local Dexie cache, a PostgreSQL-backed API foundation,
+server-side auth/permissions, CI quality gates and operational runbooks.
 
 ## Limitations and next steps
 
-- Data is stored locally in the browser; there is no production backend or account system.
+- Legacy frontend workflows still use the local Dexie cache; full migration of
+  every feature to the API and conflict-aware sync is not complete.
 - Payment and self-employment flows are application models, not financial or tax integrations.
-- Add authentication, encrypted synchronization, and a deployment configuration before production use.
-- Add sanitized demo data and end-to-end browser tests.
+- Configure managed infrastructure, email/object storage/error tracking and run
+  the release acceptance checklist before production use.

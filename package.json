@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "backend:build": "tsc -p backend/tsconfig.json",
     "backend:start": "tsx backend/src/server.ts",
-    "db:migrate": "tsx backend/src/db/migrate.ts"
+    "db:migrate": "tsx backend/src/db/migrate.ts",
+    "smoke:api": "node scripts/smoke-api.mjs"
   },
   "dependencies": {
     "@fullcalendar/core": "^6.1.20",
