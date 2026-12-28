@@ -1,0 +1,106 @@
+{
+  "passes": [
+    "T05 сервер: два ученика созданы через UI и приглашения выпущены",
+    "T05 сервер: поиск по имени и очистка поиска",
+    "T05 сервер: карточка, редактирование, пауза/возврат активности, обновлённый поиск по заметке",
+    "Аккаунты: два независимых браузерных контекста учеников вошли по одноразовым приглашениям",
+    "T06 UI: групповое разовое занятие 18:30–20:00 МСК на двух учеников, цены 3000+2250=5250 ₽",
+    "T06 UI: потерянный ответ показал предупреждение без ложного успеха; повтор с тем же ключом дал ровно одно занятие",
+    "T06 UI: серия создала 4 недельных занятия по 60 минут в выбранном часовом поясе",
+    "T06 UI: перенос только первого занятия серии на +1 день, 12:00–12:45, 45 мин, только Альфа; остальные три без изменений",
+    "T06 UI: предпросмотр и применение изменения серии на 15:00; отдельный перенос сохранил 12:00, 45 мин и только Альфу",
+    "T06 UI: предварительный просмотр прекращения показывает последствия и ничего не сохраняет; отмена не меняет серию",
+    "T06 UI: поиск и фильтры по типу, статусу, участнику; сброс возвращает все шесть занятий месяца",
+    "T06 UI ученик Альфа: после «Обновить расписание» видны групповое, перенос только для неё и вся серия; другие ученики и цены не раскрыты",
+    "T06 UI ученик Бета: видит групповое, своё индивидуальное и общую серию в 15:00; персональный перенос Альфы ей не виден",
+    "Клавиатура: занятие выбирается с клавиатуры, Tab последовательно проходит фильтры",
+    "Адаптив: /app/teacher/schedule и расписание ученика на 1440/768/390/320 без горизонтального overflow",
+    "Доступность: axe (WCAG 2.0/2.1/2.2 A/AA + best-practice) — 0 нарушений на расписании преподавателя на всех четырёх ширинах и у ученика 1440/390"
+  ],
+  "checks": 57,
+  "axe": [
+    {
+      "name": "teacher-schedule-1440",
+      "violations": 0
+    },
+    {
+      "name": "teacher-schedule-768",
+      "violations": 0
+    },
+    {
+      "name": "teacher-schedule-390",
+      "violations": 0
+    },
+    {
+      "name": "teacher-schedule-320",
+      "violations": 0
+    },
+    {
+      "name": "student-schedule-1440",
+      "violations": 0
+    },
+    {
+      "name": "student-schedule-390",
+      "violations": 0
+    }
+  ],
+  "overflows": [
+    {
+      "name": "teacher-schedule-1440",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "name": "teacher-schedule-768",
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    {
+      "name": "teacher-schedule-390",
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "name": "teacher-schedule-320",
+      "scrollWidth": 320,
+      "innerWidth": 320
+    },
+    {
+      "name": "student-schedule-1440",
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "name": "student-schedule-768",
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    {
+      "name": "student-schedule-390",
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "name": "student-schedule-320",
+      "scrollWidth": 320,
+      "innerWidth": 320
+    }
+  ],
+  "screenshots": [
+    "teacher-group-card-1440.png",
+    "teacher-moved-card-1440.png",
+    "student-alfa-schedule-390.png",
+    "student-beta-schedule-390.png",
+    "teacher-schedule-1440.png",
+    "teacher-schedule-768.png",
+    "teacher-schedule-390.png",
+    "teacher-schedule-320.png",
+    "teacher-schedule-card-1440.png",
+    "student-schedule-1440.png",
+    "student-schedule-768.png",
+    "student-schedule-390.png",
+    "student-schedule-320.png"
+  ],
+  "errors": [],
+  "secretsLogged": false
+}

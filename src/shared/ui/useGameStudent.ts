@@ -11,6 +11,7 @@ export interface GameStudentContext {
   profile: StudentProfile | null;
   profiles: StudentProfile[];
   students: Student[];
+  isLoading: boolean;
   setStudent: (id: string) => void;
 }
 
@@ -53,6 +54,7 @@ export function useGameStudent(): GameStudentContext {
     profile: list.find((profile) => profile.studentId === selectedId) ?? null,
     profiles: list,
     students: students ?? [],
+    isLoading: profiles === undefined || students === undefined,
     setStudent: setDemoStudentId,
   };
 }

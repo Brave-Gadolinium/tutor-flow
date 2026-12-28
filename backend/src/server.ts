@@ -6,6 +6,9 @@ import { createPool } from "./db/pool.js";
 import { sendJson } from "./http/json.js";
 import { getAuthenticatedUser, handleAuthRequest, HttpError } from "./auth/api.js";
 import { handleStudentRequest } from "./api/students.js";
+import { handleMeRequest } from "./api/me.js";
+import { handleScheduleRequest } from "./api/schedule.js";
+import { handleFinanceRequest } from "./api/finance.js";
 
 export interface ServerDependencies {
   config?: AppConfig;
@@ -60,13 +63,11 @@ async function handleRequest(
   }
 
   if (await handleAuthRequest(request, response, pool, config, requestId)) return;
-  if (await handleStudentRequest(
-    request,
-    response,
-    pool,
-    await getAuthenticatedUser(pool, request.headers.cookie),
-    requestId,
-  )) return;
+  const user = await getAuthenticatedUser(pool, request.headers.cookie);
+  if (await handleStudentRequest(request, response, pool, user, requestId)) return;
+  if (await handleScheduleRequest(request, response, pool, user, requestId)) return;
+  if (await handleFinanceRequest(request, response, pool, user, requestId)) return;
+  if (await handleMeRequest(request, response, pool, user, requestId)) return;
 
   if (isApiRequest(request)) {
     sendJson(response, 404, { error: { code: "NOT_FOUND", message: "Route not found" } }, requestId);

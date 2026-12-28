@@ -1,0 +1,19 @@
+bash.exe: warning: could not find /tmp, please create!
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/Tutor-rewrite-pilot[39m
+
+ [32m✓[39m src/app/layout/teacherNav.test.ts[2m > [22mT04: модель навигации преподавателя[2m > [22mподсвечивает ровно один основной раздел для вложенных маршрутов[32m 2[2mms[22m[39m
+ [32m✓[39m src/app/layout/teacherNav.test.ts[2m > [22mT04: модель навигации преподавателя[2m > [22mнастройки активны только на своём маршруте[32m 0[2mms[22m[39m
+ [32m✓[39m src/app/layout/teacherNav.test.ts[2m > [22mT04: модель навигации преподавателя[2m > [22mподсказка числа учеников согласована по русским формам[32m 0[2mms[22m[39m
+ [32m✓[39m src/shared/design/design.test.tsx[2m > [22mT04: примитивы интерфейса[2m > [22mButton передаёт вариант, размер и блокировку повторного действия[32m 104[2mms[22m[39m
+ [32m✓[39m src/shared/design/design.test.tsx[2m > [22mT04: примитивы интерфейса[2m > [22mField связывает ошибку с полем, Alert объявляется как alert[32m 23[2mms[22m[39m
+ [32m✓[39m src/shared/design/design.test.tsx[2m > [22mT04: примитивы интерфейса[2m > [22mDialog запирает Tab, закрывается по Escape и возвращает фокус инициатору[32m 220[2mms[22m[39m
+ [32m✓[39m src/shared/design/design.test.tsx[2m > [22mT04: примитивы интерфейса[2m > [22mнедисмиссибный Dialog не закрывается Escape и кликом по фону[32m 169[2mms[22m[39m
+ [32m✓[39m src/app/layout/TeacherPaperShell.test.tsx[2m > [22mT04: оболочка преподавателя «Тёплая бумага»[2m > [22mпоказывает шапку страницы, содержимое, баннеры и быстрые действия[32m 268[2mms[22m[39m
+ [32m✓[39m src/app/layout/TeacherPaperShell.test.tsx[2m > [22mT04: оболочка преподавателя «Тёплая бумага»[2m > [22mв мобильном меню «Ещё» есть аналитика, настройки и демо-роль[32m 202[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 10:42:24
+[2m   Duration [22m 1.63s[2m (transform 116ms, setup 182ms, import 606ms, tests 994ms, environment 1.66s)[22m
+

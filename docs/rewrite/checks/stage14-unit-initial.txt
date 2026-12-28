@@ -1,0 +1,62 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 test
+> vitest run --reporter=dot
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/Tutor-rewrite-pilot[39m
+
+(node:3256) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m(node:17100) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstderr[2m | src/modules/students/adapters/dexieStudentUnitOfWork.test.ts[2m > [22m[2mF01/T02: настоящая Dexie-схема в изолированной IndexedDB[2m > [22m[2mсохраняет ученика и стартовый профиль, перечитывает их после закрытия и повторного открытия БД
+[22m[39mAnother connection wants to delete database 'tutor-flow-pilot-test-1'. Closing db now to resume the delete request.
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/test/preservation/studentsApi.preservation.test.ts[2m > [22mF27/C07: контракт students API с подменённым pool[2m > [22mне отдаёт чужого ученика преподавателю B и скрывает его за 404
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m src/test/preservation/studentsApi.preservation.test.ts:[2m149:21[22m[39m
+    [90m147|[39m     )[33m.[39mrejects[33m.[39m[34mtoMatchObject[39m({ status[33m:[39m [34m404[39m[33m,[39m code[33m:[39m [32m"NOT_FOUND"[39m })[33m;[39m
+    [90m148|[39m
+    [90m149|[39m     [34mexpect[39m(queries)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m150|[39m     expect(queries[0].text).toContain("WHERE id = $1 AND teacher_id = …
+    [90m151|[39m     [34mexpect[39m(queries[[34m0[39m][33m.[39mparams)[33m.[39m[34mtoEqual[39m([[32m"student-a"[39m[33m,[39m teacherB[33m.[39mid])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/test/preservation/studentsApi.preservation.test.ts[2m > [22mF27/C07: контракт students API с подменённым pool[2m > [22mдаёт администратору чтение без ownership-фильтра, но проверяет и нормализует POST преподавателя
+[31m[1mAssertionError[22m: promise rejected "Error: Student not found { …(2) }" instead of resolving[39m
+[36m [2m❯[22m src/test/preservation/studentsApi.preservation.test.ts:[2m168:6[22m[39m
+    [90m166|[39m         [32m"req-admin-get"[39m[33m,[39m
+    [90m167|[39m       )[33m,[39m
+    [90m168|[39m     )[33m.[39mresolves[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   |[39m      [31m^[39m
+    [90m169|[39m     [34mexpect[39m(adminPool[33m.[39mqueries)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m170|[39m     [34mexpect[39m(adminPool[33m.[39mqueries[[34m0[39m][33m.[39mtext)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m"teacher_id"[39m)[33m;[39m
+
+[31m[1mCaused by: Error[22m: Student not found[39m
+[36m [2m❯[22m handleStudentRequest backend/src/api/students.ts:[2m127:52[22m[39m
+[90m [2m❯[22m src/test/preservation/studentsApi.preservation.test.ts:[2m161:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ status: 404, code: 'NOT_FOUND' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m27 passed[39m[22m[90m (28)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m132 passed[39m[22m[90m (134)[39m
+[2m   Start at [22m 14:29:21
+[2m   Duration [22m 7.62s[2m (transform 1.92s, setup 3.81s, import 16.26s, tests 11.28s, environment 35.91s)[22m
+

@@ -12,8 +12,14 @@ import {
 import { getCalendarEventsForRange } from "../../shared/services/scheduleService";
 import { EmptyState, PanelCard } from "../../shared/ui/components";
 import { useUiStore } from "../../app/stores/uiStore";
+import { isRewriteShellEnabled } from "../../app/config/rewriteFlags";
+import { StudentsDirectoryPage } from "../../modules/students/ui/StudentDirectoryPages";
 
 export function StudentsPage() {
+  return isRewriteShellEnabled() ? <StudentsDirectoryPage /> : <LegacyStudentsPage />;
+}
+
+function LegacyStudentsPage() {
   const students = useLiveQuery(() => db.students.toArray(), []);
   const overrides = useLiveQuery(() => db.lessonOverrides.toArray(), []);
   const payments = useLiveQuery(() => db.payments.toArray(), []);

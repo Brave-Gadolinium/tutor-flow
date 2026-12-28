@@ -1,0 +1,166 @@
+/* T06: серверное расписание в дизайн-системе «Тёплая бумага». Только общие токены tf-app. */
+.tf-schedule, .tf-student-schedule, .tf-schedule-editor, .tf-series-preview { --sc-line: var(--tf-line); }
+.tf-schedule .tf-page-actions, .tf-cloud .tf-page-actions { flex-wrap: wrap; }
+.tf-schedule-filters { margin-bottom: 16px; }
+.tf-schedule-filters__grid { display: grid; grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(130px, 1fr)); gap: 12px; align-items: end; }
+.tf-schedule-filters__grid .tf-field { min-width: 0; gap: 5px; }
+.tf-schedule-filters__grid label { font-size: var(--tf-fs-sm); font-weight: 650; }
+.tf-schedule-filters__grid .tf-input { width: 100%; min-width: 0; min-height: 42px; }
+.tf-search { position: relative; display: flex; align-items: center; min-width: 0; }
+.tf-search > svg { position: absolute; left: 12px; color: var(--tf-ink-3); pointer-events: none; }
+.tf-search .tf-input { padding-left: 36px; }
+.tf-schedule-freshness { margin: 12px 0 0; color: var(--tf-ink-2); font-size: var(--tf-fs-sm); }
+.tf-schedule-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.8fr); gap: 18px; align-items: start; }
+.tf-schedule-main, .tf-schedule-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tf-schedule .tf-card, .tf-student-schedule .tf-card { margin-bottom: 0; }
+/* календарь */
+.tf-calendar__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.tf-calendar__title { margin: 0; font-family: var(--tf-font-display); font-size: var(--tf-fs-xl); font-weight: 600; text-transform: capitalize; }
+.tf-calendar__weekdays, .tf-calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.tf-calendar__weekdays { margin-bottom: 5px; color: var(--tf-ink-2); font-size: var(--tf-fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; text-align: center; }
+.tf-calendar__day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-height: 68px; padding: 8px 4px 6px; border: 1px solid var(--tf-line); border-radius: var(--tf-radius-sm); background: var(--tf-surface); color: var(--tf-ink); font: inherit; text-align: center; cursor: pointer; }
+.tf-calendar__day:hover:not(:disabled) { border-color: var(--tf-strong); background: var(--tf-surface-2); }
+.tf-calendar__day.is-outside { visibility: hidden; pointer-events: none; }
+.tf-calendar__day.is-today { box-shadow: inset 0 0 0 2px var(--tf-accent); }
+.tf-calendar__day.is-selected { border-color: var(--tf-accent); background: var(--tf-accent-soft); }
+.tf-calendar__number { font-size: var(--tf-fs-md); font-weight: 650; line-height: 1.1; }
+.tf-calendar__count { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: var(--tf-radius-pill); background: var(--tf-ink); color: var(--tf-surface); font-size: 11px; font-weight: 700; line-height: 1.4; }
+.tf-calendar__dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.tf-calendar__dots i, .tf-calendar__legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+.tf-calendar__dots .is-scheduled, .tf-calendar__legend .is-scheduled { background: var(--tf-info); }
+.tf-calendar__dots .is-completed, .tf-calendar__legend .is-completed { background: var(--tf-ok); }
+.tf-calendar__dots .is-cancelled, .tf-calendar__legend .is-cancelled { background: var(--tf-ink-3); opacity: .55; }
+.tf-calendar__legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 14px 0 0; color: var(--tf-ink-2); font-size: var(--tf-fs-xs); }
+.tf-calendar__legend span { display: inline-flex; align-items: center; gap: 5px; }
+.tf-calendar-note { margin: 12px 0 0; font-size: var(--tf-fs-sm); }
+/* список занятий */
+.tf-schedule-list, .tf-student-occurrences, .tf-series-list, .tf-preview-list { list-style: none; margin: 0; padding: 0; }
+.tf-schedule-list { display: flex; flex-direction: column; gap: 8px; }
+.tf-schedule-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--tf-line); border-radius: var(--tf-radius-md); background: var(--tf-surface); color: var(--tf-ink); font: inherit; text-align: left; cursor: pointer; }
+.tf-schedule-item:hover { background: var(--tf-surface-2); border-color: var(--tf-strong); }
+.tf-schedule-item.is-selected { border-color: var(--tf-accent); background: var(--tf-accent-soft); }
+.tf-schedule-item > svg { flex: none; color: var(--tf-ink-3); }
+.tf-schedule-item__time { flex: none; display: flex; flex-direction: column; min-width: 58px; font-variant-numeric: tabular-nums; }
+.tf-schedule-item__time strong { font-size: var(--tf-fs-md); }
+.tf-schedule-item__time small { color: var(--tf-ink-2); font-size: var(--tf-fs-xs); }
+.tf-schedule-item__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tf-schedule-item__body > strong { font-family: var(--tf-font-display); font-size: var(--tf-fs-lg); font-weight: 600; overflow-wrap: anywhere; }
+.tf-schedule-item__body > small { color: var(--tf-ink-2); font-size: var(--tf-fs-sm); overflow-wrap: anywhere; }
+.tf-schedule-item__badges, .tf-occurrence-card__badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; }
+.tf-schedule-item.is-cancelled .tf-schedule-item__body > strong { color: var(--tf-ink-2); text-decoration: line-through; text-decoration-thickness: 1px; }
+/* карточка занятия */
+.tf-occurrence-card, .tf-occurrence-placeholder, .tf-series-panel { margin: 0; }
+.tf-occurrence-placeholder { text-align: left; }
+.tf-occurrence-placeholder > svg { color: var(--tf-accent); margin-bottom: 8px; }
+.tf-occurrence-card .tf-section-title { overflow-wrap: anywhere; }
+.tf-occurrence-details { margin: 14px 0; display: flex; flex-direction: column; gap: 11px; }
+.tf-occurrence-details > div { border-top: 1px solid var(--tf-line); padding-top: 10px; }
+.tf-occurrence-details dt { color: var(--tf-ink-2); font-size: var(--tf-fs-xs); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 3px; }
+.tf-occurrence-details dd { margin: 0; font-size: var(--tf-fs-sm); line-height: 1.55; overflow-wrap: anywhere; }
+.tf-occurrence-participants { list-style: none; margin: 0 0 5px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.tf-occurrence-participants li { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.tf-occurrence-participants strong { font-variant-numeric: tabular-nums; font-weight: 650; }
+.tf-occurrence-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+.tf-occurrence-actions .tf-btn { flex: 1 1 auto; }
+.tf-series-list { display: flex; flex-direction: column; gap: 9px; }
+.tf-series-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border: 1px solid var(--tf-line); border-radius: var(--tf-radius-sm); background: var(--tf-surface-2); }
+.tf-series-list li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 150px; }
+.tf-series-list strong { font-family: var(--tf-font-display); font-size: var(--tf-fs-md); font-weight: 600; overflow-wrap: anywhere; }
+.tf-series-list small { color: var(--tf-ink-2); font-size: var(--tf-fs-xs); line-height: 1.45; overflow-wrap: anywhere; }
+/* формы */
+.tf-cloud-edit-card, .tf-schedule-editor, .tf-series-preview { margin-bottom: 16px; }
+.tf-schedule-editor { scroll-margin-top: 16px; }
+.tf-schedule-editor > .tf-alert, .tf-series-preview .tf-alert { margin-bottom: 12px; }
+.tf-schedule-subtitle { margin: 0; font-family: var(--tf-font-display); font-size: var(--tf-fs-lg); font-weight: 600; }
+.tf-cloud-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.tf-cloud-fieldset legend { padding: 0; margin-bottom: 4px; font-size: var(--tf-fs-sm); font-weight: 700; }
+.tf-cloud-check { display: flex; align-items: flex-start; gap: 9px; font-size: var(--tf-fs-sm); line-height: 1.5; }
+.tf-cloud-check input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--tf-accent); }
+.tf-participants { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 8px; margin-top: 6px; }
+.tf-participant { border: 1px solid var(--tf-line); border-radius: var(--tf-radius-sm); padding: 9px 10px; background: var(--tf-surface); min-width: 0; }
+.tf-participant.is-selected { border-color: var(--tf-accent); background: var(--tf-surface-2); }
+.tf-participant > label:first-child { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.tf-participant input[type="checkbox"] { width: 17px; height: 17px; flex: none; margin-top: 2px; accent-color: var(--tf-accent); }
+.tf-participant > label > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tf-participant strong { font-size: var(--tf-fs-sm); overflow-wrap: anywhere; }
+.tf-participant small { color: var(--tf-ink-2); font-size: var(--tf-fs-xs); line-height: 1.4; }
+.tf-participant__price { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--tf-line); }
+.tf-participant__price span { font-size: var(--tf-fs-xs); color: var(--tf-ink-2); }
+.tf-participant__price .tf-input { width: 108px; min-height: 36px; padding: 6px 8px; }
+.tf-terminate { border-top: 1px solid var(--tf-line); padding-top: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 2px; }
+.tf-terminate p { margin: 0; }
+.tf-preview-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.tf-preview-summary > div { padding: 7px 11px; border-radius: var(--tf-radius-sm); background: var(--tf-surface-2); border: 1px solid var(--tf-line); display: flex; align-items: baseline; gap: 7px; }
+.tf-preview-summary dt { color: var(--tf-ink-2); font-size: var(--tf-fs-xs); }
+.tf-preview-summary dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tf-preview-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.tf-preview-list li { display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; border: 1px solid var(--tf-line); border-radius: var(--tf-radius-sm); background: var(--tf-surface); }
+.tf-preview-list li > div { min-width: 0; }
+.tf-preview-list strong { display: block; font-size: var(--tf-fs-sm); overflow-wrap: anywhere; }
+.tf-preview-list p { margin: 3px 0 0; font-size: var(--tf-fs-xs); line-height: 1.5; color: var(--tf-ink-2); overflow-wrap: anywhere; }
+.tf-preview-keep { margin: 10px 0 14px; font-size: var(--tf-fs-sm); }
+.tf-preview-keep summary { cursor: pointer; color: var(--tf-accent-text); font-weight: 650; padding: 5px 0; }
+.tf-preview-keep ul { margin: 7px 0 0; padding-left: 20px; max-height: 220px; overflow: auto; color: var(--tf-ink-2); font-size: var(--tf-fs-xs); line-height: 1.6; }
+/* ученик */
+.tf-student-schedule { margin-top: 16px; }
+.tf-student-schedule__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 14px; }
+.tf-student-schedule .tf-calendar__day { min-height: 58px; }
+.tf-student-occurrences { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.tf-student-occurrences li { display: flex; align-items: flex-start; gap: 12px; padding: 11px 12px; border: 1px solid var(--tf-line); border-radius: var(--tf-radius-md); background: var(--tf-surface); }
+.tf-student-occurrences li.is-cancelled > div:last-child > strong { text-decoration: line-through; color: var(--tf-ink-2); }
+.tf-student-occurrence__when { flex: none; display: flex; flex-direction: column; min-width: 58px; padding-right: 10px; border-right: 1px solid var(--tf-line); font-variant-numeric: tabular-nums; }
+.tf-student-occurrence__when strong { font-size: var(--tf-fs-sm); }
+.tf-student-occurrence__when span { color: var(--tf-ink-2); font-size: var(--tf-fs-xs); white-space: nowrap; }
+.tf-student-occurrences li > div:last-child { min-width: 0; }
+.tf-student-occurrences li > div:last-child > strong { font-family: var(--tf-font-display); font-size: var(--tf-fs-md); font-weight: 600; overflow-wrap: anywhere; }
+.tf-student-occurrences p { margin: 2px 0; font-size: var(--tf-fs-xs); color: var(--tf-ink-2); }
+/* исправления общих классов серверного кабинета T05 */
+.tf-cloud-note { margin: 6px 0 0; color: var(--tf-ink-2); font-size: var(--tf-fs-sm); line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
+.tf-cloud-edit-card .tf-cloud-create-form { margin-top: 12px; }
+.tf-cloud-filter { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.tf-cloud-filter label { font-size: var(--tf-fs-sm); font-weight: 650; color: var(--tf-ink); }
+.tf-cloud-filter .tf-input { width: 100%; min-height: 44px; }
+.tf-cloud-profile-snapshot { margin-bottom: 16px; }
+.tf-cloud-profile-snapshot .tf-cloud-muted { margin: 10px 0 0; }
+.tf-cloud-profile-snapshot .tf-section-title { font-size: var(--tf-fs-lg); }
+.tf-cloud-mobile { position: sticky; }
+@media (min-width: 1100px) {
+  .tf-schedule .tf-page-head { align-items: flex-end; }
+}
+@media (max-width: 1240px) {
+  .tf-schedule-filters__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tf-schedule-filters__grid > .tf-field:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 980px) {
+  .tf-schedule-layout { grid-template-columns: minmax(0, 1fr); }
+  .tf-student-schedule__layout { grid-template-columns: minmax(0, 1fr); }
+  .tf-schedule-side { order: 0; }
+}
+@media (max-width: 720px) {
+  .tf-schedule-filters__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tf-schedule-filters__grid > .tf-field:first-child { grid-column: 1 / -1; }
+  .tf-calendar__day { min-height: 56px; padding: 6px 2px 5px; }
+  .tf-calendar__weekdays, .tf-calendar__grid { gap: 3px; }
+  .tf-calendar__title { font-size: var(--tf-fs-lg); }
+  .tf-calendar__count { min-width: 18px; padding: 0 4px; font-size: 10px; }
+  .tf-schedule-list .tf-schedule-item { gap: 9px; padding: 10px 10px; }
+  .tf-schedule-item__body > strong { font-size: var(--tf-fs-md); }
+  .tf-occurrence-actions .tf-btn { flex: 1 1 100%; }
+  .tf-student-schedule .tf-section-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .tf-schedule-editor .tf-section-head { align-items: flex-start; }
+}
+@media (max-width: 480px) {
+  .tf-schedule-filters__grid { grid-template-columns: minmax(0, 1fr); }
+  .tf-schedule-filters__grid > .tf-field:first-child { grid-column: auto; }
+  .tf-calendar__day { min-height: 50px; }
+  .tf-calendar__days, .tf-calendar__weekdays { font-size: 11px; }
+  .tf-schedule-item__time { min-width: 50px; }
+  .tf-participant__price .tf-input { width: 100px; }
+  .tf-student-occurrences li { gap: 9px; padding: 10px; }
+  .tf-student-occurrence__when { min-width: 52px; padding-right: 8px; }
+  .tf-preview-list li { flex-direction: column; }
+  .tf-cloud-profile-snapshot .tf-cloud-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-calendar__day, .tf-schedule-item { transition: none; }
+}

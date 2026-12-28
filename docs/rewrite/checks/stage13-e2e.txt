@@ -1,0 +1,11 @@
+bash.exe: warning: could not find /tmp, please create!
+
+Running 5 tests using 1 worker
+
+  ok 1 [chromium] › e2e-rewrite\stage13-t05.spec.ts:91:1 › T05 / F01: список, поиск, неактивный ученик, пустая карточка и клавиатурный вход (1.4s)
+  ok 2 [chromium] › e2e-rewrite\stage13-t05.spec.ts:175:1 › T05 / F01: активный ученик — урок, долг, закрытие по денежному контракту, оплата и reload (2.3s)
+  ok 3 [chromium] › e2e-rewrite\stage13-t05.spec.ts:305:1 › T05 / F13: профиль Артёма сверяется с ledger, переключение демо-ученика и reload (1.1s)
+  ok 4 [chromium] › e2e-rewrite\stage13-t05.spec.ts:377:1 › T05 / F13: новый ученик без курса не получает выдуманных данных; пустой набор активных (1.5s)
+  ok 5 [chromium] › e2e-rewrite\stage13-t05.spec.ts:428:1 › T05: 1440 / 768 / 390 / 320 — список, карточка и профиль без переполнения и нарушений axe (11.1s)
+
+  5 passed (19.1s)

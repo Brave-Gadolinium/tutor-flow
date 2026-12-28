@@ -1,0 +1,1 @@
+STAGE16 PERSISTENCE PASS: student=7a1a36e5-9746-4057-8d7a-8df631c79c77; payments=10; corrections=2; charges=5; totals={"charged":9900.5,"paid":9300.5,"outstanding":600,"chargedKopecks":990050,"paidKopecks":930050,"outstandingKopecks":60000}

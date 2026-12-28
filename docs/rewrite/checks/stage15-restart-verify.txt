@@ -1,0 +1,2 @@
+STAGE15 RESTART VERIFY: students=2, occurrences=6, series=1, equal=true
+OK: ученики, занятия, участники, цены, серия и ревизии совпали байт-в-байт после перезапуска API

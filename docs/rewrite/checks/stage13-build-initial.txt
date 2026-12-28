@@ -1,0 +1,58 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 build:rewrite
+> node scripts/build-rewrite.mjs
+
+
+[build:rewrite] полная проверка типов (tsc -b)
+
+[build:rewrite] production-сборка новых оболочек (vite build)
+[36mvite v8.4.6 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 1621 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                       0.40 kB │ gzip:   0.27 kB
+dist/assets/StudentHomePage-Dh2wIO4E.css             10.76 kB │ gzip:   2.23 kB
+dist/assets/StudentDirectoryPages-DG8xvzQQ.css       12.69 kB │ gzip:   2.63 kB
+dist/assets/index-DxucI0dS.css                      205.50 kB │ gzip:  44.47 kB
+dist/assets/isSameDay-CAsMc3VN.js                     0.12 kB │ gzip:   0.12 kB
+dist/assets/studentView-CaX2n2BS.js                   0.33 kB │ gzip:   0.23 kB
+dist/assets/result-C--Yj74k.js                        0.51 kB │ gzip:   0.32 kB
+dist/assets/streak-m0sd55YK.js                        0.53 kB │ gzip:   0.34 kB
+dist/assets/attendanceService-DcNbwW59.js             2.69 kB │ gzip:   1.14 kB
+dist/assets/StudentsPage-Ce5N5olS.js                  3.00 kB │ gzip:   1.35 kB
+dist/assets/learningService-DDAV1Jv6.js               3.13 kB │ gzip:   1.30 kB
+dist/assets/characterService-BmG4S7Bf.js              3.21 kB │ gzip:   1.23 kB
+dist/assets/StudentFormModal-D70d2hzD.js              3.24 kB │ gzip:   1.44 kB
+dist/assets/LessonActivityPage-Gx4pJvxu.js            3.38 kB │ gzip:   1.30 kB
+dist/assets/bossService-C_5P5zjb.js                   4.19 kB │ gzip:   1.80 kB
+dist/assets/TeacherCoursesPage-BuxwXF3k.js            4.34 kB │ gzip:   1.63 kB
+dist/assets/DashboardPage-BE3JwQAu.js                 5.27 kB │ gzip:   1.68 kB
+dist/assets/StudentDetailPage-D7Nz2jRL.js             5.81 kB │ gzip:   1.98 kB
+dist/assets/learningCatalog-DE1zuaRC.js               5.94 kB │ gzip:   1.85 kB
+dist/assets/homeworkService-Cg3B959J.js               6.08 kB │ gzip:   2.10 kB
+dist/assets/courseService-DxN5CsZY.js                 7.37 kB │ gzip:   2.57 kB
+dist/assets/CourseMapPage-UaGeU43z.js                 7.45 kB │ gzip:   2.67 kB
+dist/assets/LessonFormModal-DKHv8c31.js               7.77 kB │ gzip:   2.62 kB
+dist/assets/achievementService-CU0LNI9E.js            9.37 kB │ gzip:   2.93 kB
+dist/assets/StudentFormDialog-5KXWk5qF.js            10.04 kB │ gzip:   3.63 kB
+dist/assets/HomeworkReviewModal-DA3-zwX3.js          11.97 kB │ gzip:   3.70 kB
+dist/assets/BossPrepPage-B5quMEoT.js                 12.93 kB │ gzip:   4.74 kB
+dist/assets/CharacterPage-BYZiem-1.js                13.04 kB │ gzip:   4.30 kB
+dist/assets/HomeworkPage-BQZFcQvW.js                 15.64 kB │ gzip:   5.14 kB
+dist/assets/TeacherStudentLearningPage-BLzTXR7u.js   16.14 kB │ gzip:   4.98 kB
+dist/assets/SettingsPage-DNRt8ZpE.js                 16.20 kB │ gzip:   5.30 kB
+dist/assets/CourseEditorPage-VL4YI5AJ.js             16.56 kB │ gzip:   4.60 kB
+dist/assets/StudentDirectoryPages-DArYq0sN.js        17.95 kB │ gzip:   5.50 kB
+dist/assets/LessonsPage-bqHHZwgk.js                  18.64 kB │ gzip:   5.94 kB
+dist/assets/LessonOccurrenceModal-Cxi3GtAa.js        25.46 kB │ gzip:   7.30 kB
+dist/assets/StudentHomePage-CLEOwn1L.js              26.34 kB │ gzip:   6.53 kB
+dist/assets/zod-No34aDzM.js                         110.90 kB │ gzip:  33.19 kB
+dist/assets/CalendarPage-DjUFaws4.js                261.59 kB │ gzip:  77.10 kB
+dist/assets/AnalyticsPage-D_nfxGJL.js               339.82 kB │ gzip:  99.26 kB
+dist/assets/index-D3ww1DGC.js                       498.97 kB │ gzip: 155.47 kB
+
+[32m✓ built in 380ms[39m
+
+[build:rewrite] готово: dist/ (новый диалог и оболочка включены; метаданные — dist/build-info.json; SHA256SUMS.txt — 69 файлов)

@@ -9,5 +9,6 @@ coverage/
 .superpowers/
 .serena/
 .dsh-vision-toolkit/
-design/
+# Только корневая песочница дизайна; исходники src/shared/design отслеживаются.
+/design/
 test-results/

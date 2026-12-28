@@ -1,0 +1,113 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 test:e2e:rewrite
+> playwright test --config playwright.rewrite.config.ts --reporter=list
+
+
+Running 23 tests using 1 worker
+
+  ok  1 [chromium] › e2e-rewrite\migration-rehearsal.spec.ts:57:1 › этап 8: резервная копия всех 19 таблиц восстанавливается в Chromium и переживает перезагрузку (31.4s)
+  ok  2 [chromium] › e2e-rewrite\shell.spec.ts:6:1 › T04: оболочка преподавателя на 1440px — активный раздел, переходы, отсутствие переполнения и нарушений axe (2.0s)
+  ok  3 [chromium] › e2e-rewrite\shell.spec.ts:47:1 › T04: на 390px работает нижняя навигация и меню «Ещё» без переполнения (1.7s)
+  ok  4 [chromium] › e2e-rewrite\shell.spec.ts:89:1 › T04: на 768px планшет использует компактную оболочку без переполнения (882ms)
+  x   5 [chromium] › e2e-rewrite\shell.spec.ts:110:1 › T04: демо-роль переключается между преподавателем и учеником без реальной авторизации (8.7s)
+  ok  6 [chromium] › e2e-rewrite\stage11-regression.spec.ts:4:1 › F24: уроки преподавателя остаются в контрастной тёмной оболочке до переноса страницы (1.4s)
+  ok  7 [chromium] › e2e-rewrite\stage11-regression.spec.ts:27:1 › доступное имя бренда совпадает с видимым текстом (779ms)
+  ok  8 [chromium] › e2e-rewrite\stage11-regression.spec.ts:40:1 › F11: ученику без курса заранее объясняется недоступность награды за урок (2.7s)
+  ok  9 [chromium] › e2e-rewrite\stage13-t05.spec.ts:91:1 › T05 / F01: список, поиск, неактивный ученик, пустая карточка и клавиатурный вход (1.4s)
+  ok 10 [chromium] › e2e-rewrite\stage13-t05.spec.ts:175:1 › T05 / F01: активный ученик — урок, долг, закрытие по денежному контракту, оплата и reload (2.3s)
+  ok 11 [chromium] › e2e-rewrite\stage13-t05.spec.ts:305:1 › T05 / F13: профиль Артёма сверяется с ledger, переключение демо-ученика и reload (1.1s)
+  ok 12 [chromium] › e2e-rewrite\stage13-t05.spec.ts:377:1 › T05 / F13: новый ученик без курса не получает выдуманных данных; пустой набор активных (1.5s)
+  ok 13 [chromium] › e2e-rewrite\stage13-t05.spec.ts:428:1 › T05: 1440 / 768 / 390 / 320 — список, карточка и профиль без переполнения и нарушений axe (11.1s)
+  ok 14 [chromium] › e2e-rewrite\stage9-quality.spec.ts:6:1 › T04/T09: skip-link ведёт к основному содержимому с клавиатуры (648ms)
+  x  15 [chromium] › e2e-rewrite\stage9-quality.spec.ts:27:1 › T04/T09: выбранная демо-роль сохраняется после перезагрузки, а ученик не получает преподавательскую форму (38.2s)
+  ok 16 [chromium] › e2e-rewrite\stage9-quality.spec.ts:49:1 › F01/T09: диалог ученика объявляет обязательные поля, изолирует фон и проходит axe с ошибкой валидации (31.5s)
+  ok 17 [chromium] › e2e-rewrite\stage9-quality.spec.ts:89:1 › F01/T09: быстрая повторная отправка формы создаёт ровно одну запись и переживает перезагрузку (1.2s)
+  ok 18 [chromium] › e2e-rewrite\student-form.spec.ts:132:1 › F01: активный ученик сохраняется в Dexie, читается старой версией, переживает правку и перезагрузку (3.1s)
+  ok 19 [chromium] › e2e-rewrite\student-form.spec.ts:271:1 › F01: пустое имя отклоняется без записи; неактивный ученик сохраняется без профиля и находится поиском (1.7s)
+  x  20 [chromium] › e2e-rewrite\student-form.spec.ts:328:1 › F01: демо-режим ученика не открывает преподавательскую форму (8.6s)
+  ok 21 [chromium] › e2e-rewrite\student-form.spec.ts:346:3 › F01: диалог «Тёплая бумага» без переполнения на 1440px (927ms)
+  ok 22 [chromium] › e2e-rewrite\student-form.spec.ts:346:3 › F01: диалог «Тёплая бумага» без переполнения на 768px (857ms)
+  ok 23 [chromium] › e2e-rewrite\student-form.spec.ts:346:3 › F01: диалог «Тёплая бумага» без переполнения на 390px (821ms)
+
+
+  1) [chromium] › e2e-rewrite\shell.spec.ts:110:1 › T04: демо-роль переключается между преподавателем и учеником без реальной авторизации 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.game-side')
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.game-side') with timeout 8000ms
+      - waiting for locator('.game-side')
+
+
+      115 |   await expect(page.locator(".tf-shell")).toBeVisible();
+      116 |   await page.getByRole("combobox", { name: "Демо-режим" }).selectOption("student");
+    > 117 |   await expect(page.locator(".game-side")).toBeVisible();
+          |                                            ^
+      118 |   await expect(page.locator(".tf-shell")).toHaveCount(0);
+      119 |   await page.goto("/settings");
+      120 |   await page.getByRole("button", { name: "Режим преподавателя" }).click();
+        at D:\Tutor-rewrite-pilot\e2e-rewrite\shell.spec.ts:117:44
+
+    Error Context: test-results\shell-T04-демо-роль-перекл-4a569-ом-без-реальной-авторизации-chromium\error-context.md
+
+  2) [chromium] › e2e-rewrite\stage9-quality.spec.ts:27:1 › T04/T09: выбранная демо-роль сохраняется после перезагрузки, а ученик не получает преподавательскую форму 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.game-side')
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.game-side') with timeout 8000ms
+      - waiting for locator('.game-side')
+
+
+      33 |
+      34 |   await page.getByRole("combobox", { name: "Демо-режим" }).selectOption("student");
+    > 35 |   await expect(page.locator(".game-side")).toBeVisible();
+         |                                            ^
+      36 |   await expect(page.locator(".tf-shell")).toHaveCount(0);
+      37 |
+      38 |   await page.reload();
+        at D:\Tutor-rewrite-pilot\e2e-rewrite\stage9-quality.spec.ts:35:44
+
+    Error Context: test-results\stage9-quality-T04-T09-выб-3ed93-ает-преподавательскую-форму-chromium\error-context.md
+
+  3) [chromium] › e2e-rewrite\student-form.spec.ts:328:1 › F01: демо-режим ученика не открывает преподавательскую форму 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.game-shell.game-student')
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.game-shell.game-student') with timeout 8000ms
+      - waiting for locator('.game-shell.game-student')
+
+
+      331 |   });
+      332 |   await page.goto("/");
+    > 333 |   await expect(page.locator(".game-shell.game-student")).toBeVisible();
+          |                                                          ^
+      334 |   await expect(page.getByRole("button", { name: "Новый ученик" })).toHaveCount(0);
+      335 |   await expect(page.getByRole("dialog")).toHaveCount(0);
+      336 |   await page.goto("/students");
+        at D:\Tutor-rewrite-pilot\e2e-rewrite\student-form.spec.ts:333:58
+
+    Error Context: test-results\student-form-F01-демо-режи-e1c8f-ает-преподавательскую-форму-chromium\error-context.md
+
+  3 failed
+    [chromium] › e2e-rewrite\shell.spec.ts:110:1 › T04: демо-роль переключается между преподавателем и учеником без реальной авторизации 
+    [chromium] › e2e-rewrite\stage9-quality.spec.ts:27:1 › T04/T09: выбранная демо-роль сохраняется после перезагрузки, а ученик не получает преподавательскую форму 
+    [chromium] › e2e-rewrite\student-form.spec.ts:328:1 › F01: демо-режим ученика не открывает преподавательскую форму 
+  20 passed (2.6m)

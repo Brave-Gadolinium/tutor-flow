@@ -1,0 +1,65 @@
+Этап 9 — локальные измерения производительности production-сборки.
+Окружение: Chromium 161.0.8219.4, Node v26.14.0, win32, viewport 1440×900, reducedMotion=reduce.
+Стенд: локальный статический сервер http://127.0.0.1:5182 (127.0.0.1), без сети и throttling; это не production-телеметрия.
+Данные: синтетический демо-посев приложения (реальные данные R02 недоступны).
+Размер production-бандла (raw / gzip):
+  AnalyticsPage-DnPR0PLy.js: 331.9 КиБ / 95.8 КиБ
+  BossPrepPage-CG65BGEJ.js: 12.6 КиБ / 4.6 КиБ
+  CalendarPage-CgpeHbr7.js: 255.5 КиБ / 74.5 КиБ
+  CharacterPage-5Ptf_ABN.js: 12.7 КиБ / 4.2 КиБ
+  CourseEditorPage-BGGrZf4y.js: 16.2 КиБ / 4.5 КиБ
+  CourseMapPage-CrvZE6pq.js: 7.3 КиБ / 2.6 КиБ
+  DashboardPage-DhB6aiq2.js: 5.1 КиБ / 1.6 КиБ
+  HomeworkPage-B3GA6EJS.js: 15.3 КиБ / 5.0 КиБ
+  HomeworkReviewModal-DJsyAJTO.js: 11.7 КиБ / 3.6 КиБ
+  LessonActivityPage-D7EVgP_i.js: 3.3 КиБ / 1.3 КиБ
+  LessonFormModal-alx09vy2.js: 7.6 КиБ / 2.6 КиБ
+  LessonOccurrenceModal-CCxQ-BoH.js: 24.9 КиБ / 7.1 КиБ
+  LessonsPage-BhMSs_Nr.js: 17.7 КиБ / 5.6 КиБ
+  SettingsPage-DhK0duP0.js: 15.8 КиБ / 5.2 КиБ
+  StudentDetailPage-BX3jGTNR.js: 5.6 КиБ / 1.9 КиБ
+  StudentFormDialog-D-XxmRc6.js: 10.2 КиБ / 3.7 КиБ
+  StudentFormModal-CWdurZXb.js: 3.2 КиБ / 1.4 КиБ
+  StudentHomePage-Cnuj4dWd.js: 10.8 КиБ / 3.3 КиБ
+  StudentsPage-NiOaZN1K.js: 2.8 КиБ / 1.3 КиБ
+  TeacherCoursesPage-P5d9hd5f.js: 4.2 КиБ / 1.6 КиБ
+  TeacherStudentLearningPage-C0tghM5W.js: 15.8 КиБ / 4.8 КиБ
+  achievementService-C2jQo3Bj.js: 9.2 КиБ / 2.9 КиБ
+  attendanceService-iZ2qcOmV.js: 2.6 КиБ / 1.1 КиБ
+  bossService-Cmv1A2VX.js: 4.1 КиБ / 1.8 КиБ
+  characterService-02LIWK5T.js: 3.1 КиБ / 1.2 КиБ
+  courseService-8R2rrrXd.js: 7.2 КиБ / 2.5 КиБ
+  homeworkService-BOlSdY41.js: 5.9 КиБ / 2.1 КиБ
+  index-DUkSRn4c.js: 479.4 КиБ / 149.1 КиБ
+  index-pl4ZnHDl.css: 200.5 КиБ / 42.6 КиБ
+  isSameDay-DrL4zumv.js: 0.1 КиБ / 0.1 КиБ
+  learningCatalog-DE1zuaRC.js: 5.8 КиБ / 1.8 КиБ
+  learningService-cZ6rr_sY.js: 3.1 КиБ / 1.3 КиБ
+  streak-m0sd55YK.js: 0.5 КиБ / 0.3 КиБ
+  studentView-CaX2n2BS.js: 0.3 КиБ / 0.2 КиБ
+  zod-D3vq3uFg.js: 108.3 КиБ / 32.1 КиБ
+  JS всего: 1419.9 КиБ / 432.5 КиБ gzip; CSS всего: 200.5 КиБ / 42.6 КиБ gzip
+
+SPA-переходы (одно измерение):
+  Ученики → Расписание (до видимого FullCalendar): 99.1 мс
+  Расписание → Ученики (до карточки из IndexedDB): 102.7 мс
+  Ученики → открыть диалог «Новый ученик» (до видимого dialog): 38.9 мс
+
+Сохранение нового ученика (5 синтетических записей, от клика до исчезновения диалога и строки в списке):
+  68.9 мс, 51.1 мс, 60.0 мс, 73.6 мс, 111.4 мс; медиана 68.9 мс
+
+Записей в IndexedDB до замеров сохранения: всего 92; после +5 учеников: всего 109.
+  students=4, lessonOverrides=11, studentProfiles=4, payments=0, rewardTransactions=8.
+
+Холодная загрузка /students в новом контексте (3 прогона, до видимой карточки «Артём» после демо-посева):
+  #1: стена 1365.9 мс; navigation: TTFB 4.9 мс, DOMContentLoaded 485.1 мс, load 485.2 мс, duration 485.2 мс, ресурсов 15
+  #2: стена 1313.6 мс; navigation: TTFB 1.7 мс, DOMContentLoaded 433.3 мс, load 435.0 мс, duration 435.0 мс, ресурсов 15
+  #3: стена 1304.4 мс; navigation: TTFB 1.7 мс, DOMContentLoaded 433.5 мс, load 435.1 мс, duration 435.1 мс, ресурсов 15
+  медиана стены: 1313.6 мс; медиана load: 435.1 мс
+Повторная загрузка /students в тёплом контексте (после первой, 3 прогона):
+  #1: стена 876.0 мс; navigation.duration 29.6 мс
+  #2: стена 870.1 мс; navigation.duration 26.0 мс
+  #3: стена 867.3 мс; navigation.duration 25.7 мс
+  медиана стены: 870.1 мс
+
+Выводы: это единичные замеры на локальном синтетическом наборе и без throttling; порог производительности заказчиком не задан, реальный объём данных и серверный контур не измерялись.

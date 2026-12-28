@@ -1,0 +1,24 @@
+bash.exe: warning: could not find /tmp, please create!
+bash.exe: warning: could not find /tmp, please create!
+
+Running 1 test using 1 worker
+
+[1/1] e2e\student-flow.spec.ts:5:3 › Сквозной сценарий ученика › профиль → карта → домашнее задание → персонаж и магазин
+  1) e2e\student-flow.spec.ts:5:3 › Сквозной сценарий ученика › профиль → карта → домашнее задание → персонаж и магазин 
+
+    Error: browserType.launch: Chromium distribution 'chrome' is not found at D:\Tutor-stage10-home\AppData\Local\Google\Chrome\Application\chrome.exe
+    Run "npx playwright install chrome"
+
+    Error Context: test-results\student-flow-Сквозной-сцен-882df-адание-→-персонаж-и-магазин\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\student-flow-Сквозной-сцен-882df-адание-→-персонаж-и-магазин\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\student-flow-Сквозной-сцен-882df-адание-→-персонаж-и-магазин\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    e2e\student-flow.spec.ts:5:3 › Сквозной сценарий ученика › профиль → карта → домашнее задание → персонаж и магазин 

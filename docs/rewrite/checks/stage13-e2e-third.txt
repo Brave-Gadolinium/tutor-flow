@@ -1,0 +1,40 @@
+bash.exe: warning: could not find /tmp, please create!
+
+Running 5 tests using 1 worker
+
+  ok 1 [chromium] › e2e-rewrite\stage13-t05.spec.ts:91:1 › T05 / F01: список, поиск, неактивный ученик, пустая карточка и клавиатурный вход (1.5s)
+  x  2 [chromium] › e2e-rewrite\stage13-t05.spec.ts:175:1 › T05 / F01: активный ученик — урок, долг, закрытие по денежному контракту, оплата и reload (1.4s)
+  ok 3 [chromium] › e2e-rewrite\stage13-t05.spec.ts:302:1 › T05 / F13: профиль Артёма сверяется с ledger, переключение демо-ученика и reload (1.2s)
+  ok 4 [chromium] › e2e-rewrite\stage13-t05.spec.ts:374:1 › T05 / F13: новый ученик без курса не получает выдуманных данных; пустой набор активных (1.5s)
+  ok 5 [chromium] › e2e-rewrite\stage13-t05.spec.ts:425:1 › T05: 1440 / 768 / 390 / 320 — список, карточка и профиль без переполнения и нарушений axe (10.9s)
+
+
+  1) [chromium] › e2e-rewrite\stage13-t05.spec.ts:175:1 › T05 / F01: активный ученик — урок, долг, закрытие по денежному контракту, оплата и reload 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('button', { name: /Урок для оплаты T05/ })
+    Expected substring: "Завершён"
+    Error: strict mode violation: getByRole('button', { name: /Урок для оплаты T05/ }) resolved to 2 elements:
+        1) <button type="button" class="banner-link">…</button> aka getByRole('button', { name: 'Урок для оплаты T05 28' })
+        2) <button type="button" class="tf-lesson-row">…</button> aka getByRole('button', { name: 'Урок для оплаты T05 2 500,00' })
+
+    Call log:
+      - Expect "toContainText" getByRole('button', { name: /Урок для оплаты T05/ }) with timeout 8000ms
+      - waiting for getByRole('button', { name: /Урок для оплаты T05/ })
+
+
+      251 |   await expect(stat("Текущий долг")).toContainText("2 500,00 ₽");
+      252 |   await expect(page.getByRole("button", { name: "Закрыть весь долг" })).toBeEnabled();
+    > 253 |   await expect(lessonRow).toContainText("Завершён");
+          |                           ^
+      254 |   await expect(lessonRow).toContainText("Не оплачен");
+      255 |   await expect(lessonRow).toContainText("Не внесён в самозанятость");
+      256 |   await page.screenshot({
+        at D:\Tutor-rewrite-pilot\e2e-rewrite\stage13-t05.spec.ts:253:27
+
+    Error Context: test-results\stage13-t05-T05-F01-активн-7718d-у-контракту-оплата-и-reload-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e-rewrite\stage13-t05.spec.ts:175:1 › T05 / F01: активный ученик — урок, долг, закрытие по денежному контракту, оплата и reload 
+  4 passed (18.7s)

@@ -8,6 +8,8 @@ import { useUiStore } from "../../app/stores/uiStore";
 import { GameIcon } from "../../shared/ui/GameIcon";
 import { formatDueShort, formatNumber, formatTime, xpViewModel } from "../../shared/lib/gameFormat";
 import { checkedStudentWeekDays, STUDENT_WEEK_DAYS } from "../../shared/lib/studentView";
+import { isRewriteShellEnabled } from "../../app/config/rewriteFlags";
+import { StudentProfilePage } from "../../modules/students/ui/StudentProfilePage";
 
 const achievementPreviewMeta: Record<string, { icon: string; tone: string }> = {
   first_lesson: { icon: "book", tone: "violet" },
@@ -20,6 +22,10 @@ const achievementPreviewMeta: Record<string, { icon: string; tone: string }> = {
 };
 
 export function StudentHomePage() {
+  return isRewriteShellEnabled() ? <StudentProfilePage /> : <LegacyStudentHomePage />;
+}
+
+function LegacyStudentHomePage() {
   const { selectedId: studentId, profile } = useGameStudent();
   const pushRewardToast = useUiStore((state) => state.pushRewardToast);
   const summary = useLiveQuery(

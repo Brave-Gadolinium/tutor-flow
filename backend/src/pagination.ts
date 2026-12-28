@@ -1,3 +1,5 @@
+import { HttpError } from "./http/httpError.js";
+
 export interface Pagination {
   limit: number;
   offset: number;
@@ -6,11 +8,11 @@ export interface Pagination {
 function parseInteger(value: string | null, field: string, fallback: number): number {
   if (value === null || value === "") return fallback;
   if (!/^-?\d+$/.test(value)) {
-    throw new Error(`${field} must be an integer`);
+    throw new HttpError(400, "VALIDATION_ERROR", `${field} must be an integer`);
   }
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed)) {
-    throw new Error(`${field} is out of range`);
+    throw new HttpError(400, "VALIDATION_ERROR", `${field} is out of range`);
   }
   return parsed;
 }

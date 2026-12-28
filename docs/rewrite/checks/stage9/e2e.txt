@@ -1,0 +1,25 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 test:e2e:rewrite
+> playwright test --config playwright.rewrite.config.ts
+
+
+Running 15 tests using 1 worker
+
+  ok  1 [chromium] › e2e-rewrite\migration-rehearsal.spec.ts:57:1 › этап 8: резервная копия всех 19 таблиц восстанавливается в Chromium и переживает перезагрузку (1.8s)
+  ok  2 [chromium] › e2e-rewrite\shell.spec.ts:6:1 › T04: оболочка преподавателя на 1440px — активный раздел, переходы, отсутствие переполнения и нарушений axe (1.7s)
+  ok  3 [chromium] › e2e-rewrite\shell.spec.ts:47:1 › T04: на 390px работает нижняя навигация и меню «Ещё» без переполнения (1.6s)
+  ok  4 [chromium] › e2e-rewrite\shell.spec.ts:89:1 › T04: на 768px планшет использует компактную оболочку без переполнения (800ms)
+  ok  5 [chromium] › e2e-rewrite\shell.spec.ts:110:1 › T04: демо-роль переключается между преподавателем и учеником без реальной авторизации (1.6s)
+  ok  6 [chromium] › e2e-rewrite\stage9-quality.spec.ts:6:1 › T04/T09: skip-link ведёт к основному содержимому с клавиатуры (670ms)
+  ok  7 [chromium] › e2e-rewrite\stage9-quality.spec.ts:27:1 › T04/T09: выбранная демо-роль сохраняется после перезагрузки, а ученик не получает преподавательскую форму (911ms)
+  ok  8 [chromium] › e2e-rewrite\stage9-quality.spec.ts:49:1 › F01/T09: диалог ученика объявляет обязательные поля, изолирует фон и проходит axe с ошибкой валидации (1.6s)
+  ok  9 [chromium] › e2e-rewrite\stage9-quality.spec.ts:89:1 › F01/T09: быстрая повторная отправка формы создаёт ровно одну запись и переживает перезагрузку (1.7s)
+  ok 10 [chromium] › e2e-rewrite\student-form.spec.ts:132:1 › F01: активный ученик сохраняется в Dexie, читается старой версией, переживает правку и перезагрузку (2.9s)
+  ok 11 [chromium] › e2e-rewrite\student-form.spec.ts:270:1 › F01: пустое имя отклоняется без записи; неактивный ученик сохраняется без профиля и находится поиском (2.1s)
+  ok 12 [chromium] › e2e-rewrite\student-form.spec.ts:327:1 › F01: демо-режим ученика не открывает преподавательскую форму (803ms)
+  ok 13 [chromium] › e2e-rewrite\student-form.spec.ts:345:3 › F01: диалог «Тёплая бумага» без переполнения на 1440px (1.2s)
+  ok 14 [chromium] › e2e-rewrite\student-form.spec.ts:345:3 › F01: диалог «Тёплая бумага» без переполнения на 768px (863ms)
+  ok 15 [chromium] › e2e-rewrite\student-form.spec.ts:345:3 › F01: диалог «Тёплая бумага» без переполнения на 390px (817ms)
+
+  15 passed (23.1s)

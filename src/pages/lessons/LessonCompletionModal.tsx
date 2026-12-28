@@ -134,9 +134,14 @@ export function LessonCompletionModal({
       : "ДЗ не выполнено";
   const alreadyAwarded = lessonAlreadyAwarded && (!effectiveHomeworkDone || homeworkReviewed);
   const homeworkWillBeAwarded = effectiveHomeworkDone && canAwardHomework;
+  // Награда определяется курсом ученика. До загрузки сводки и без курса
+  // не показываем активную кнопку, которая заведомо приведёт к отказу.
+  const summaryLoaded = summary !== undefined;
+  const courseMissing = summaryLoaded && summary.course === null;
+  const rewardUnavailable = !summaryLoaded || courseMissing;
 
   const handleAward = async () => {
-    if (busy || alreadyAwarded) return;
+    if (busy || alreadyAwarded || rewardUnavailable) return;
     setBusy(true);
     try {
       const beforeProfile = await db.studentProfiles.where("studentId").equals(studentId).first();
@@ -345,13 +350,29 @@ export function LessonCompletionModal({
           type="button"
           className={`reward-submit${alreadyAwarded ? " awarded" : ""}`}
           onClick={handleAward}
-          disabled={busy || alreadyAwarded || lesson.status !== "completed"}
+          disabled={busy || alreadyAwarded || lesson.status !== "completed" || rewardUnavailable}
+          aria-describedby={courseMissing ? "reward-availability-note" : undefined}
         >
           <GameIcon name={alreadyAwarded ? "check" : "gift"} size={24} stroke={2.2} />
-          <span>{busy ? "Выдаём награду…" : alreadyAwarded ? "Награда уже выдана" : "Выдать награду"}</span>
+          <span>
+            {busy
+              ? "Выдаём награду…"
+              : alreadyAwarded
+                ? "Награда уже выдана"
+                : !summaryLoaded
+                  ? "Проверяем данные ученика…"
+                  : courseMissing
+                    ? "Награда недоступна"
+                    : "Выдать награду"}
+          </span>
           <i className="reward-submit__spark reward-submit__spark--l" aria-hidden="true">✦</i>
           <i className="reward-submit__spark reward-submit__spark--r" aria-hidden="true">✦</i>
         </button>
+        {courseMissing ? (
+          <p id="reward-availability-note" className="reward-availability-note" role="status">
+            Назначьте ученику курс, чтобы определить награду за урок и домашнее задание.
+          </p>
+        ) : null}
       </div>
     </div>
   );

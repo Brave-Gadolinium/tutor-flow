@@ -1,0 +1,254 @@
+{
+  "startedAt": "2026-12-28T11:42:29.121Z",
+  "baseUrl": "http://127.0.0.1:5181",
+  "browser": "Chromium 161.0.8219.4",
+  "passes": [
+    "Страница входа: 1440/390/320 без overflow, axe 0 нарушений, пустая/некорректная почта и неверный пароль показывают понятные ошибки",
+    "Вход преподавателя по приглашённому серверному аккаунту; сессия переживает reload; учительские API доступны",
+    "Создание ученика через UI: валидация до запроса, один POST, ссылка приглашения скопирована, аккаунт ждёт активации",
+    "Назначение урока: валидация пустых полей, сохранение, список и meta (название, 45 мин)",
+    "Потеря ответа сети: сервер сохранил урок, клиент показал ошибку и после повтора получил тот же урок без дубля",
+    "Карточка ученика преподавателя: 1440/768/390/320 без горизонтального скролла и нарушений axe",
+    "Ученик в отдельном браузерном контексте: приглашение, проверка паролей, вход, профиль с двумя своими уроками, reload",
+    "Права в браузере: учительский маршрут перенаправляет ученика в его профиль, учительские API отвечают 403, свой API — 200 только со своими данными",
+    "Общие данные: урок преподавателя появляется у ученика после «Обновить»; при обрыве сети остаются прежние данные и предупреждение «Данные могли устареть», повтор успешен",
+    "Выход ученика: возврат на /login, /me/learning → 401, закрытый маршрут перенаправляет на вход",
+    "Сбой обновления списка преподавателя: прежние карточки сохранены, показано предупреждение, повтор загрузил актуальные данные",
+    "Список учеников преподавателя: 1440/768/390/320 без горизонтального скролла и нарушений axe",
+    "Выход преподавателя: возврат на /login, учительские данные больше не доступны (401)",
+    "Недоступный сервер на входе в кабинет: понятный экран «Нет связи с сервером», кнопка Повторить; после восстановления — переход на вход"
+  ],
+  "axes": [
+    {
+      "label": "auth-login-1440",
+      "violations": []
+    },
+    {
+      "label": "auth-login-390",
+      "violations": []
+    },
+    {
+      "label": "auth-login-320",
+      "violations": []
+    },
+    {
+      "label": "cloud-teacher-create-1440",
+      "violations": []
+    },
+    {
+      "label": "cloud-teacher-detail-1440",
+      "violations": []
+    },
+    {
+      "label": "cloud-teacher-detail-390",
+      "violations": []
+    },
+    {
+      "label": "cloud-teacher-detail-320",
+      "violations": []
+    },
+    {
+      "label": "cloud-join-1440",
+      "violations": []
+    },
+    {
+      "label": "cloud-join-390",
+      "violations": []
+    },
+    {
+      "label": "cloud-student-profile-1440",
+      "violations": []
+    },
+    {
+      "label": "cloud-student-profile-390",
+      "violations": []
+    },
+    {
+      "label": "cloud-teacher-list-1440",
+      "violations": []
+    },
+    {
+      "label": "cloud-teacher-list-390",
+      "violations": []
+    },
+    {
+      "label": "cloud-teacher-list-320",
+      "violations": []
+    }
+  ],
+  "overflows": [
+    {
+      "label": "login",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowing": []
+    },
+    {
+      "label": "login",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflowing": []
+    },
+    {
+      "label": "login",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowing": []
+    },
+    {
+      "label": "login",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-create",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-create",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-create",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-create",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-detail",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-detail",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-detail",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-detail",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflowing": []
+    },
+    {
+      "label": "join",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowing": []
+    },
+    {
+      "label": "join",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflowing": []
+    },
+    {
+      "label": "join",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowing": []
+    },
+    {
+      "label": "join",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflowing": []
+    },
+    {
+      "label": "student-profile",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowing": []
+    },
+    {
+      "label": "student-profile",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflowing": []
+    },
+    {
+      "label": "student-profile",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowing": []
+    },
+    {
+      "label": "student-profile",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-list",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-list",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-list",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowing": []
+    },
+    {
+      "label": "teacher-list",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflowing": []
+    }
+  ],
+  "screenshots": [
+    "checks/stage14/shots/login-1440.png",
+    "checks/stage14/shots/login-390.png",
+    "checks/stage14/shots/teacher-create-1440.png",
+    "checks/stage14/shots/teacher-detail-new-1440.png",
+    "checks/stage14/shots/teacher-detail-lessons-1440.png",
+    "checks/stage14/shots/teacher-detail-1440.png",
+    "checks/stage14/shots/teacher-detail-768.png",
+    "checks/stage14/shots/teacher-detail-390.png",
+    "checks/stage14/shots/teacher-detail-320.png",
+    "checks/stage14/shots/join-1440.png",
+    "checks/stage14/shots/join-390.png",
+    "checks/stage14/shots/student-profile-1440.png",
+    "checks/stage14/shots/student-profile-768.png",
+    "checks/stage14/shots/student-profile-390.png",
+    "checks/stage14/shots/student-profile-320.png",
+    "checks/stage14/shots/student-own-profile-after-guard-1440.png",
+    "checks/stage14/shots/student-profile-three-lessons-1440.png",
+    "checks/stage14/shots/student-offline-refresh-1440.png",
+    "checks/stage14/shots/teacher-offline-list-1440.png",
+    "checks/stage14/shots/teacher-list-1440.png",
+    "checks/stage14/shots/teacher-list-768.png",
+    "checks/stage14/shots/teacher-list-390.png",
+    "checks/stage14/shots/teacher-list-320.png",
+    "checks/stage14/shots/teacher-server-unavailable-1440.png"
+  ],
+  "notes": [],
+  "finishedAt": "2026-12-28T11:42:51.663Z",
+  "checks": 88
+}

@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { HttpError } from "./httpError.js";
 
 const MAX_BODY_BYTES = 1_048_576;
 
@@ -17,13 +18,13 @@ export async function readJson(request: IncomingMessage): Promise<unknown> {
   for await (const chunk of request) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     total += buffer.length;
-    if (total > MAX_BODY_BYTES) throw new Error("request body is too large");
+    if (total > MAX_BODY_BYTES) throw new HttpError(413, "PAYLOAD_TOO_LARGE", "Request body is too large");
     chunks.push(buffer);
   }
   if (total === 0) return {};
   try {
     return JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch {
-    throw new Error("request body must be valid JSON");
+    throw new HttpError(400, "INVALID_JSON", "Request body must be valid JSON");
   }
 }

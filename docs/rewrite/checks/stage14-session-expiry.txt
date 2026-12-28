@@ -1,0 +1,7 @@
+PASS вход: сервер выдал HttpOnly/SameSite=Lax сессию; /auth/me → 200
+PASS истечение: срок 1 сессионных записей переведён в прошлое; старый cookie → 401
+PASS refresh с истёкшей сессией → 401
+PASS подделанный токен сессии → 401
+PASS повторный вход после истечения → новая сессия, /auth/me → 200
+PASS выход → 204, cookie очищен, /auth/me → 401
+STAGE14 SESSION EXPIRY PASSED: 6 проверок

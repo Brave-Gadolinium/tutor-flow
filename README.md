@@ -1,65 +1,34 @@
-# Tutor-Flow
+# Tutor Flow — пилот переписывания: серверные расписание T06 и деньги T07
 
-A frontend application for organizing tutoring work: students, lessons, schedules, payments, reminders, and analytics in one workspace.
+Рабочая копия `D:\Tutor-rewrite-pilot` (без коммитов/push/deploy). **D61 заменяет D57: конечный Tutor Flow многопользовательский**, PostgreSQL/API — источник истины общих данных. Локальный режим T01–T05 на Dexie — временный отдельный стенд. Сохранены дизайн «Тёплая бумага» A, T01–T05 и прежние правила; runtime-код `D:\Tutor` не изменялся.
 
-## Purpose
+**Сейчас через сервер работает:** доверенный преподаватель входит, создаёт/редактирует/ищет/ставит на паузу учеников, выпускает одноразовые приглашения, ведёт расписание в `/app/teacher/schedule` (разовые индивидуальные/групповые, серии, перенос/отмена/изменение только экземпляра, предпросмотр изменения/прекращения серии, самозанятость), а в карточке ученика — серверные деньги: начисление по завершённому занятию и доле участника, частичная/полная оплата, остаток долга, закрытие всего остатка, исправление ошибочной оплаты отдельной записью с причиной/автором/временем, явное изменение начисления с историей, запрет переплаты/аванса и уменьшения ниже оплаченного. Отмена/смена статуса проведённого занятия сохраняет начисление, оплаты и долг; UI показывает предупреждение с суммами. Ученик видит только свои профиль/занятия, без цен, заметок преподавателя и чужих данных.
 
-Tutor-Flow is designed as a practical local-first planning tool for tutors. It keeps the main workflow visible and separates pages, domain models, services, and UI components.
+**Переписывание не завершено, пользовательская приёмка всего приложения не состоялась, production NO-GO.** Серверные курсы, ДЗ/файлы, ledger/награды, магазин/босс, сводки/настройки ещё не перенесены; локальные экраны этих доменов не являются серверными. Возвраты реальных денег, авансы/переплата, перенос оплаты на другое занятие/участника и отправка самозанятости в налоговую в T07 не входят и явно обозначены в UI/документации. Деньги T07 — учебный учёт в рублях/копейках, не финансовая/налоговая отчётность.
 
-## Main capabilities
+**T06.1 — обязательный отложенный перенос, не необязательное расширение:** дневная/недельная сетки, drag-and-drop переноса и resize имеющегося календаря не входят в основной серверный срез T06 и ещё не реализованы. Конкретное место — **отдельный этап основного потока сразу после T07, до T10/T12, T16 и итоговой пользовательской приёмки**; исключение не согласовано. Готовый серверный срез T06 сохраняется, переписывать его не нужно. Физическое удаление истории в T06.1 не входит.
 
-- Student directory and student details
-- Calendar with lesson scheduling
-- Lesson forms and occurrence tracking
-- Dashboard and analytics views
-- Billing and payment status models
-- Reminder and notification flow
-- Local backup and restore helpers
-- Automated service tests
+## Проверено
 
-## Stack
+- **Реальная PostgreSQL 17.5, T07:** API — **240 утверждений PASS**, целостность/атомарный откат/запреты БД — **64 PASS**, сохранение ledger и истории после перезапуска API — **PASS** (10 платежей, 2 исправления, 5 начислений; charged 9900.5, paid 9300.5, outstanding 600).
+- **Chromium production-preview, T07:** **9 passes, 67 проверок, 4 axe-аудита, 4 скриншота**, exit 0: занятие 1500 ₽ → начисление → частично 1000 → остаток 500 → полная оплата → reload → история; потерянный ответ и повтор без дубля; исправление −300; попытка уменьшить начисление ниже оплаченного отклонена; скидка до 1300 с причиной; отмена с предупреждением 1300/1200/100 сохраняет деньги и историю. 1440/768/390/320 без overflow, axe=0, ошибок клиента нет.
+- **Регрессия T05/T06:** прежние API 161/184 и браузерные 16 passes/57 checks/6 axe/13 screenshots проходят; **unit — 28 файлов, 134/134** (старые денежные контрольные примеры C02); `tsc -b`, `typecheck:modules`, `backend:build`, `build:rewrite` exit 0; doctor — 0 ошибок и 1 WARN о занятом чужом preview :5182.
+- Браузерные контексты — независимые Chromium-сессии, не физические устройства. Синтетические данные; пароли, cookie и одноразовые ссылки не публикуются.
 
-- React 19
-- TypeScript
-- Vite
-- Zustand
-- Dexie and IndexedDB
-- React Router
-- FullCalendar
-- Recharts
-- Vitest and Testing Library
+Подробности, API, правила, схема, ограничения и журналы: **[STAGE16_T07.md](docs/rewrite/STAGE16_T07.md)** (деньги), [STAGE15_T06.md](docs/rewrite/STAGE15_T06.md) (расписание). Состояние и следующие шаги — [STATE.md](docs/rewrite/STATE.md), [TASKS.md](docs/rewrite/TASKS.md), [CHECKS.md](docs/rewrite/CHECKS.md), [PRODUCT_DECISION.md](docs/rewrite/PRODUCT_DECISION.md), [DECISIONS.md](docs/rewrite/DECISIONS.md).
 
-## Structure
+## Запуск серверного среза
 
-- `src/app/` - application shell, routing, providers, and UI state
-- `src/entities/` - domain models
-- `src/features/` - lesson and student workflows
-- `src/pages/` - calendar, dashboard, analytics, settings, and student pages
-- `src/shared/services/` - scheduling, billing, reminders, analytics, and backup services
-- `src/shared/db/` - local database bootstrap
-- `src/test/` - automated tests
+Нужны PostgreSQL, `node_modules` пилота и Chromium для Playwright. Команды для bash; `…` замените своими значениями, пароли/ссылки не коммитьте.
 
-## Run locally
-
-```powershell
-npm install
-npm run dev
+```bash
+cd /d/Tutor-rewrite-pilot
+export DATABASE_URL='postgres://postgres@127.0.0.1:56032/tutor_flow_local'
+npm run db:migrate                       # 001–010 на изолированной синтетической БД
+BOOTSTRAP_TEACHER_EMAIL='teacher@example.test' BOOTSTRAP_TEACHER_PASSWORD='…' npm run backend:bootstrap-teacher
+PORT=3001 npm run backend:start          # отдельный терминал
+npm run build:rewrite
+VITE_API_PROXY_TARGET='http://127.0.0.1:3001' npm run preview:rewrite
 ```
 
-## Test and build
-
-```powershell
-npm test
-npm run build
-```
-
-## Status
-
-Active frontend prototype with a local-first data model and test coverage for core services.
-
-## Limitations and next steps
-
-- Data is stored locally in the browser; there is no production backend or account system.
-- Payment and self-employment flows are application models, not financial or tax integrations.
-- Add authentication, encrypted synchronization, and a deployment configuration before production use.
-- Add sanitized demo data and end-to-end browser tests.
+Открыть `/login`. Если порт preview занят другим процессом, наш стенд можно поднять на 5183: `VITE_API_PROXY_TARGET=http://127.0.0.1:3001 npx vite preview --host 127.0.0.1 --port 5183 --strictPort --bypass-lock`. Для второго аккаунта преподаватель создаёт ученика с почтой, открывает выданную одноразовую ссылку в другом приватном окне/браузерном профиле, ученик задаёт пароль. Финансовый сценарий: разовое занятие «Завершено» → карточка ученика → оплаты/исправления/изменение начисления → отмена занятия в расписании и проверка сохранённого долга. Автопроверки — синтетические `scripts/stage16-*.mjs` на изолированной БД; реальные данные и production не используются.

@@ -1,0 +1,906 @@
+.tf-directory {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.tf-directory__toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  min-width: 0;
+}
+
+.tf-directory__search {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: 480px;
+}
+
+.tf-directory__search-label {
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.tf-search {
+  position: relative;
+  min-width: 0;
+}
+
+.tf-search > svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  color: var(--tf-ink-3);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.tf-search .tf-search__input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-left: 40px;
+  font-size: var(--tf-fs-md);
+}
+
+.tf-directory__summary {
+  margin: 0 0 3px auto;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+}
+
+.tf-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 160px;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-md);
+  line-height: 1.5;
+}
+
+.tf-load-error {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.tf-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--tf-radius-pill);
+  font-family: var(--tf-font-body);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.tf-badge--neutral {
+  border-color: var(--tf-line);
+  background: var(--tf-surface-3);
+  color: var(--tf-ink-2);
+}
+
+.tf-badge--success {
+  background: var(--tf-ok-bg);
+  color: var(--tf-ok);
+}
+
+.tf-badge--warning {
+  background: var(--tf-warn-bg);
+  color: var(--tf-warn);
+}
+
+.tf-badge--danger {
+  background: var(--tf-danger-bg);
+  color: var(--tf-danger);
+}
+
+.tf-badge--info {
+  background: var(--tf-info-bg);
+  color: var(--tf-info);
+}
+
+.tf-student-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tf-student-list > li {
+  min-width: 0;
+  margin: 0;
+}
+
+.tf-student-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 20px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-lg);
+  background: var(--tf-surface);
+  box-shadow: var(--tf-shadow-card);
+  color: var(--tf-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--tf-ease),
+    background var(--tf-ease),
+    box-shadow var(--tf-ease);
+}
+
+.tf-student-card:hover {
+  border-color: var(--tf-line-strong);
+  background: #fffcf6;
+  box-shadow:
+    0 2px 4px rgb(45 35 20 / 0.05),
+    0 10px 28px rgb(45 35 20 / 0.07);
+}
+
+.tf-student-card.is-paused {
+  background: var(--tf-surface-2);
+  box-shadow: none;
+}
+
+.tf-student-card.is-paused:hover {
+  background: #fbf6ed;
+}
+
+.tf-student-card.is-paused .tf-avatar {
+  border-color: var(--tf-line);
+  background: var(--tf-surface-3);
+  color: var(--tf-ink-2);
+}
+
+.tf-student-card__identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tf-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--tf-accent-soft-strong);
+  border-radius: 50%;
+  background: var(--tf-accent-soft);
+  color: var(--tf-accent-text);
+  font-family: var(--tf-font-display);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.tf-avatar--lg {
+  width: 58px;
+  height: 58px;
+  font-size: 1.25rem;
+}
+
+.tf-student-card__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tf-student-card__line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 9px;
+  min-width: 0;
+}
+
+.tf-student-card__name {
+  min-width: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: 1.22rem;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.tf-student-card__contacts,
+.tf-student-card__learning {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tf-student-card__contacts {
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.45;
+}
+
+.tf-student-card__learning {
+  color: var(--tf-ink-3);
+  font-size: var(--tf-fs-xs);
+  line-height: 1.45;
+}
+
+.tf-student-card__metrics {
+  display: grid;
+  grid-template-columns:
+    minmax(100px, 126px) minmax(112px, 140px)
+    minmax(100px, 130px) minmax(94px, 118px);
+  gap: 4px 16px;
+  min-width: 0;
+}
+
+.tf-dir-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tf-dir-metric__label {
+  color: var(--tf-ink-2);
+  font-family: var(--tf-font-body);
+  font-size: var(--tf-fs-xs);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tf-dir-metric__value {
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-md);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tf-dir-metric__value.is-danger,
+.tf-stat-tile strong.is-danger {
+  color: var(--tf-danger);
+}
+
+.tf-dir-metric__value.is-ok,
+.tf-stat-tile strong.is-ok {
+  color: var(--tf-ok);
+}
+
+.tf-dir-metric__value.is-muted {
+  color: var(--tf-ink-2);
+  font-weight: 600;
+}
+
+.tf-student-card__chevron {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--tf-ink-3);
+  transition: color var(--tf-ease);
+}
+
+.tf-student-card:hover .tf-student-card__chevron {
+  color: var(--tf-accent-text);
+}
+
+/* Карточка ученика */
+.tf-student-page {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.tf-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 2px;
+  border-radius: 5px;
+  color: var(--tf-accent-text);
+  font-size: var(--tf-fs-sm);
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.tf-back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tf-student-hero {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  padding: 26px 28px;
+  background:
+    radial-gradient(95% 130% at 100% 0%, rgb(246 227 217 / 0.45) 0%, transparent 55%),
+    var(--tf-surface);
+}
+
+.tf-student-hero__top {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  min-width: 0;
+}
+
+.tf-student-identity {
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.tf-student-identity__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tf-student-hero__name-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.tf-student-hero__name-line h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: clamp(1.5rem, 1.26rem + 0.65vw, 1.95rem);
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.tf-student-hero__contacts {
+  max-width: 52ch;
+  margin: 6px 0 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-md);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tf-student-hero__actions {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.tf-student-hero__actions .tf-btn {
+  min-height: 42px;
+}
+
+.tf-student-hero__notice {
+  min-width: 0;
+}
+
+.tf-student-hero__notice .tf-alert {
+  margin: 0;
+}
+
+.tf-student-hero__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.tf-stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--tf-line);
+  border-radius: 14px;
+  background: rgb(255 253 248 / 0.74);
+}
+
+.tf-stat-tile strong {
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: clamp(1.3rem, 1.12rem + 0.45vw, 1.65rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.tf-student-hero__notes {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--tf-line);
+}
+
+.tf-student-hero__notes p {
+  max-width: 78ch;
+  margin: 0;
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-md);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Учебный снимок и истории в карточке */
+.tf-learning-snapshot {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.tf-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tf-section-head .tf-page-eyebrow {
+  margin-bottom: 4px;
+}
+
+.tf-section-title {
+  margin: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-body);
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.tf-section-copy {
+  max-width: 72ch;
+  margin: 5px 0 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.tf-snapshot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.tf-snapshot-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--tf-line);
+  border-radius: 12px;
+  background: var(--tf-surface-2);
+}
+
+.tf-snapshot-item strong {
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: clamp(1.2rem, 1.05rem + 0.35vw, 1.45rem);
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.tf-course-progress {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tf-course-progress__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+}
+
+.tf-course-progress__line strong {
+  color: var(--tf-ink);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.tf-progress {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border-radius: var(--tf-radius-pill);
+  background: #e8dfd0;
+}
+
+.tf-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tf-ok);
+}
+
+.tf-course-progress__hint {
+  margin: 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tf-course-progress__empty {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--tf-line);
+  border-radius: 12px;
+  background: var(--tf-surface-2);
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.6;
+}
+
+.tf-student-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  min-width: 0;
+}
+
+.tf-activity-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.tf-activity-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tf-activity-card__head > div {
+  min-width: 0;
+}
+
+.tf-activity-list {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tf-activity-list > li {
+  min-width: 0;
+  margin: 0;
+}
+
+.tf-lesson-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--tf-line);
+  border-radius: 14px;
+  background: var(--tf-surface-2);
+  color: var(--tf-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--tf-ease),
+    background var(--tf-ease);
+}
+
+.tf-lesson-row:hover {
+  border-color: var(--tf-line-strong);
+  background: #fffaf2;
+}
+
+.tf-lesson-row__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.tf-lesson-row__title {
+  flex: 1 1 150px;
+  min-width: 0;
+  font-size: var(--tf-fs-md);
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tf-lesson-row__price {
+  flex: 0 0 auto;
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-md);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.tf-lesson-row__price.is-zero {
+  color: var(--tf-ink-2);
+}
+
+.tf-lesson-row__meta {
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.tf-lesson-row__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.tf-lesson-row__badges .tf-badge {
+  white-space: normal;
+  text-align: left;
+}
+
+.tf-lesson-row__notes {
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.tf-payment-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--tf-line);
+  border-radius: 14px;
+  background: var(--tf-surface);
+}
+
+.tf-payment-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tf-payment-row__title {
+  margin: 0;
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-md);
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tf-payment-row__meta {
+  margin: 4px 0 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.tf-payment-row__amount {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.tf-payment-row__amount strong {
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-md);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Адаптация: планшет и узкие рабочие места с боковой навигацией */
+@media (max-width: 1279px) {
+  .tf-student-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    row-gap: 16px;
+  }
+
+  .tf-student-card__identity {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .tf-student-card__chevron {
+    grid-column: 2;
+    grid-row: 1;
+    padding-top: 3px;
+  }
+
+  .tf-student-card__metrics {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding-left: 58px;
+  }
+}
+
+@media (max-width: 980px) {
+  .tf-student-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .tf-student-hero {
+    padding: 22px 20px;
+  }
+
+  .tf-student-hero__actions {
+    width: 100%;
+  }
+
+  .tf-activity-card {
+    padding: 20px;
+  }
+
+  .tf-student-hero__actions .tf-btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tf-student-card__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    padding-left: 0;
+  }
+
+  .tf-snapshot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tf-student-hero__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tf-stat-tile {
+    padding: 12px 13px;
+  }
+
+  .tf-student-hero__actions .tf-btn {
+    flex: 1 1 calc(50% - 4px);
+  }
+
+  .tf-directory__summary {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 400px) {
+  .tf-student-card {
+    padding: 16px;
+    column-gap: 10px;
+    row-gap: 14px;
+  }
+
+  .tf-student-card__identity {
+    gap: 10px;
+  }
+
+  .tf-student-card .tf-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .tf-student-card__name {
+    font-size: 1.1rem;
+  }
+
+  .tf-student-hero {
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .tf-student-identity {
+    gap: 12px;
+  }
+
+  .tf-student-hero__actions .tf-btn {
+    flex-basis: 100%;
+  }
+
+  .tf-activity-card {
+    padding: 16px;
+  }
+
+  .tf-lesson-row,
+  .tf-payment-row {
+    padding: 12px;
+  }
+
+  .tf-activity-card__head {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 350px) {
+  .tf-student-hero__metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-student-card,
+  .tf-student-card__chevron,
+  .tf-lesson-row {
+    transition: none;
+  }
+}

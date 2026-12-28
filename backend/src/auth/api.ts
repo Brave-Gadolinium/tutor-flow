@@ -9,24 +9,22 @@ import { createSessionToken, hashSessionToken } from "./session.js";
 import { readSessionCookie, serializeExpiredSessionCookie, serializeSessionCookie } from "./cookies.js";
 import { consumeRateLimit } from "./rateLimit.js";
 import type { AuthUser, Role } from "./authorization.js";
+import { HttpError } from "../http/httpError.js";
+import { withTransaction } from "../db/pool.js";
 
-export class HttpError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) {
-    super(message);
-  }
-}
+export { HttpError } from "../http/httpError.js";
 
 const credentialsSchema = z.object({
   email: z.string().trim().email().transform((value) => value.toLowerCase()),
   password: z.string().min(12).max(200),
 });
 
-const registerSchema = credentialsSchema.extend({
-  role: z.enum(["teacher", "student"]).default("teacher"),
-});
-
 const confirmEmailSchema = z.object({ token: z.string().min(32).max(256) });
 const resetPasswordSchema = confirmEmailSchema.extend({ password: z.string().min(12).max(200) });
+const acceptInviteSchema = z.object({
+  token: z.string().min(32).max(256),
+  password: z.string().min(12).max(200),
+});
 
 function clientKey(request: IncomingMessage, path: string): string {
   return `${request.headers["x-forwarded-for"] ?? request.socket.remoteAddress ?? "unknown"}:${path}`;
@@ -41,7 +39,9 @@ function publicUser(row: { id: string; email: string; role: Role; email_confirme
   return { id: row.id, email: row.email, role: row.role, emailConfirmed: row.email_confirmed };
 }
 
-async function createSession(pool: pg.Pool, userId: string, response: ServerResponse, config: AppConfig): Promise<void> {
+type Queryable = Pick<pg.Pool, "query">;
+
+async function createSession(pool: Queryable, userId: string, response: ServerResponse, config: AppConfig): Promise<void> {
   const token = createSessionToken();
   await pool.query(
     `INSERT INTO sessions (user_id, token_hash, expires_at)
@@ -89,30 +89,60 @@ export async function handleAuthRequest(
   }
 
   if (request.method !== "POST") return false;
-  if (["register", "login", "request-password-reset"].includes(path) && !consumeRateLimit(clientKey(request, path))) {
+  if (["login", "accept-invite", "request-password-reset", "register"].includes(path) && !consumeRateLimit(clientKey(request, path))) {
     throw new HttpError(429, "RATE_LIMITED", "Too many attempts, try again later");
   }
 
   if (path === "register") {
-    const parsed = registerSchema.safeParse(await readJson(request));
+    // Публичной самостоятельной регистрации нет: роль никогда не принимается из тела запроса.
+    throw new HttpError(403, "REGISTRATION_DISABLED", "Public registration is disabled; use an invitation from a teacher");
+  }
+
+  if (path === "accept-invite") {
+    const parsed = acceptInviteSchema.safeParse(await readJson(request));
     if (!parsed.success) bodyError(parsed);
-    const existing = await pool.query("SELECT 1 FROM users WHERE email = $1", [parsed.data.email]);
-    if (existing.rowCount) throw new HttpError(409, "EMAIL_IN_USE", "Email is already registered");
-    const passwordHash = await hashPassword(parsed.data.password);
-    const userResult = await pool.query<{ id: string; email: string; role: Role; email_confirmed: boolean }>(
-      `INSERT INTO users (email, password_hash, role)
-       VALUES ($1, $2, $3)
-       RETURNING id, email, role, email_confirmed`,
-      [parsed.data.email, passwordHash, parsed.data.role],
-    );
-    const confirmationToken = createSessionToken();
-    await pool.query(
-      `INSERT INTO email_confirmation_tokens (user_id, token_hash, expires_at)
-       VALUES ($1, $2, now() + interval '24 hours')`,
-      [userResult.rows[0].id, confirmationToken.hash],
-    );
-    await createSession(pool, userResult.rows[0].id, response, config);
-    sendJson(response, 201, { user: publicUser(userResult.rows[0]), emailConfirmationRequired: true }, requestId);
+    try {
+      const accepted = await withTransaction(pool, async (client) => {
+        const inviteResult = await client.query<{ id: string; teacher_id: string; student_id: string; email: string }>(
+          `SELECT id, teacher_id, student_id, email
+           FROM student_invitations
+           WHERE token_hash = $1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now()
+           FOR UPDATE`,
+          [hashSessionToken(parsed.data.token)],
+        );
+        const invite = inviteResult.rows[0];
+        if (!invite) throw new HttpError(400, "INVALID_INVITE", "Invitation token is invalid or expired");
+        const profileResult = await client.query<{ user_id: string | null }>(
+          "SELECT user_id FROM student_profiles WHERE id = $1 FOR UPDATE",
+          [invite.student_id],
+        );
+        if (!profileResult.rows[0]) throw new HttpError(400, "INVALID_INVITE", "Invitation token is invalid or expired");
+        if (profileResult.rows[0].user_id) throw new HttpError(409, "INVITATION_ALREADY_USED", "Student account is already linked");
+        const existingUser = await client.query("SELECT 1 FROM users WHERE email = $1", [invite.email]);
+        if (existingUser.rowCount) throw new HttpError(409, "EMAIL_IN_USE", "An account with this email already exists");
+        const inserted = await client.query<{ id: string; email: string; role: Role; email_confirmed: boolean }>(
+          `INSERT INTO users (email, password_hash, role, email_confirmed)
+           VALUES ($1, $2, 'student', true)
+           RETURNING id, email, role, email_confirmed`,
+          [invite.email, await hashPassword(parsed.data.password)],
+        );
+        const user = inserted.rows[0];
+        await client.query("UPDATE student_profiles SET user_id = $1, updated_at = now() WHERE id = $2", [user.id, invite.student_id]);
+        await client.query("UPDATE student_invitations SET accepted_at = now() WHERE id = $1", [invite.id]);
+        await client.query(
+          "UPDATE student_invitations SET revoked_at = now() WHERE student_id = $1 AND id <> $2 AND accepted_at IS NULL AND revoked_at IS NULL",
+          [invite.student_id, invite.id],
+        );
+        await createSession(client, user.id, response, config);
+        return user;
+      });
+      sendJson(response, 200, { user: publicUser(accepted) }, requestId);
+    } catch (error) {
+      if ((error as { code?: string }).code === "23505") {
+        throw new HttpError(409, "EMAIL_IN_USE", "An account with this email already exists");
+      }
+      throw error;
+    }
     return true;
   }
 

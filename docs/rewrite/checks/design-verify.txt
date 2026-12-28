@@ -1,0 +1,60 @@
+PASS paper/desktop: нет горизонтального переполнения — scrollWidth=1440, innerWidth=1440
+PASS paper/desktop: нет ошибок консоли
+PASS paper/desktop: видна боковая навигация и инспектор — events=12
+PASS paper/tablet: нет горизонтального переполнения — scrollWidth=768, innerWidth=768
+PASS paper/tablet: нет ошибок консоли
+PASS paper/tablet: мобильная повестка активна, сайдбар скрыт — events=12
+PASS paper/mobile: нет горизонтального переполнения — scrollWidth=390, innerWidth=390
+PASS paper/mobile: нет ошибок консоли
+PASS paper/mobile: мобильная повестка активна, сайдбар скрыт — events=12
+PASS graphite/desktop: нет горизонтального переполнения — scrollWidth=1440, innerWidth=1440
+PASS graphite/desktop: нет ошибок консоли
+PASS graphite/desktop: видна боковая навигация и инспектор — events=12
+PASS graphite/tablet: нет горизонтального переполнения — scrollWidth=768, innerWidth=768
+PASS graphite/tablet: нет ошибок консоли
+PASS graphite/tablet: мобильная повестка активна, сайдбар скрыт — events=12
+PASS graphite/mobile: нет горизонтального переполнения — scrollWidth=390, innerWidth=390
+PASS graphite/mobile: нет ошибок консоли
+PASS graphite/mobile: мобильная повестка активна, сайдбар скрыт — events=12
+PASS desktop: стартовый выбранный урок
+PASS desktop: клик по событию обновляет инспектор
+PASS desktop: инспектор переключился на вторник
+PASS outcome: диалог открылся
+PASS outcome: ошибка цены 0 показана
+PASS outcome: диалог остался открыт после ошибки
+PASS outcome: диалог закрыт после сохранения
+PASS outcome: тост подтверждает сохранение
+PASS outcome: статус стал «Проведён»
+PASS outcome: цена обновилась
+PASS new: диалог открылся
+PASS new: пустое название — ошибка
+PASS new: диалог закрыт после сохранения
+PASS new: тост подтверждает добавление
+PASS new: новый урок выбран в инспекторе
+PASS new: событий стало 13
+PASS new: событие на пятнице 14:00
+PASS filter: осталось 4 урока ученицы (три исходных и новый)
+PASS week: пустая неделя показывает пояснение
+PASS week: возврат к текущей неделе
+PASS month: 42 ячейки
+PASS day: один столбец в сетке
+PASS state loading: ожидаемый текст — Загружаем расписание
+PASS loading: есть aria-busy и skeleton
+PASS state empty: ожидаемый текст — Расписание пока пустое
+PASS state error: ожидаемый текст — Не удалось загрузить расписание
+PASS error: показан alert
+PASS error: «Повторить» возвращает расписание
+PASS state forbidden: ожидаемый текст — Расписание недоступно для этой роли
+PASS state long: ожидаемый текст — Математика: подготовка к ОГЭ
+PASS long: длинное значение не ломает инспектор
+PASS desktop: нет ошибок консоли за интерактивный прогон
+PASS mobile: нижняя навигация видна
+PASS mobile: есть 7 вкладок дней
+PASS mobile: во вторник 3 урока
+PASS mobile: раскрыт первый урок выбранного дня
+PASS mobile: клик раскрывает урок
+PASS mobile: месяц показывает 42 ячейки
+PASS mobile: месяц без горизонтального переполнения — overflow=0
+PASS mobile: ошибок консоли нет
+
+SUMMARY: 58/58 passed, 0 failed

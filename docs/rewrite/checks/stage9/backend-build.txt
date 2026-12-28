@@ -1,0 +1,10 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 backend:build
+> tsc -p backend/tsconfig.json
+
+backend/src/api/students.ts(2,21): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+backend/src/auth/api.ts(3,21): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+backend/src/db/pool.ts(1,16): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+backend/src/server.ts(3,21): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+backend:build exit=2

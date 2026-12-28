@@ -1,0 +1,84 @@
+Этап 9 — axe-аудит production-сборки (Chromium, локальный стенд, синтетические данные).
+Полная страница включает старый контент внутри оболочки T04; chrome — только новая оболочка.
+Теги: wcag2a, wcag2aa, wcag21aa, wcag22aa, best-practice
+
+[1440] Сегодня (/): full=2, chrome=0
+  full color-contrast [serious] nodes=13: Elements must meet minimum color contrast ratio thresholds | .panel-card:nth-child(1) > .stack-list > .list-row:nth-child(1) > div:nth-child(1) > .cluster > .success.tag; .list-row:nth-child(1) > .button-row > .danger-button; .panel-card:nth-child(1) > .stack-list > .list-row:nth-child(2) > div:nth-child(1) > .cluster > .warning.tag
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .tf-content > .grid-cards > .panel-card > .section-header > div:nth-child(1) > h3
+
+[1440] Расписание (/calendar): full=3, chrome=0
+  full color-contrast [serious] nodes=3: Elements must meet minimum color contrast ratio thresholds | .fc-timeGridWeek-button; .fc-timegrid-event-harness.fc-timegrid-event-harness-inset:nth-child(3) > .fc-event-today.fc-event-future.fc-event > .fc-event-main > div > strong; .fc-timegrid-event-harness.fc-timegrid-event-harness-inset:nth-child(3) > .fc-event-today.fc-event-future.fc-event > .fc-event-main > div > div:nth-child(2)
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | h3
+  full role-img-alt [serious] nodes=2: [role="img"] and [role="image"] elements must have alternative text | .fc-icon-chevron-left; .fc-icon-chevron-right
+
+[1440] Ученики (/students): full=2, chrome=0
+  full color-contrast [serious] nodes=12: Elements must meet minimum color contrast ratio thresholds | .list-row.clickable:nth-child(1) > div:nth-child(1) > .cluster > .success.tag; .list-row.clickable:nth-child(1) > .cluster > .warning.tag; .list-row.clickable:nth-child(1) > .cluster > .success.tag
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | h3
+
+[1440] Курсы (/teacher/courses): full=2, chrome=0
+  full color-contrast [serious] nodes=1: Elements must meet minimum color contrast ratio thresholds | .success
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .panel-card:nth-child(1) > .section-header > div > h3
+
+[1440] Доходы (/analytics): full=2, chrome=0
+  full aria-required-children [critical] nodes=1: Certain ARIA roles must contain particular children | .segmented
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .panel-card > .section-header > div:nth-child(1) > h3
+
+[1440] Настройки (/settings): full=1, chrome=0
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .panel-card:nth-child(1) > .section-header > div > h3
+
+[768] Сегодня (/): full=2, chrome=0
+  full color-contrast [serious] nodes=13: Elements must meet minimum color contrast ratio thresholds | .panel-card:nth-child(1) > .stack-list > .list-row:nth-child(1) > div:nth-child(1) > .cluster > .success.tag; .list-row:nth-child(1) > .button-row > .danger-button; .panel-card:nth-child(1) > .stack-list > .list-row:nth-child(2) > div:nth-child(1) > .cluster > .warning.tag
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .tf-content > .grid-cards > .panel-card > .section-header > div:nth-child(1) > h3
+
+[768] Расписание (/calendar): full=3, chrome=0
+  full color-contrast [serious] nodes=1: Elements must meet minimum color contrast ratio thresholds | .fc-timeGridWeek-button
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | h3
+  full role-img-alt [serious] nodes=2: [role="img"] and [role="image"] elements must have alternative text | .fc-icon-chevron-left; .fc-icon-chevron-right
+
+[768] Ученики (/students): full=2, chrome=0
+  full color-contrast [serious] nodes=12: Elements must meet minimum color contrast ratio thresholds | .list-row.clickable:nth-child(1) > div:nth-child(1) > .cluster > .success.tag; .list-row.clickable:nth-child(1) > .cluster > .warning.tag; .list-row.clickable:nth-child(1) > .cluster > .success.tag
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | h3
+
+[768] Курсы (/teacher/courses): full=2, chrome=0
+  full color-contrast [serious] nodes=1: Elements must meet minimum color contrast ratio thresholds | .success
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .panel-card:nth-child(1) > .section-header > div > h3
+
+[768] Доходы (/analytics): full=2, chrome=0
+  full aria-required-children [critical] nodes=1: Certain ARIA roles must contain particular children | .segmented
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .panel-card > .section-header > div:nth-child(1) > h3
+
+[768] Настройки (/settings): full=1, chrome=0
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .panel-card:nth-child(1) > .section-header > div > h3
+
+[390] Сегодня (/): full=2, chrome=0
+  full color-contrast [serious] nodes=13: Elements must meet minimum color contrast ratio thresholds | .panel-card:nth-child(1) > .stack-list > .list-row:nth-child(1) > div:nth-child(1) > .cluster > .success.tag; .list-row:nth-child(1) > .button-row > .danger-button; .panel-card:nth-child(1) > .stack-list > .list-row:nth-child(2) > div:nth-child(1) > .cluster > .warning.tag
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .tf-content > .grid-cards > .panel-card > .section-header > div:nth-child(1) > h3
+
+[390] Расписание (/calendar): full=3, chrome=0
+  full color-contrast [serious] nodes=1: Elements must meet minimum color contrast ratio thresholds | .fc-timeGridWeek-button
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | h3
+  full role-img-alt [serious] nodes=2: [role="img"] and [role="image"] elements must have alternative text | .fc-icon-chevron-left; .fc-icon-chevron-right
+
+[390] Ученики (/students): full=2, chrome=0
+  full color-contrast [serious] nodes=12: Elements must meet minimum color contrast ratio thresholds | .list-row.clickable:nth-child(1) > div:nth-child(1) > .cluster > .success.tag; .list-row.clickable:nth-child(1) > .cluster > .warning.tag; .list-row.clickable:nth-child(1) > .cluster > .success.tag
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | h3
+
+[390] Курсы (/teacher/courses): full=2, chrome=0
+  full color-contrast [serious] nodes=1: Elements must meet minimum color contrast ratio thresholds | .success
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .panel-card:nth-child(1) > .section-header > div > h3
+
+[390] Доходы (/analytics): full=2, chrome=0
+  full aria-required-children [critical] nodes=1: Certain ARIA roles must contain particular children | .segmented
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .panel-card > .section-header > div:nth-child(1) > h3
+
+[390] Настройки (/settings): full=1, chrome=0
+  full heading-order [moderate] nodes=1: Heading levels should only increase by one | .panel-card:nth-child(1) > .section-header > div > h3
+
+[390] Ученик, игровая оболочка: full=0
+
+ИТОГО: страниц с нарушениями full=18 из 18 преподавательских; chrome-нарушений в T04 нет, если выше chrome=0.
+Сводка нарушений full по правилам (страница × ширина, суммарно узлов):
+  aria-required-children|critical: 3
+  color-contrast|serious: 83
+  heading-order|moderate: 18
+  role-img-alt|serious: 6

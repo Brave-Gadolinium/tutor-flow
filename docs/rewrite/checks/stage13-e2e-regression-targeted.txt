@@ -1,0 +1,19 @@
+bash.exe: warning: could not find /tmp, please create!
+
+Running 14 tests using 1 worker
+
+[1/14] [chromium] › e2e-rewrite\shell.spec.ts:6:1 › T04: оболочка преподавателя на 1440px — активный раздел, переходы, отсутствие переполнения и нарушений axe
+[2/14] [chromium] › e2e-rewrite\shell.spec.ts:47:1 › T04: на 390px работает нижняя навигация и меню «Ещё» без переполнения
+[3/14] [chromium] › e2e-rewrite\shell.spec.ts:89:1 › T04: на 768px планшет использует компактную оболочку без переполнения
+[4/14] [chromium] › e2e-rewrite\shell.spec.ts:110:1 › T04: демо-роль переключается между преподавателем и учеником без реальной авторизации
+[5/14] [chromium] › e2e-rewrite\stage9-quality.spec.ts:6:1 › T04/T09: skip-link ведёт к основному содержимому с клавиатуры
+[6/14] [chromium] › e2e-rewrite\stage9-quality.spec.ts:27:1 › T04/T09: выбранная демо-роль сохраняется после перезагрузки, а ученик не получает преподавательскую форму
+[7/14] [chromium] › e2e-rewrite\stage9-quality.spec.ts:52:1 › F01/T09: диалог ученика объявляет обязательные поля, изолирует фон и проходит axe с ошибкой валидации
+[8/14] [chromium] › e2e-rewrite\stage9-quality.spec.ts:92:1 › F01/T09: быстрая повторная отправка формы создаёт ровно одну запись и переживает перезагрузку
+[9/14] [chromium] › e2e-rewrite\student-form.spec.ts:132:1 › F01: активный ученик сохраняется в Dexie, читается старой версией, переживает правку и перезагрузку
+[10/14] [chromium] › e2e-rewrite\student-form.spec.ts:271:1 › F01: пустое имя отклоняется без записи; неактивный ученик сохраняется без профиля и находится поиском
+[11/14] [chromium] › e2e-rewrite\student-form.spec.ts:328:1 › F01: демо-режим ученика не открывает преподавательскую форму
+[12/14] [chromium] › e2e-rewrite\student-form.spec.ts:347:3 › F01: диалог «Тёплая бумага» без переполнения на 1440px
+[13/14] [chromium] › e2e-rewrite\student-form.spec.ts:347:3 › F01: диалог «Тёплая бумага» без переполнения на 768px
+[14/14] [chromium] › e2e-rewrite\student-form.spec.ts:347:3 › F01: диалог «Тёплая бумага» без переполнения на 390px
+  14 passed (20.7s)

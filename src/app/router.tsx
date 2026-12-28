@@ -1,5 +1,5 @@
 import { Suspense, lazy, type ReactNode } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppShell } from "./layout/AppShell";
 import { NotFoundPage } from "../pages/not-found/NotFoundPage";
 
@@ -92,7 +92,62 @@ function withSuspense(node: ReactNode) {
   );
 }
 
+const CloudLoginPage = lazy(() =>
+  import("../modules/accounts/ui/CloudWorkspace").then((module) => ({
+    default: module.CloudLoginPage,
+  })),
+);
+const CloudJoinPage = lazy(() =>
+  import("../modules/accounts/ui/CloudWorkspace").then((module) => ({
+    default: module.CloudJoinPage,
+  })),
+);
+const CloudTeacherPage = lazy(() =>
+  import("../modules/accounts/ui/CloudWorkspace").then((module) => ({
+    default: module.CloudTeacherPage,
+  })),
+);
+const CloudScheduleTeacherPage = lazy(() =>
+  import("../modules/accounts/ui/CloudWorkspace").then((module) => ({
+    default: module.CloudScheduleTeacherPage,
+  })),
+);
+const CloudStudentPage = lazy(() =>
+  import("../modules/accounts/ui/CloudWorkspace").then((module) => ({
+    default: module.CloudStudentPage,
+  })),
+);
+
 export const router = createBrowserRouter([
+  {
+    path: "/login",
+    element: withSuspense(<CloudLoginPage />),
+    errorElement: <NotFoundPage />,
+  },
+  {
+    path: "/join",
+    element: withSuspense(<CloudJoinPage />),
+    errorElement: <NotFoundPage />,
+  },
+  {
+    path: "/app/teacher",
+    element: withSuspense(<CloudTeacherPage />),
+    errorElement: <NotFoundPage />,
+  },
+  {
+    path: "/app/teacher/schedule",
+    element: withSuspense(<CloudScheduleTeacherPage />),
+    errorElement: <NotFoundPage />,
+  },
+  {
+    path: "/app/student",
+    element: withSuspense(<CloudStudentPage />),
+    errorElement: <NotFoundPage />,
+  },
+  {
+    path: "/app",
+    element: <Navigate to="/login" replace />,
+  },
   {
     path: "/",
     element: <AppShell />,

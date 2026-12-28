@@ -1,0 +1,502 @@
+/* Серверный аккаунт в визуальном языке «Тёплая бумага». */
+.tf-cloud {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: flex-start;
+}
+
+.tf-cloud-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-4);
+  flex: 0 0 var(--tf-sidebar-w);
+  width: var(--tf-sidebar-w);
+  height: 100vh;
+  height: 100dvh;
+  padding: 24px 16px 18px;
+  background: var(--tf-surface);
+  border-right: 1px solid var(--tf-line);
+  overflow-y: auto;
+}
+
+.tf-cloud-brand-link {
+  color: var(--tf-ink);
+  text-decoration: none;
+  border-radius: var(--tf-radius-md);
+  padding: 2px 6px;
+}
+
+.tf-cloud-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tf-cloud-brand .tf-brand__name {
+  text-align: left;
+}
+
+.tf-cloud-sidebar__foot {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding: 16px 4px 0;
+  border-top: 1px solid var(--tf-line);
+}
+
+.tf-cloud-email {
+  min-width: 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tf-cloud-sidebar__foot .tf-btn {
+  width: 100%;
+}
+
+.tf-cloud-mobile {
+  display: none;
+}
+
+.tf-cloud-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tf-space-4);
+  max-width: var(--tf-content-max);
+  margin: 0 auto;
+  padding: 18px 32px 0;
+  min-height: 48px;
+}
+
+.tf-cloud-topbar__account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tf-cloud-main {
+  min-width: 0;
+}
+
+.tf-cloud-content {
+  padding-bottom: 24px;
+}
+
+.tf-cloud-muted {
+  margin: 6px 0 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.tf-cloud-content .tf-page-eyebrow {
+  color: var(--tf-ink-2);
+}
+
+/* Формы входа и приглашения */
+.tf-cloud-auth {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px 16px;
+  background:
+    radial-gradient(circle at 85% 5%, rgb(180 71 46 / 0.08), transparent 34rem),
+    var(--tf-bg);
+}
+
+.tf-cloud-auth__card {
+  width: min(100%, 480px);
+  padding: clamp(22px, 5vw, 38px);
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-xl);
+  background: var(--tf-surface);
+  box-shadow: 0 18px 55px rgb(45 35 20 / 0.1);
+}
+
+.tf-cloud-auth__brand {
+  margin-bottom: 28px;
+}
+
+.tf-cloud-auth__title {
+  margin: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: clamp(1.8rem, 1.35rem + 1.8vw, 2.3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.tf-cloud-auth__lead {
+  margin: 10px 0 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-md);
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+
+.tf-cloud-auth__foot {
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--tf-line);
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  line-height: 1.6;
+}
+
+.tf-cloud-auth__foot a {
+  color: var(--tf-accent-text);
+  font-weight: 600;
+}
+
+.tf-cloud-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.tf-cloud-form .tf-btn {
+  justify-self: start;
+  min-height: 44px;
+  margin-top: 2px;
+}
+
+.tf-cloud-form .tf-btn:disabled {
+  opacity: 0.65;
+}
+
+.tf-cloud-center {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  gap: 14px;
+  background: var(--tf-bg);
+  color: var(--tf-ink-2);
+}
+
+.tf-cloud-center > .tf-card {
+  width: min(100%, 520px);
+}
+
+/* Карточка ученика и формы преподавателя */
+.tf-cloud-student-hero {
+  display: grid;
+  gap: 20px;
+}
+
+.tf-cloud-student-hero__identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tf-cloud-student-hero__identity > div {
+  min-width: 0;
+}
+
+.tf-cloud-student-hero__name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tf-cloud-student-hero__name h2,
+.tf-cloud-profile-name {
+  margin: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: clamp(1.55rem, 1.25rem + 0.9vw, 2rem);
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.tf-cloud-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 180px));
+  gap: 12px;
+}
+
+.tf-cloud-metrics > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--tf-line);
+  border-radius: 12px;
+  background: var(--tf-surface-2);
+}
+
+.tf-cloud-metrics span {
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  line-height: 1.4;
+}
+
+.tf-cloud-metrics strong {
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.tf-cloud-create-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.tf-cloud-form__full {
+  grid-column: 1 / -1;
+}
+
+.tf-cloud-form__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tf-cloud-invite__row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.tf-cloud-invite__row .tf-input {
+  flex: 1 1 280px;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8rem;
+}
+
+.tf-cloud-invite__row .tf-btn {
+  flex: 0 0 auto;
+}
+
+.tf-cloud-invite-form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0 10px;
+}
+
+.tf-cloud-invite-form .tf-field {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.tf-cloud-invite-form .tf-btn {
+  min-height: 44px;
+}
+
+.tf-cloud-lessons {
+  margin-top: 16px;
+}
+
+.tf-cloud-lesson {
+  display: grid;
+  gap: 7px;
+  padding: 14px 16px;
+  border: 1px solid var(--tf-line);
+  border-radius: 12px;
+  background: var(--tf-surface-2);
+}
+
+.tf-cloud-lesson .tf-lesson-row__title {
+  overflow-wrap: anywhere;
+}
+
+.tf-cloud-lesson .tf-lesson-row__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tf-cloud-lesson-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.tf-cloud-lesson-form__wide,
+.tf-cloud-lesson-form__actions {
+  grid-column: 1 / -1;
+}
+
+.tf-cloud-lesson-form__actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.tf-cloud-content > .tf-card > .tf-alert {
+  margin-top: 14px;
+}
+
+.tf-cloud-student-card .tf-student-card__line {
+  flex-wrap: wrap;
+}
+
+.tf-cloud-student-card__metrics {
+  display: block;
+  padding-right: 4px;
+}
+
+.tf-cloud-metric {
+  display: grid;
+  gap: 3px;
+  text-align: right;
+}
+
+.tf-cloud-metric span {
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+}
+
+.tf-cloud-metric strong {
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tf-cloud-student-profile {
+  display: grid;
+  gap: 20px;
+}
+
+.tf-cloud-avatar-large {
+  width: 58px;
+  height: 58px;
+  font-size: 1.2rem;
+}
+
+.tf-cloud-source {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+}
+
+.tf-cloud-source svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.tf-cloud-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 1099px) {
+  .tf-cloud {
+    display: block;
+  }
+
+  .tf-cloud-sidebar {
+    display: none;
+  }
+
+  .tf-cloud-mobile {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: var(--tf-header-height);
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--tf-line);
+    background: rgb(255 253 248 / 0.94);
+  }
+
+  .tf-cloud-topbar {
+    display: none;
+  }
+
+  .tf-cloud-main {
+    padding-top: 20px;
+    padding-bottom: 32px;
+  }
+}
+
+@media (max-width: 720px) {
+  .tf-cloud-mobile {
+    padding: 10px 16px;
+  }
+
+  .tf-cloud-main {
+    padding: 18px 16px 28px;
+  }
+
+  .tf-cloud-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tf-cloud-create-form,
+  .tf-cloud-lesson-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tf-cloud-create-form > *,
+  .tf-cloud-lesson-form > * {
+    grid-column: 1 / -1;
+  }
+
+  .tf-cloud-invite__row,
+  .tf-cloud-invite-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tf-cloud-invite__row .tf-btn,
+  .tf-cloud-invite-form .tf-btn {
+    width: 100%;
+  }
+
+  .tf-cloud-invite-form .tf-field {
+    max-width: none;
+    flex-basis: auto;
+  }
+
+  .tf-cloud-student-card__metrics {
+    display: none;
+  }
+
+  .tf-cloud-auth {
+    padding: 16px 12px;
+  }
+
+  .tf-cloud-form .tf-btn {
+    width: 100%;
+  }
+}
