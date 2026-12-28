@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from "react";
+import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useGameStudent } from "../../shared/ui/useGameStudent";
 import { getAchievementStates } from "../../shared/services/achievementService";
@@ -206,6 +207,15 @@ export function CharacterPage() {
       </section>
 
       <section className="char-center">
+        <Link
+          to="/student/achievements"
+          className="char-wallet"
+          aria-label={`Баланс монет: ${formatNumber(profile?.coinsBalance ?? 0)}`}
+        >
+          <span className="coin-orb" aria-hidden="true">★</span>
+          <strong>{formatNumber(profile?.coinsBalance ?? 0)}</strong>
+          <span className="char-wallet__plus"><GameIcon name="plus" size={16} /></span>
+        </Link>
         <div className="char-level">
           <span>Уровень</span>
           <strong>{profile?.level ?? 1}</strong>

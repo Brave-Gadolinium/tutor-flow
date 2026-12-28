@@ -2959,3 +2959,215 @@ body:has(.game-shell) {
   color: #ffd896;
   font-weight: 700;
 }
+
+/* =====================================================================
+   STUDENT UI CONTRACT · все ученические маршруты используют chrome профиля
+   Teacher shell намеренно не входит в этот scope.
+   ===================================================================== */
+.game-student {
+  min-height: 100vh;
+  background:
+    radial-gradient(950px 430px at 92% -10%, rgba(83, 87, 206, 0.55), transparent 70%),
+    radial-gradient(680px 480px at 0% 100%, rgba(104, 64, 200, 0.5), transparent 72%),
+    radial-gradient(720px 380px at 62% 104%, rgba(38, 66, 160, 0.38), transparent 72%),
+    linear-gradient(155deg, #0b0b30 0%, #080a24 42%, #12113c 100%);
+}
+
+.game-student .game-side {
+  flex: 0 0 17.1em;
+  width: 17.1em;
+  padding: 1.75em 1.05em 1.35em;
+  background: transparent;
+  border-right: 0;
+}
+
+.game-student .game-side__planet,
+.game-student .game-side__role,
+.game-student .game-side__settings {
+  display: none !important;
+}
+
+.game-student .game-brand,
+.game-student .game-nav {
+  position: relative;
+  z-index: 2;
+}
+
+.game-student .game-brand {
+  display: flex;
+}
+
+.game-student .game-nav__item {
+  min-height: 2.95em;
+  padding: 0.62em 0.95em;
+  font-size: 1.01em;
+}
+
+.game-student .game-nav__item.active {
+  background: linear-gradient(100deg, rgba(121, 86, 240, 0.96), rgba(90, 64, 208, 0.94));
+  border-color: rgba(187, 165, 255, 0.5);
+}
+
+.game-student .game-main {
+  padding: 0.85em 1.5em 1.25em 0.35em;
+}
+
+.game-student.game-course .game-main {
+  padding: 0.85em 1.5em 1.25em 0.35em;
+}
+
+.game-student.game-course .course-map-page {
+  height: calc(100vh - 2.1em);
+  padding: 0;
+  gap: 0.75em;
+}
+
+.game-student.game-homework .game-main,
+.game-student.game-lessons .game-main {
+  padding-top: 0.85em;
+}
+
+.game-student .lessons-head h1,
+.game-student .homework-head h1 {
+  color: #fbfaff;
+}
+
+.game-student .hw-quest,
+.game-student .hw-list,
+.game-student .hw-editor,
+.game-student .hw-companion__bubble,
+.game-student .lessons-day,
+.game-student .lessons-side,
+.game-student .lesson-activity__card {
+  border-color: rgba(154, 146, 255, 0.28);
+  background: var(--glass);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 0.7em 1.8em rgba(2, 3, 20, 0.32);
+}
+
+.game-student .hw-scroll {
+  border-color: rgba(154, 146, 255, 0.32);
+  background: linear-gradient(150deg, rgba(52, 48, 122, 0.9), rgba(24, 25, 72, 0.92));
+  color: var(--ink);
+}
+
+.game-student .hw-scroll__due strong,
+.game-student .hw-scroll__due span,
+.game-student .hw-scroll__reward {
+  color: #e9e5ff;
+}
+
+.game-student .hw-scroll__reward {
+  border-top-color: rgba(154, 146, 255, 0.28);
+}
+
+.game-student .char-ach-card {
+  border-color: rgba(154, 146, 255, 0.28);
+  background: var(--glass);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 0.7em 1.8em rgba(2, 3, 20, 0.32);
+}
+
+.game-student .char-ach-card__body h3 { color: #fff; }
+.game-student .char-ach-card__body p { color: #c3bde8; }
+.game-student .char-ach-card__coins { color: #ffdc92; }
+.game-student .char-ach-card__state { background: rgba(24, 24, 74, 0.6); }
+
+.game-student.game-character {
+  flex-direction: row;
+  height: auto;
+  min-height: 100vh;
+  overflow: auto;
+}
+
+.game-student.game-character .game-main {
+  width: auto;
+  min-width: 0;
+  padding: 0.85em 1.5em 1.25em 0.35em;
+}
+
+.game-student.game-character .character-page {
+  grid-template-columns: minmax(14em, 1fr) minmax(18em, 1.15fr) minmax(13em, 0.86fr) minmax(13em, 0.9fr);
+  gap: 0.72em;
+  height: auto;
+  min-height: calc(100vh - 2.1em);
+}
+
+.game-student.game-character .char-inventory,
+.game-student.game-character .char-shop {
+  height: auto;
+  min-height: calc(100vh - 2.1em);
+}
+
+.game-student:has(.boss-page) .game-side { display: flex; }
+.game-student:has(.boss-page) .game-main { padding: 0.85em 1.5em 1.25em 0.35em !important; }
+.game-student:has(.boss-page) .boss-page {
+  position: relative;
+  inset: auto;
+  min-height: calc(100vh - 2.1em);
+  border-radius: 1.4em;
+  background: linear-gradient(155deg, #0b0b30 0%, #101044 45%, #171653 100%);
+}
+.game-student:has(.boss-page) .boss-page__sky {
+  background:
+    radial-gradient(55% 60% at 74% 42%, rgba(93, 79, 212, 0.46), transparent 72%),
+    radial-gradient(45% 55% at 12% 90%, rgba(97, 60, 200, 0.45), transparent 72%),
+    linear-gradient(155deg, #0b0b30 0%, #171653 48%, #0d0e35 100%);
+}
+.game-student:has(.boss-page) .boss-prep {
+  left: 4%;
+  top: 5.4em;
+  width: min(40.7em, 53%);
+}
+.game-student:has(.boss-page) .boss-title { right: 7%; }
+.game-student:has(.boss-page) .boss-start-wrap { left: 4%; }
+
+@media (max-width: 1100px) {
+  .game-student.game-character .character-page {
+    grid-template-columns: minmax(16em, 1fr) minmax(18em, 1fr);
+  }
+  .game-student.game-character .char-center { grid-column: 1 / -1; grid-row: 1; min-height: 30em; }
+  .game-student.game-character .char-achievements { grid-column: 1; grid-row: 2; }
+  .game-student.game-character .char-inventory { grid-column: 2; grid-row: 2; }
+  .game-student.game-character .char-shop { grid-column: 1 / -1; grid-row: 3; }
+}
+
+@media (max-width: 720px) {
+  .game-student .game-side {
+    flex-basis: auto;
+    width: 100%;
+    min-height: auto;
+    padding: 0.8rem 0.75rem 0.55rem;
+  }
+  .game-student .game-brand { padding: 0.1rem 0.35rem 0.65rem; font-size: 1.55rem; }
+  .game-student .game-nav { flex-direction: row; overflow-x: auto; gap: 0.3rem; padding-bottom: 0.15rem; }
+  .game-student .game-nav__item { min-height: 2.5rem; padding: 0.5rem 0.7rem; font-size: 0.82rem; }
+  .game-student .game-main,
+  .game-student.game-course .game-main,
+  .game-student.game-character .game-main { padding: 0.65rem 0.75rem 1rem; }
+  .game-student.game-course .course-map-page { height: auto; min-height: calc(100vh - 8rem); grid-template-columns: 1fr; }
+  .game-student.game-course .cm-stage { min-height: 28rem; }
+  .game-student.game-course .cm-panel { margin: 0; }
+  .game-student.game-character .character-page { grid-template-columns: 1fr; min-height: 0; }
+  .game-student.game-character .char-center,
+  .game-student.game-character .char-achievements,
+  .game-student.game-character .char-inventory,
+  .game-student.game-character .char-shop { grid-column: 1; grid-row: auto; min-height: 0; }
+  .game-student.game-character .char-center { min-height: 27rem; }
+  .game-student.game-character .char-inventory,
+  .game-student.game-character .char-shop { height: auto; }
+  .game-student:has(.boss-page) .game-main { padding: 0.65rem 0.75rem 1rem !important; }
+  .game-student:has(.boss-page) .boss-page { min-height: calc(100vh - 8rem); }
+  .game-student:has(.boss-page) .boss-prep { position: relative; left: auto; top: auto; width: auto; margin: 5rem 0.75rem 8rem; max-height: none; }
+  .game-student:has(.boss-page) .boss-title { top: 1.8rem; right: 50%; transform: translateX(50%); }
+  .game-student:has(.boss-page) .boss-start-wrap { left: 0.75rem; right: 0.75rem; bottom: 1.2rem; }
+  .game-student:has(.boss-page) .boss-start { min-width: 0; width: 100%; }
+}
+
+@media (max-width: 900px) {
+  .game-student .game-side .game-brand {
+    display: flex !important;
+    flex: 0 0 auto;
+    padding: 0.15rem 0.35rem;
+    font-size: 1.55rem;
+  }
+}
