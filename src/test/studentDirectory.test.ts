@@ -63,9 +63,12 @@ describe("T05: интеграция списка и карточки с суще
     expect(artem).toBeDefined();
     expect(artem?.paidTotal).toBe(9331);
     expect(artem?.debt).toBe(0);
-    // В синтетическом showcase у Артёма одно будущее занятие (завтра); сегодняшнее уже завершено.
-    // Считаем только предстоящие занятия локального пилота, а не весь список его уроков.
-    expect(artem?.upcomingCount).toBe(1);
+    // В showcase Артём записан на сегодняшнее занятие в 15:00 и на завтра. До 15:00
+    // оба урока ещё впереди, после 15:00 — только завтрашний: ожидание не зависит от часа запуска тестов.
+    const todayLesson = new Date();
+    todayLesson.setHours(15, 0, 0, 0);
+    const expectedUpcoming = Date.now() < todayLesson.getTime() ? 2 : 1;
+    expect(artem?.upcomingCount).toBe(expectedUpcoming);
     expect(artem?.profile).toEqual({ level: 12, xp: 7480, coins: 2430 });
 
     for (const row of result.value) {

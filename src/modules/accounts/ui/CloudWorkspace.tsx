@@ -156,6 +156,7 @@ export function CloudLoginPage() {
         </Field>
         {error ? <Alert tone="danger" title="Вход не выполнен">{error}</Alert> : null}
         <Button type="submit" loading={submitting}>Войти</Button>
+        <Link to="/forgot-password">Забыли пароль?</Link>
       </form>
     </AuthLayout>
   );
@@ -258,6 +259,9 @@ function useCloud(): CloudContextValue {
   return value;
 }
 
+/** Сессия уже проверенного серверного кабинета: без повторного запроса и без раскрытия чужих данных. */
+export function useCloudSession(): CloudContextValue { return useCloud(); }
+
 export function CloudShell({
   user,
   onLogout,
@@ -272,6 +276,9 @@ export function CloudShell({
   const location = useLocation();
   const studentsActive = location.pathname === "/app/teacher" || location.pathname.startsWith("/app/teacher/students");
   const scheduleActive = location.pathname.startsWith("/app/teacher/schedule");
+  const overviewActive = location.pathname.startsWith("/app/teacher/overview");
+  const analyticsActive = location.pathname.startsWith("/app/teacher/analytics");
+  const coursesActive = location.pathname.startsWith("/app/teacher/courses");
   return (
     <div className="tf-app tf-shell tf-cloud" data-direction="paper" data-testid="cloud-shell">
       <a className="tf-skip-link" href="#cloud-main">Перейти к содержимому</a>
@@ -293,14 +300,82 @@ export function CloudShell({
             </span>
           </Link>
           {isTeacher ? (
-            <Link to="/app/teacher/schedule" className="tf-nav-item" aria-current={scheduleActive ? "page" : undefined}>
+            <><Link to="/app/teacher/overview" className="tf-nav-item" aria-current={overviewActive ? "page" : undefined}>
+              <span className="tf-nav-item__icon"><Icon name="today" size={19} /></span>
+              <span className="tf-nav-item__text">
+                <span className="tf-nav-item__label">Сводка</span>
+                <span className="tf-nav-item__hint">сегодня и 7 дней</span>
+              </span>
+            </Link><Link to="/app/teacher/schedule" className="tf-nav-item" aria-current={scheduleActive ? "page" : undefined}>
               <span className="tf-nav-item__icon"><Icon name="calendar" size={19} /></span>
               <span className="tf-nav-item__text">
                 <span className="tf-nav-item__label">Расписание</span>
                 <span className="tf-nav-item__hint">занятия и серии</span>
               </span>
+            </Link><Link to="/app/teacher/analytics" className="tf-nav-item" aria-current={analyticsActive ? "page" : undefined}>
+              <span className="tf-nav-item__icon"><Icon name="analytics" size={19} /></span>
+              <span className="tf-nav-item__text">
+                <span className="tf-nav-item__label">Аналитика</span>
+                <span className="tf-nav-item__hint">оплаты по периодам</span>
+              </span>
+            </Link><Link to="/app/teacher/courses" className="tf-nav-item" aria-current={coursesActive ? "page" : undefined}>
+              <span className="tf-nav-item__icon"><Icon name="courses" size={19} /></span>
+              <span className="tf-nav-item__text">
+                <span className="tf-nav-item__label">Курсы</span>
+                <span className="tf-nav-item__hint">маршруты и прогресс</span>
+              </span>
+            </Link><Link to="/app/teacher/question-bank" className="tf-nav-item" data-testid="nav-question-bank" aria-current={location.pathname.startsWith("/app/teacher/question-bank") ? "page" : undefined}>
+              <span className="tf-nav-item__icon" aria-hidden="true"><Icon name="homework" size={19} /></span>
+              <span className="tf-nav-item__text">
+                <span className="tf-nav-item__label">Банк вопросов</span>
+                <span className="tf-nav-item__hint">личные вопросы для тестов</span>
+              </span>
+            </Link><Link to="/app/teacher/homework" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/teacher/homework") ? "page" : undefined}>
+              <span className="tf-nav-item__icon" aria-hidden="true"><Icon name="courses" /></span>
+              <span className="tf-nav-item__label">Домашние задания</span>
             </Link>
-          ) : null}
+            <Link to="/app/teacher/rewards" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/teacher/rewards") ? "page" : undefined}>
+              <span className="tf-nav-item__icon"><Icon name="courses" size={19} /></span>
+              <span className="tf-nav-item__text">
+                <span className="tf-nav-item__label">Награды</span>
+                <span className="tf-nav-item__hint">посещаемость и прогресс</span>
+              </span>
+            </Link>
+            <Link to="/app/teacher/shop" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/teacher/shop") ? "page" : undefined}>
+              <span className="tf-nav-item__icon" aria-hidden="true"><Icon name="courses" /></span>
+              <span className="tf-nav-item__label">Босс и магазин</span>
+            </Link></>
+          ) : (<>
+            <Link to="/app/student/courses" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/student/courses") ? "page" : undefined}>
+              <span className="tf-nav-item__icon"><Icon name="courses" size={19} /></span>
+              <span className="tf-nav-item__text">
+                <span className="tf-nav-item__label">Мой курс</span>
+                <span className="tf-nav-item__hint">узлы и прогресс</span>
+              </span>
+            </Link>
+            <Link to="/app/student/homework" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/student/homework") ? "page" : undefined}>
+              <span className="tf-nav-item__icon" aria-hidden="true"><Icon name="courses" /></span>
+              <span className="tf-nav-item__label">Мои задания</span>
+            </Link>
+            <Link to="/app/student/rewards" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/student/rewards") ? "page" : undefined}>
+              <span className="tf-nav-item__icon"><Icon name="courses" size={19} /></span>
+              <span className="tf-nav-item__text">
+                <span className="tf-nav-item__label">Мои награды</span>
+                <span className="tf-nav-item__hint">монеты, опыт, достижения</span>
+              </span>
+            </Link>
+            <Link to="/app/student/shop" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/student/shop") ? "page" : undefined}>
+              <span className="tf-nav-item__icon" aria-hidden="true"><Icon name="courses" /></span>
+              <span className="tf-nav-item__label">Магазин и боссы</span>
+            </Link></>
+          )}
+          <Link to="/app/settings" className="tf-nav-item" aria-current={location.pathname === "/app/settings" ? "page" : undefined}>
+            <span className="tf-nav-item__icon"><Icon name="settings" size={19} /></span>
+            <span className="tf-nav-item__text">
+              <span className="tf-nav-item__label">Настройки</span>
+              <span className="tf-nav-item__hint">напоминания и время</span>
+            </span>
+          </Link>
         </nav>
         <div className="tf-cloud-sidebar__foot">
           <span className="tf-cloud-email">{user.email}</span>
@@ -308,6 +383,7 @@ export function CloudShell({
         </div>
       </aside>
       <div className="tf-workspace">
+        <CloudReminderCenter user={user} />
         <header className="tf-cloud-mobile">
           <Link to={home} className="tf-cloud-brand-link"><Brand caption="Сервер" /></Link>
           <Button variant="secondary" size="sm" onClick={() => void onLogout()}>Выйти</Button>
@@ -325,7 +401,7 @@ export function CloudShell({
   );
 }
 
-export function CloudGate({ role, children }: { role: "teacher" | "student"; children: ReactNode }) {
+export function CloudGate({ role, children }: { role: "teacher" | "student" | "any"; children: ReactNode }) {
   const navigate = useNavigate();
   const [user, setUser] = useState<CloudUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -393,7 +469,7 @@ export function CloudGate({ role, children }: { role: "teacher" | "student"; chi
       </div>
     );
   }
-  if (user.role !== role) {
+  if (role !== "any" && user.role !== role) {
     if (user.role === "student") return <Navigate to="/app/student" replace />;
     if (user.role === "teacher") return <Navigate to="/app/teacher" replace />;
     return (

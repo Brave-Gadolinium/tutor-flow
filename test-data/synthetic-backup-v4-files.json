@@ -1,0 +1,1454 @@
+{
+  "version": 4,
+  "schemaVersion": 3,
+  "exportedAt": "2026-12-28T08:42:04.219Z",
+  "students": [
+    {
+      "id": "showcase-artem",
+      "name": "Артём",
+      "contacts": "",
+      "notes": "Любит математику и мини-проекты.",
+      "defaultHourlyRate": 1600,
+      "isActive": true,
+      "createdAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-eva",
+      "name": "Ева",
+      "contacts": "",
+      "notes": "",
+      "defaultHourlyRate": 1500,
+      "isActive": true,
+      "createdAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-maxim",
+      "name": "Максим",
+      "contacts": "",
+      "notes": "",
+      "defaultHourlyRate": 1500,
+      "isActive": true,
+      "createdAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-sofia",
+      "name": "София",
+      "contacts": "",
+      "notes": "",
+      "defaultHourlyRate": 1500,
+      "isActive": true,
+      "createdAt": "2026-12-28T08:42:03.411Z"
+    }
+  ],
+  "recurringLessons": [
+    {
+      "id": "fixture-synthetic-series",
+      "title": "Синтетическая серия для проверки резервной копии",
+      "weekday": 2,
+      "startTime": "09:00",
+      "durationMin": 60,
+      "startDate": "2027-01-05",
+      "endDate": null,
+      "participantIds": [
+        "showcase-artem"
+      ],
+      "notes": "Только тестовые данные fixture",
+      "createdAt": "2026-01-05T09:00:00.000Z"
+    }
+  ],
+  "lessonOverrides": [
+    {
+      "id": "showcase-lesson-artem",
+      "title": "Английский язык: времена",
+      "startsAt": "2026-12-28T12:00:00.000Z",
+      "durationMin": 50,
+      "status": "completed",
+      "isRegisteredInSelfEmployment": true,
+      "notes": "",
+      "participantCharges": [
+        {
+          "studentId": "showcase-artem",
+          "hourlyRateSnapshot": 1600,
+          "finalPrice": 1333,
+          "isPaid": true,
+          "paidAt": "2026-12-28T08:42:03.411Z",
+          "paymentId": "8619c0b9-7077-4d1a-9700-db9a4da60419"
+        }
+      ],
+      "createdAt": "2026-12-28T12:00:00.000Z",
+      "updatedAt": "2026-12-28T12:00:00.000Z",
+      "seriesId": null,
+      "occurrenceKey": null,
+      "learningNodeId": null,
+      "lessonKind": "regular"
+    },
+    {
+      "id": "showcase-lesson-artem-next",
+      "title": "Времена в английском: практика и реальные примеры",
+      "startsAt": "2026-12-29T07:30:00.000Z",
+      "durationMin": 45,
+      "status": "scheduled",
+      "isRegisteredInSelfEmployment": false,
+      "notes": "",
+      "participantCharges": [
+        {
+          "studentId": "showcase-artem",
+          "hourlyRateSnapshot": 1600,
+          "finalPrice": 1200,
+          "isPaid": false,
+          "paidAt": null,
+          "paymentId": null
+        }
+      ],
+      "createdAt": "2026-12-29T07:30:00.000Z",
+      "updatedAt": "2026-12-29T07:30:00.000Z",
+      "seriesId": null,
+      "occurrenceKey": null,
+      "learningNodeId": null,
+      "lessonKind": "regular"
+    },
+    {
+      "id": "showcase-lesson-eva",
+      "title": "Русский язык: сочинение",
+      "startsAt": "2026-12-28T15:00:00.000Z",
+      "durationMin": 50,
+      "status": "scheduled",
+      "isRegisteredInSelfEmployment": false,
+      "notes": "",
+      "participantCharges": [
+        {
+          "studentId": "showcase-eva",
+          "hourlyRateSnapshot": 1500,
+          "finalPrice": 1250,
+          "isPaid": false,
+          "paidAt": null,
+          "paymentId": null
+        }
+      ],
+      "createdAt": "2026-12-28T15:00:00.000Z",
+      "updatedAt": "2026-12-28T15:00:00.000Z",
+      "seriesId": null,
+      "occurrenceKey": null,
+      "learningNodeId": null,
+      "lessonKind": "regular"
+    },
+    {
+      "id": "showcase-lesson-maxim",
+      "title": "Математика: дроби",
+      "startsAt": "2026-12-28T14:00:00.000Z",
+      "durationMin": 50,
+      "status": "scheduled",
+      "isRegisteredInSelfEmployment": false,
+      "notes": "",
+      "participantCharges": [
+        {
+          "studentId": "showcase-maxim",
+          "hourlyRateSnapshot": 1500,
+          "finalPrice": 1250,
+          "isPaid": false,
+          "paidAt": null,
+          "paymentId": null
+        }
+      ],
+      "createdAt": "2026-12-28T14:00:00.000Z",
+      "updatedAt": "2026-12-28T14:00:00.000Z",
+      "seriesId": null,
+      "occurrenceKey": null,
+      "learningNodeId": null,
+      "lessonKind": "regular"
+    },
+    {
+      "id": "showcase-lesson-sofia",
+      "title": "Математика: уравнения",
+      "startsAt": "2026-12-28T13:00:00.000Z",
+      "durationMin": 50,
+      "status": "scheduled",
+      "isRegisteredInSelfEmployment": false,
+      "notes": "",
+      "participantCharges": [
+        {
+          "studentId": "showcase-sofia",
+          "hourlyRateSnapshot": 1500,
+          "finalPrice": 1250,
+          "isPaid": false,
+          "paidAt": null,
+          "paymentId": null
+        }
+      ],
+      "createdAt": "2026-12-28T13:00:00.000Z",
+      "updatedAt": "2026-12-28T13:00:00.000Z",
+      "seriesId": null,
+      "occurrenceKey": null,
+      "learningNodeId": null,
+      "lessonKind": "regular"
+    },
+    {
+      "id": "showcase-past-lesson-1",
+      "title": "Английский язык: практика речи",
+      "startsAt": "2026-12-27T12:00:00.000Z",
+      "durationMin": 50,
+      "status": "completed",
+      "isRegisteredInSelfEmployment": true,
+      "notes": "",
+      "participantCharges": [
+        {
+          "studentId": "showcase-artem",
+          "hourlyRateSnapshot": 1600,
+          "finalPrice": 1333,
+          "isPaid": true,
+          "paidAt": "2026-12-28T08:42:03.411Z",
+          "paymentId": "8bb105a0-cc60-45da-8a88-940dad281dc1"
+        }
+      ],
+      "createdAt": "2026-12-27T12:00:00.000Z",
+      "updatedAt": "2026-12-27T12:00:00.000Z",
+      "seriesId": null,
+      "occurrenceKey": null,
+      "learningNodeId": null,
+      "lessonKind": "regular"
+    },
+    {
+      "id": "showcase-past-lesson-2",
+      "title": "Математика: решение задач",
+      "startsAt": "2026-12-26T12:00:00.000Z",
+      "durationMin": 50,
+      "status": "completed",
+      "isRegisteredInSelfEmployment": true,
+      "notes": "",
+      "participantCharges": [
+        {
+          "studentId": "showcase-artem",
+          "hourlyRateSnapshot": 1600,
+          "finalPrice": 1333,
+          "isPaid": true,
+          "paidAt": "2026-12-28T08:42:03.411Z",
+          "paymentId": "ba6ded59-9305-4b59-960d-2870184dabbf"
+        }
+      ],
+      "createdAt": "2026-12-26T12:00:00.000Z",
+      "updatedAt": "2026-12-26T12:00:00.000Z",
+      "seriesId": null,
+      "occurrenceKey": null,
+      "learningNodeId": null,
+      "lessonKind": "regular"
+    },
+    {
+      "id": "showcase-past-lesson-3",
+      "title": "Английский язык: практика речи",
+      "startsAt": "2026-12-25T12:00:00.000Z",
+      "durationMin": 50,
+      "status": "completed",
+      "isRegisteredInSelfEmployment": true,
+      "notes": "",
+      "participantCharges": [
+        {
+          "studentId": "showcase-artem",
+          "hourlyRateSnapshot": 1600,
+          "finalPrice": 1333,
+          "isPaid": true,
+          "paidAt": "2026-12-28T08:42:03.411Z",
+          "paymentId": "109cb8aa-4db0-48b0-bf3b-5ce5149313da"
+        }
+      ],
+      "createdAt": "2026-12-25T12:00:00.000Z",
+      "updatedAt": "2026-12-25T12:00:00.000Z",
+      "seriesId": null,
+      "occurrenceKey": null,
+      "learningNodeId": null,
+      "lessonKind": "regular"
+    },
+    {
+      "id": "showcase-past-lesson-4",
+      "title": "Математика: решение задач",
+      "startsAt": "2026-12-24T12:00:00.000Z",
+      "durationMin": 50,
+      "status": "completed",
+      "isRegisteredInSelfEmployment": true,
+      "notes": "",
+      "participantCharges": [
+        {
+          "studentId": "showcase-artem",
+          "hourlyRateSnapshot": 1600,
+          "finalPrice": 1333,
+          "isPaid": true,
+          "paidAt": "2026-12-28T08:42:03.411Z",
+          "paymentId": "52adf348-dce8-44b6-91c2-bf0872fd29b1"
+        }
+      ],
+      "createdAt": "2026-12-24T12:00:00.000Z",
+      "updatedAt": "2026-12-24T12:00:00.000Z",
+      "seriesId": null,
+      "occurrenceKey": null,
+      "learningNodeId": null,
+      "lessonKind": "regular"
+    },
+    {
+      "id": "showcase-past-lesson-5",
+      "title": "Английский язык: практика речи",
+      "startsAt": "2026-12-23T12:00:00.000Z",
+      "durationMin": 50,
+      "status": "completed",
+      "isRegisteredInSelfEmployment": true,
+      "notes": "",
+      "participantCharges": [
+        {
+          "studentId": "showcase-artem",
+          "hourlyRateSnapshot": 1600,
+          "finalPrice": 1333,
+          "isPaid": true,
+          "paidAt": "2026-12-28T08:42:03.411Z",
+          "paymentId": "83a021c8-f3b2-4f64-be53-352228a53994"
+        }
+      ],
+      "createdAt": "2026-12-23T12:00:00.000Z",
+      "updatedAt": "2026-12-23T12:00:00.000Z",
+      "seriesId": null,
+      "occurrenceKey": null,
+      "learningNodeId": null,
+      "lessonKind": "regular"
+    },
+    {
+      "id": "showcase-past-lesson-6",
+      "title": "Математика: решение задач",
+      "startsAt": "2026-12-22T12:00:00.000Z",
+      "durationMin": 50,
+      "status": "completed",
+      "isRegisteredInSelfEmployment": true,
+      "notes": "",
+      "participantCharges": [
+        {
+          "studentId": "showcase-artem",
+          "hourlyRateSnapshot": 1600,
+          "finalPrice": 1333,
+          "isPaid": true,
+          "paidAt": "2026-12-28T08:42:03.411Z",
+          "paymentId": "3d0695b5-4bb7-492b-affc-ed2bee482f1b"
+        }
+      ],
+      "createdAt": "2026-12-22T12:00:00.000Z",
+      "updatedAt": "2026-12-22T12:00:00.000Z",
+      "seriesId": null,
+      "occurrenceKey": null,
+      "learningNodeId": null,
+      "lessonKind": "regular"
+    }
+  ],
+  "payments": [
+    {
+      "id": "109cb8aa-4db0-48b0-bf3b-5ce5149313da",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": "showcase-past-lesson-3",
+      "amount": 1333,
+      "paidAt": "2026-12-28T08:42:03.411Z",
+      "createdAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "3d0695b5-4bb7-492b-affc-ed2bee482f1b",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": "showcase-past-lesson-6",
+      "amount": 1333,
+      "paidAt": "2026-12-28T08:42:03.411Z",
+      "createdAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "52adf348-dce8-44b6-91c2-bf0872fd29b1",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": "showcase-past-lesson-4",
+      "amount": 1333,
+      "paidAt": "2026-12-28T08:42:03.411Z",
+      "createdAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "83a021c8-f3b2-4f64-be53-352228a53994",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": "showcase-past-lesson-5",
+      "amount": 1333,
+      "paidAt": "2026-12-28T08:42:03.411Z",
+      "createdAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "8619c0b9-7077-4d1a-9700-db9a4da60419",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": "showcase-lesson-artem",
+      "amount": 1333,
+      "paidAt": "2026-12-28T08:42:03.411Z",
+      "createdAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "8bb105a0-cc60-45da-8a88-940dad281dc1",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": "showcase-past-lesson-1",
+      "amount": 1333,
+      "paidAt": "2026-12-28T08:42:03.411Z",
+      "createdAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "ba6ded59-9305-4b59-960d-2870184dabbf",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": "showcase-past-lesson-2",
+      "amount": 1333,
+      "paidAt": "2026-12-28T08:42:03.411Z",
+      "createdAt": "2026-12-28T08:42:03.411Z"
+    }
+  ],
+  "settings": [
+    {
+      "id": "app",
+      "reminderMinutes": 10,
+      "reminderMode": "banner-and-browser",
+      "timeFormat": "24h"
+    }
+  ],
+  "studentProfiles": [
+    {
+      "id": "profile_showcase-artem",
+      "studentId": "showcase-artem",
+      "displayName": "Артём",
+      "avatarId": "default",
+      "characterClass": "Исследователь",
+      "level": 12,
+      "xp": 7480,
+      "coinsBalance": 2430,
+      "currentCourseId": "showcase-course-math7",
+      "currentNodeId": "showcase-node-4",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "profile_showcase-eva",
+      "studentId": "showcase-eva",
+      "displayName": "Ева",
+      "avatarId": "default",
+      "characterClass": "Исследователь",
+      "level": 4,
+      "xp": 420,
+      "coinsBalance": 540,
+      "currentCourseId": "showcase-course-math7",
+      "currentNodeId": "showcase-node-1",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "profile_showcase-maxim",
+      "studentId": "showcase-maxim",
+      "displayName": "Максим",
+      "avatarId": "default",
+      "characterClass": "Исследователь",
+      "level": 5,
+      "xp": 850,
+      "coinsBalance": 780,
+      "currentCourseId": "showcase-course-math7",
+      "currentNodeId": "showcase-node-1",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "profile_showcase-sofia",
+      "studentId": "showcase-sofia",
+      "displayName": "София",
+      "avatarId": "default",
+      "characterClass": "Исследователь",
+      "level": 8,
+      "xp": 3420,
+      "coinsBalance": 1260,
+      "currentCourseId": "showcase-course-math7",
+      "currentNodeId": "showcase-node-1",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    }
+  ],
+  "courses": [
+    {
+      "id": "showcase-course-math7",
+      "title": "Математика. 7 класс",
+      "description": "Увлекательное путешествие по островам математических знаний.",
+      "isActive": true,
+      "rewardConfig": {
+        "lesson": {
+          "low": 10,
+          "standard": 25,
+          "high": 40
+        },
+        "homework": {
+          "low": 10,
+          "standard": 25,
+          "high": 40
+        },
+        "boss": {
+          "low": 50,
+          "standard": 100,
+          "high": 150
+        },
+        "xp": {
+          "lesson": {
+            "low": 50,
+            "standard": 125,
+            "high": 200
+          },
+          "homework": {
+            "low": 25,
+            "standard": 75,
+            "high": 120
+          },
+          "boss": {
+            "low": 40,
+            "standard": 100,
+            "high": 150
+          }
+        }
+      },
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    }
+  ],
+  "courseNodes": [
+    {
+      "id": "showcase-node-1",
+      "courseId": "showcase-course-math7",
+      "title": "Числа и действия",
+      "description": "Исследуй новую тему, реши задачи и закрепи навык на практике.",
+      "kind": "lesson",
+      "position": 1,
+      "prerequisiteNodeIds": [],
+      "requiredLevel": 1
+    },
+    {
+      "id": "showcase-node-2",
+      "courseId": "showcase-course-math7",
+      "title": "Выражения и формулы",
+      "description": "Исследуй новую тему, реши задачи и закрепи навык на практике.",
+      "kind": "lesson",
+      "position": 2,
+      "prerequisiteNodeIds": [
+        "showcase-node-1"
+      ],
+      "requiredLevel": 2
+    },
+    {
+      "id": "showcase-node-3",
+      "courseId": "showcase-course-math7",
+      "title": "Уравнения",
+      "description": "Исследуй новую тему, реши задачи и закрепи навык на практике.",
+      "kind": "practice",
+      "position": 3,
+      "prerequisiteNodeIds": [
+        "showcase-node-2"
+      ],
+      "requiredLevel": 3
+    },
+    {
+      "id": "showcase-node-4",
+      "courseId": "showcase-course-math7",
+      "title": "Неравенства",
+      "description": "Исследуй новую тему, реши задачи и закрепи навык на практике.",
+      "kind": "lesson",
+      "position": 4,
+      "prerequisiteNodeIds": [
+        "showcase-node-3"
+      ],
+      "requiredLevel": 4
+    },
+    {
+      "id": "showcase-node-5",
+      "courseId": "showcase-course-math7",
+      "title": "Системы уравнений",
+      "description": "Исследуй новую тему, реши задачи и закрепи навык на практике.",
+      "kind": "practice",
+      "position": 5,
+      "prerequisiteNodeIds": [
+        "showcase-node-4"
+      ],
+      "requiredLevel": 5
+    },
+    {
+      "id": "showcase-node-6",
+      "courseId": "showcase-course-math7",
+      "title": "Геометрия",
+      "description": "Исследуй новую тему, реши задачи и закрепи навык на практике.",
+      "kind": "lesson",
+      "position": 6,
+      "prerequisiteNodeIds": [
+        "showcase-node-5"
+      ],
+      "requiredLevel": 6
+    },
+    {
+      "id": "showcase-node-7",
+      "courseId": "showcase-course-math7",
+      "title": "Контрольная: Ледяной босс",
+      "description": "Испытание на ледяном пике: покажи всё, чему научился.",
+      "kind": "boss",
+      "position": 7,
+      "prerequisiteNodeIds": [
+        "showcase-node-6"
+      ],
+      "requiredLevel": 6,
+      "bossConfig": {
+        "attemptsAllowed": 3,
+        "reward": {
+          "low": 50,
+          "standard": 100,
+          "high": 150
+        },
+        "xp": {
+          "low": 40,
+          "standard": 100,
+          "high": 150
+        },
+        "topics": [
+          "Линейные уравнения",
+          "Системы уравнений",
+          "Функции и графики",
+          "Квадратные уравнения"
+        ],
+        "requirements": [
+          "Пройти модули 1–3",
+          "Повторить тему уравнений",
+          "Набрать не менее 70% на тренировке"
+        ],
+        "preparation": [
+          "Решить линейные уравнения",
+          "Потренировать графики функций",
+          "Разобрать квадратные уравнения"
+        ]
+      }
+    }
+  ],
+  "studentNodeProgress": [
+    {
+      "id": "showcase-progress-1",
+      "studentId": "showcase-artem",
+      "nodeId": "showcase-node-1",
+      "status": "completed",
+      "startedAt": "2026-12-28T08:42:03.411Z",
+      "completedAt": "2026-12-28T08:42:03.411Z",
+      "attempts": 2,
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-progress-2",
+      "studentId": "showcase-artem",
+      "nodeId": "showcase-node-2",
+      "status": "completed",
+      "startedAt": "2026-12-28T08:42:03.411Z",
+      "completedAt": "2026-12-28T08:42:03.411Z",
+      "attempts": 2,
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-progress-3",
+      "studentId": "showcase-artem",
+      "nodeId": "showcase-node-3",
+      "status": "completed",
+      "startedAt": "2026-12-28T08:42:03.411Z",
+      "completedAt": "2026-12-28T08:42:03.411Z",
+      "attempts": 2,
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-progress-4",
+      "studentId": "showcase-artem",
+      "nodeId": "showcase-node-4",
+      "status": "in_progress",
+      "startedAt": "2026-12-28T08:42:03.411Z",
+      "completedAt": null,
+      "attempts": 1,
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    }
+  ],
+  "lessonAttendances": [
+    {
+      "id": "showcase-attendance-artem-past-1",
+      "lessonOverrideId": "showcase-past-lesson-1",
+      "studentId": "showcase-artem",
+      "status": "present",
+      "note": "",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-attendance-artem-past-2",
+      "lessonOverrideId": "showcase-past-lesson-2",
+      "studentId": "showcase-artem",
+      "status": "present",
+      "note": "",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-attendance-artem-past-3",
+      "lessonOverrideId": "showcase-past-lesson-3",
+      "studentId": "showcase-artem",
+      "status": "present",
+      "note": "",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-attendance-artem-past-4",
+      "lessonOverrideId": "showcase-past-lesson-4",
+      "studentId": "showcase-artem",
+      "status": "present",
+      "note": "",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-attendance-artem-past-5",
+      "lessonOverrideId": "showcase-past-lesson-5",
+      "studentId": "showcase-artem",
+      "status": "present",
+      "note": "",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-attendance-artem-past-6",
+      "lessonOverrideId": "showcase-past-lesson-6",
+      "studentId": "showcase-artem",
+      "status": "present",
+      "note": "",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-attendance-artem-today",
+      "lessonOverrideId": "showcase-lesson-artem",
+      "studentId": "showcase-artem",
+      "status": "present",
+      "note": "",
+      "updatedAt": "2026-12-28T08:42:03.411Z"
+    }
+  ],
+  "homeworkAssignments": [
+    {
+      "id": "showcase-hw-algorithms",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": "showcase-lesson-artem",
+      "courseNodeId": "showcase-node-3",
+      "title": "Алгоритмы на практике",
+      "description": "Составь алгоритм решения задачи и потренируйся на трёх примерах.",
+      "dueAt": "2026-12-31T20:59:00.000Z",
+      "status": "submitted",
+      "submissionText": "Финальный ответ в PDF.",
+      "submissionUrl": "",
+      "teacherComment": "",
+      "reviewedAt": null,
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "updatedAt": "2026-12-28T09:30:00.000Z",
+      "revision": 3,
+      "rewardRevision": null,
+      "coinsAwarded": 0,
+      "xpAwarded": 0,
+      "rewardTier": null,
+      "submittedAt": "2026-12-28T09:30:00.000Z",
+      "attachments": [
+        {
+          "name": "table.csv",
+          "mimeType": "text/csv",
+          "size": 8,
+          "dataUrl": "data:text/csv;base64,YSxiCjEsMgo="
+        },
+        {
+          "name": "схема.png",
+          "mimeType": "image/png",
+          "size": 12,
+          "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAAA"
+        },
+        {
+          "name": "answer.pdf",
+          "mimeType": "application/pdf",
+          "size": 26,
+          "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJXN5bnRoZXRpYwolJUVPRgo="
+        }
+      ]
+    },
+    {
+      "id": "showcase-hw-data",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": null,
+      "courseNodeId": "showcase-node-4",
+      "title": "Анализ данных",
+      "description": "Собери небольшую таблицу наблюдений и сделай вывод.",
+      "dueAt": "2026-12-29T20:59:00.000Z",
+      "status": "returned",
+      "submissionText": "Посчитал среднее и медиану.",
+      "submissionUrl": "",
+      "teacherComment": "Отличное начало! Добавь, пожалуйста, наглядный график и вывод.",
+      "reviewedAt": "2026-12-28T08:42:03.411Z",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "updatedAt": "2026-12-28T08:42:03.411Z",
+      "revision": 1,
+      "rewardRevision": null,
+      "coinsAwarded": 0,
+      "xpAwarded": 0,
+      "rewardTier": null,
+      "submittedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-hw-html",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": null,
+      "courseNodeId": "showcase-node-2",
+      "title": "Основы HTML и CSS",
+      "description": "Сверстай личную карточку с заголовком, текстом и картинкой.",
+      "dueAt": "2026-12-26T20:59:00.000Z",
+      "status": "reviewed",
+      "submissionText": "Сверстал страницу-визитку.",
+      "submissionUrl": "https://example.com",
+      "teacherComment": "Аккуратная вёрстка! Так держать.",
+      "reviewedAt": "2026-12-28T08:42:03.411Z",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "updatedAt": "2026-12-28T08:42:03.411Z",
+      "revision": 1,
+      "rewardRevision": 1,
+      "coinsAwarded": 25,
+      "xpAwarded": 250,
+      "rewardTier": "standard",
+      "submittedAt": "2026-12-28T08:42:03.411Z"
+    },
+    {
+      "id": "showcase-hw-project",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": "showcase-lesson-artem",
+      "courseNodeId": "showcase-node-4",
+      "title": "Собрать мини-проект",
+      "description": "Создай небольшой проект, который применяет изученные знания. Это может быть сайт, программа или интерактивный прототип.",
+      "dueAt": "2027-01-01T20:59:00.000Z",
+      "status": "assigned",
+      "submissionText": "",
+      "submissionUrl": "",
+      "teacherComment": "",
+      "reviewedAt": null,
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "updatedAt": "2026-12-28T08:42:03.411Z",
+      "revision": 0,
+      "rewardRevision": null,
+      "coinsAwarded": 0,
+      "xpAwarded": 0,
+      "rewardTier": null,
+      "submittedAt": null
+    },
+    {
+      "id": "showcase-hw-theory",
+      "studentId": "showcase-artem",
+      "lessonOverrideId": null,
+      "courseNodeId": "showcase-node-3",
+      "title": "Теория: краткий концепт",
+      "description": "Коротко объясни новое понятие своими словами.",
+      "dueAt": "2026-12-24T20:59:00.000Z",
+      "status": "reviewed",
+      "submissionText": "Записал конспект и пример.",
+      "submissionUrl": "",
+      "teacherComment": "Хорошо, что добавил пример.",
+      "reviewedAt": "2026-12-28T08:42:03.411Z",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "updatedAt": "2026-12-28T08:42:03.411Z",
+      "revision": 1,
+      "rewardRevision": 1,
+      "coinsAwarded": 15,
+      "xpAwarded": 150,
+      "rewardTier": "low",
+      "submittedAt": "2026-12-28T08:42:03.411Z"
+    }
+  ],
+  "homeworkSubmissions": [
+    {
+      "id": "showcase-hw-algorithms-rev1",
+      "assignmentId": "showcase-hw-algorithms",
+      "revision": 1,
+      "submissionText": "Разобрал алгоритмы сортировки и составил блок-схему.",
+      "submissionUrl": "",
+      "submittedAt": "2026-12-28T08:42:03.411Z",
+      "reviewedAt": null,
+      "teacherComment": "",
+      "rewardTier": null,
+      "coinsAwarded": 0,
+      "xpAwarded": 0,
+      "attachments": [
+        {
+          "name": "rev1-решение.txt",
+          "mimeType": "text/plain",
+          "size": 45,
+          "dataUrl": "data:text/plain;base64,0KHQuNC90YLQtdGC0LjRh9C10YHQutCw0Y8g0YDQsNCx0L7RgtCwIHJldjEK"
+        }
+      ]
+    },
+    {
+      "id": "showcase-hw-data-rev1",
+      "assignmentId": "showcase-hw-data",
+      "revision": 1,
+      "submissionText": "Посчитал среднее и медиану.",
+      "submissionUrl": "",
+      "submittedAt": "2026-12-28T08:42:03.411Z",
+      "reviewedAt": "2026-12-28T08:42:03.411Z",
+      "teacherComment": "Отличное начало! Добавь, пожалуйста, наглядный график и вывод.",
+      "rewardTier": null,
+      "coinsAwarded": 0,
+      "xpAwarded": 0
+    },
+    {
+      "id": "showcase-hw-html-rev1",
+      "assignmentId": "showcase-hw-html",
+      "revision": 1,
+      "submissionText": "Сверстал страницу-визитку.",
+      "submissionUrl": "https://example.com",
+      "submittedAt": "2026-12-28T08:42:03.411Z",
+      "reviewedAt": "2026-12-28T08:42:03.411Z",
+      "teacherComment": "Аккуратная вёрстка! Так держать.",
+      "rewardTier": "standard",
+      "coinsAwarded": 25,
+      "xpAwarded": 250
+    },
+    {
+      "id": "showcase-hw-theory-rev1",
+      "assignmentId": "showcase-hw-theory",
+      "revision": 1,
+      "submissionText": "Записал конспект и пример.",
+      "submissionUrl": "",
+      "submittedAt": "2026-12-28T08:42:03.411Z",
+      "reviewedAt": "2026-12-28T08:42:03.411Z",
+      "teacherComment": "Хорошо, что добавил пример.",
+      "rewardTier": "low",
+      "coinsAwarded": 15,
+      "xpAwarded": 150
+    },
+    {
+      "id": "showcase-hw-algorithms-rev2",
+      "assignmentId": "showcase-hw-algorithms",
+      "revision": 2,
+      "submissionText": "Добавил схему.",
+      "submissionUrl": "",
+      "submittedAt": "2026-12-28T09:10:00.000Z",
+      "reviewedAt": null,
+      "teacherComment": "",
+      "rewardTier": null,
+      "coinsAwarded": 0,
+      "xpAwarded": 0,
+      "attachments": [
+        {
+          "name": "table.csv",
+          "mimeType": "text/csv",
+          "size": 8,
+          "dataUrl": "data:text/csv;base64,YSxiCjEsMgo="
+        },
+        {
+          "name": "схема.png",
+          "mimeType": "image/png",
+          "size": 12,
+          "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAAA"
+        }
+      ]
+    },
+    {
+      "id": "showcase-hw-algorithms-rev3",
+      "assignmentId": "showcase-hw-algorithms",
+      "revision": 3,
+      "submissionText": "Финальный ответ в PDF.",
+      "submissionUrl": "",
+      "submittedAt": "2026-12-28T09:30:00.000Z",
+      "reviewedAt": null,
+      "teacherComment": "",
+      "rewardTier": null,
+      "coinsAwarded": 0,
+      "xpAwarded": 0,
+      "attachments": [
+        {
+          "name": "table.csv",
+          "mimeType": "text/csv",
+          "size": 8,
+          "dataUrl": "data:text/csv;base64,YSxiCjEsMgo="
+        },
+        {
+          "name": "схема.png",
+          "mimeType": "image/png",
+          "size": 12,
+          "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAAA"
+        },
+        {
+          "name": "answer.pdf",
+          "mimeType": "application/pdf",
+          "size": 26,
+          "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJXN5bnRoZXRpYwolJUVPRgo="
+        }
+      ]
+    }
+  ],
+  "rewardTransactions": [
+    {
+      "studentId": "showcase-artem",
+      "source": "manual_adjustment",
+      "sourceId": "showcase-baseline-showcase-artem",
+      "tier": null,
+      "reason": "Стартовый баланс демонстрационного ученика",
+      "reversalOfId": null,
+      "createdBy": "Демо-данные",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "idempotencyKey": null,
+      "correctionKind": "manual",
+      "id": "showcase-baseline-coins-showcase-artem",
+      "rewardKind": "coins",
+      "amount": 2430
+    },
+    {
+      "studentId": "showcase-eva",
+      "source": "manual_adjustment",
+      "sourceId": "showcase-baseline-showcase-eva",
+      "tier": null,
+      "reason": "Стартовый баланс демонстрационного ученика",
+      "reversalOfId": null,
+      "createdBy": "Демо-данные",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "idempotencyKey": null,
+      "correctionKind": "manual",
+      "id": "showcase-baseline-coins-showcase-eva",
+      "rewardKind": "coins",
+      "amount": 540
+    },
+    {
+      "studentId": "showcase-maxim",
+      "source": "manual_adjustment",
+      "sourceId": "showcase-baseline-showcase-maxim",
+      "tier": null,
+      "reason": "Стартовый баланс демонстрационного ученика",
+      "reversalOfId": null,
+      "createdBy": "Демо-данные",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "idempotencyKey": null,
+      "correctionKind": "manual",
+      "id": "showcase-baseline-coins-showcase-maxim",
+      "rewardKind": "coins",
+      "amount": 780
+    },
+    {
+      "studentId": "showcase-sofia",
+      "source": "manual_adjustment",
+      "sourceId": "showcase-baseline-showcase-sofia",
+      "tier": null,
+      "reason": "Стартовый баланс демонстрационного ученика",
+      "reversalOfId": null,
+      "createdBy": "Демо-данные",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "idempotencyKey": null,
+      "correctionKind": "manual",
+      "id": "showcase-baseline-coins-showcase-sofia",
+      "rewardKind": "coins",
+      "amount": 1260
+    },
+    {
+      "studentId": "showcase-artem",
+      "source": "manual_adjustment",
+      "sourceId": "showcase-baseline-showcase-artem",
+      "tier": null,
+      "reason": "Стартовый баланс демонстрационного ученика",
+      "reversalOfId": null,
+      "createdBy": "Демо-данные",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "idempotencyKey": null,
+      "correctionKind": "manual",
+      "id": "showcase-baseline-xp-showcase-artem",
+      "rewardKind": "xp",
+      "amount": 7480
+    },
+    {
+      "studentId": "showcase-eva",
+      "source": "manual_adjustment",
+      "sourceId": "showcase-baseline-showcase-eva",
+      "tier": null,
+      "reason": "Стартовый баланс демонстрационного ученика",
+      "reversalOfId": null,
+      "createdBy": "Демо-данные",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "idempotencyKey": null,
+      "correctionKind": "manual",
+      "id": "showcase-baseline-xp-showcase-eva",
+      "rewardKind": "xp",
+      "amount": 420
+    },
+    {
+      "studentId": "showcase-maxim",
+      "source": "manual_adjustment",
+      "sourceId": "showcase-baseline-showcase-maxim",
+      "tier": null,
+      "reason": "Стартовый баланс демонстрационного ученика",
+      "reversalOfId": null,
+      "createdBy": "Демо-данные",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "idempotencyKey": null,
+      "correctionKind": "manual",
+      "id": "showcase-baseline-xp-showcase-maxim",
+      "rewardKind": "xp",
+      "amount": 850
+    },
+    {
+      "studentId": "showcase-sofia",
+      "source": "manual_adjustment",
+      "sourceId": "showcase-baseline-showcase-sofia",
+      "tier": null,
+      "reason": "Стартовый баланс демонстрационного ученика",
+      "reversalOfId": null,
+      "createdBy": "Демо-данные",
+      "createdAt": "2026-12-28T08:42:03.411Z",
+      "idempotencyKey": null,
+      "correctionKind": "manual",
+      "id": "showcase-baseline-xp-showcase-sofia",
+      "rewardKind": "xp",
+      "amount": 3420
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach_boss_without_hints",
+      "code": "boss_without_hints",
+      "title": "Без подсказок",
+      "description": "Победить босса с бонусом, не используя подсказки.",
+      "iconId": "💎",
+      "criteriaVersion": 1,
+      "rewardCoins": 50,
+      "rewardXp": 40
+    },
+    {
+      "id": "ach_first_boss",
+      "code": "first_boss",
+      "title": "Победитель босса",
+      "description": "Ты победил(а) своего первого босса!",
+      "iconId": "🐉",
+      "criteriaVersion": 1,
+      "rewardCoins": 300,
+      "rewardXp": 30
+    },
+    {
+      "id": "ach_first_homework",
+      "code": "first_homework",
+      "title": "Домашний герой",
+      "description": "Получить награду за первое проверенное домашнее задание.",
+      "iconId": "📚",
+      "criteriaVersion": 1,
+      "rewardCoins": 10,
+      "rewardXp": 10
+    },
+    {
+      "id": "ach_first_lesson",
+      "code": "first_lesson",
+      "title": "Первый урок",
+      "description": "Ты провёл(а) свой первый урок в Tutor Flow.",
+      "iconId": "📖",
+      "criteriaVersion": 1,
+      "rewardCoins": 100,
+      "rewardXp": 10
+    },
+    {
+      "id": "ach_five_lessons",
+      "code": "five_lessons",
+      "title": "Серия 3 дня",
+      "description": "Ты занимался(ась) 3 дня подряд. Отличный темп!",
+      "iconId": "🔥",
+      "criteriaVersion": 2,
+      "rewardCoins": 200,
+      "rewardXp": 20
+    },
+    {
+      "id": "ach_homework_streak_3",
+      "code": "homework_streak_3",
+      "title": "Три из трёх",
+      "description": "Получить награду за три домашних задания подряд.",
+      "iconId": "✍️",
+      "criteriaVersion": 1,
+      "rewardCoins": 30,
+      "rewardXp": 20
+    },
+    {
+      "id": "ach_level_5",
+      "code": "level_5",
+      "title": "Уровень 5",
+      "description": "Ты достиг(ла) 5 уровня! Продолжай развиваться!",
+      "iconId": "🛡️",
+      "criteriaVersion": 1,
+      "rewardCoins": 500,
+      "rewardXp": 0
+    }
+  ],
+  "studentAchievements": [
+    {
+      "id": "showcase-sa-ach_first_boss",
+      "studentId": "showcase-artem",
+      "achievementId": "ach_first_boss",
+      "unlockedAt": "2026-12-28T08:42:03.411Z",
+      "rewardTransactionId": null
+    },
+    {
+      "id": "showcase-sa-ach_first_lesson",
+      "studentId": "showcase-artem",
+      "achievementId": "ach_first_lesson",
+      "unlockedAt": "2026-12-28T08:42:03.411Z",
+      "rewardTransactionId": null
+    },
+    {
+      "id": "showcase-sa-ach_five_lessons",
+      "studentId": "showcase-artem",
+      "achievementId": "ach_five_lessons",
+      "unlockedAt": "2026-12-28T08:42:03.411Z",
+      "rewardTransactionId": null
+    },
+    {
+      "id": "showcase-sa-ach_level_5",
+      "studentId": "showcase-artem",
+      "achievementId": "ach_level_5",
+      "unlockedAt": "2026-12-28T08:42:03.411Z",
+      "rewardTransactionId": null
+    }
+  ],
+  "characterItems": [
+    {
+      "id": "item_accessory_crown",
+      "code": "accessory_crown",
+      "title": "Корона знаний",
+      "description": "Редкий аксессуар для настоящих исследователей.",
+      "slot": "accessory",
+      "priceCoins": 1200,
+      "isActive": true,
+      "icon": "👑"
+    },
+    {
+      "id": "item_accessory_headphones",
+      "code": "accessory_headphones",
+      "title": "Неоновые наушники",
+      "description": "Аксессуар для тех, кто всегда в ритме учёбы.",
+      "slot": "accessory",
+      "priceCoins": 800,
+      "isActive": true,
+      "icon": "🎧"
+    },
+    {
+      "id": "item_accessory_sword",
+      "code": "accessory_sword",
+      "title": "Меч исследователя",
+      "description": "Аксессуар для тех, кто не боится трудностей.",
+      "slot": "accessory",
+      "priceCoins": 300,
+      "isActive": true,
+      "icon": "⚔️"
+    },
+    {
+      "id": "item_avatar_fox",
+      "code": "avatar_fox",
+      "title": "Лис-исследователь",
+      "description": "Аватар для любознательных.",
+      "slot": "avatar",
+      "priceCoins": 60,
+      "isActive": true,
+      "icon": "🦊"
+    },
+    {
+      "id": "item_avatar_owl",
+      "code": "avatar_owl",
+      "title": "Сова-стратег",
+      "description": "Аватар для вдумчивых.",
+      "slot": "avatar",
+      "priceCoins": 80,
+      "isActive": true,
+      "icon": "🦉"
+    },
+    {
+      "id": "item_badge_crystal",
+      "code": "badge_crystal",
+      "title": "Кристалл знаний",
+      "description": "Значок за тягу к новым открытиям.",
+      "slot": "badge",
+      "priceCoins": 120,
+      "isActive": true,
+      "icon": "💠"
+    },
+    {
+      "id": "item_badge_dragon",
+      "code": "badge_dragon",
+      "title": "Ледяной дракон",
+      "description": "Значок победителя сложных задач.",
+      "slot": "badge",
+      "priceCoins": 250,
+      "isActive": true,
+      "icon": "🐉"
+    },
+    {
+      "id": "item_badge_flame",
+      "code": "badge_flame",
+      "title": "Огонь серии",
+      "description": "Значок для тех, кто не сдаётся.",
+      "slot": "badge",
+      "priceCoins": 45,
+      "isActive": true,
+      "icon": "🔥"
+    },
+    {
+      "id": "item_badge_star",
+      "code": "badge_star",
+      "title": "Звезда старта",
+      "description": "Значок за начало пути.",
+      "slot": "badge",
+      "priceCoins": 30,
+      "isActive": true,
+      "icon": "⭐"
+    },
+    {
+      "id": "item_bg_aurora",
+      "code": "background_aurora",
+      "title": "Северное сияние",
+      "description": "Волшебный фон для смелых идей.",
+      "slot": "background",
+      "priceCoins": 120,
+      "isActive": true,
+      "icon": "🌌"
+    },
+    {
+      "id": "item_bg_dawn",
+      "code": "background_dawn",
+      "title": "Горный рассвет",
+      "description": "Фон профиля с видом на горы.",
+      "slot": "background",
+      "priceCoins": 1000,
+      "isActive": true,
+      "icon": "🏔️"
+    },
+    {
+      "id": "item_bg_forest",
+      "code": "background_forest",
+      "title": "Лес знаний",
+      "description": "Зелёный фон карточки героя.",
+      "slot": "background",
+      "priceCoins": 50,
+      "isActive": true,
+      "icon": "🌲"
+    },
+    {
+      "id": "item_bg_peaks",
+      "code": "background_peaks",
+      "title": "Закат в горах",
+      "description": "Тёплый фон для новых вершин.",
+      "slot": "background",
+      "priceCoins": 160,
+      "isActive": true,
+      "icon": "🏔️"
+    },
+    {
+      "id": "item_bg_space",
+      "code": "background_space",
+      "title": "Космический класс",
+      "description": "Звёздный фон для смелых.",
+      "slot": "background",
+      "priceCoins": 90,
+      "isActive": true,
+      "icon": "🌌"
+    },
+    {
+      "id": "item_frame_amethyst",
+      "code": "frame_amethyst",
+      "title": "Аметистовая рамка",
+      "description": "Загадочный кристалл вокруг аватара.",
+      "slot": "frame",
+      "priceCoins": 800,
+      "isActive": true,
+      "icon": "🔮"
+    },
+    {
+      "id": "item_frame_azure",
+      "code": "frame_azure",
+      "title": "Лазурная рамка",
+      "description": "Прохладное сияние для ясных мыслей.",
+      "slot": "frame",
+      "priceCoins": 250,
+      "isActive": true,
+      "icon": "❄️"
+    },
+    {
+      "id": "item_frame_elite",
+      "code": "frame_elite",
+      "title": "Элитная рамка",
+      "description": "Рамка аватара с сияющей короной.",
+      "slot": "frame",
+      "priceCoins": 1500,
+      "isActive": true,
+      "icon": "💫"
+    },
+    {
+      "id": "item_frame_emerald",
+      "code": "frame_emerald",
+      "title": "Изумрудная рамка",
+      "description": "Рамка для тех, кто растёт каждый день.",
+      "slot": "frame",
+      "priceCoins": 450,
+      "isActive": true,
+      "icon": "🍀"
+    },
+    {
+      "id": "item_frame_gold",
+      "code": "frame_gold",
+      "title": "Золотая рамка",
+      "description": "Тёплое сияние вокруг профиля.",
+      "slot": "frame",
+      "priceCoins": 70,
+      "isActive": true,
+      "icon": "🖼️"
+    },
+    {
+      "id": "item_frame_starlight",
+      "code": "frame_starlight",
+      "title": "Звёздная рамка",
+      "description": "Сияет, как ночное небо над горами.",
+      "slot": "frame",
+      "priceCoins": 1100,
+      "isActive": true,
+      "icon": "🌟"
+    }
+  ],
+  "studentInventoryItems": [
+    {
+      "id": "showcase-inv-flame",
+      "studentId": "showcase-artem",
+      "itemId": "item_badge_flame",
+      "purchasedAt": "2026-12-28T08:42:03.411Z",
+      "equipped": true
+    },
+    {
+      "id": "showcase-inv-frame",
+      "studentId": "showcase-artem",
+      "itemId": "item_frame_gold",
+      "purchasedAt": "2026-12-28T08:42:03.411Z",
+      "equipped": true
+    },
+    {
+      "id": "showcase-inv-owl",
+      "studentId": "showcase-artem",
+      "itemId": "item_avatar_owl",
+      "purchasedAt": "2026-12-28T08:42:03.411Z",
+      "equipped": false
+    },
+    {
+      "id": "showcase-inv-space",
+      "studentId": "showcase-artem",
+      "itemId": "item_bg_space",
+      "purchasedAt": "2026-12-28T08:42:03.411Z",
+      "equipped": true
+    },
+    {
+      "id": "showcase-inv-star",
+      "studentId": "showcase-artem",
+      "itemId": "item_badge_star",
+      "purchasedAt": "2026-12-28T08:42:03.411Z",
+      "equipped": false
+    }
+  ],
+  "bossAttempts": [
+    {
+      "id": "fixture-synthetic-boss-attempt",
+      "studentId": "showcase-artem",
+      "nodeId": "showcase-node-7",
+      "lessonOverrideId": null,
+      "result": "passed_with_bonus",
+      "createdAt": "2026-01-05T09:00:00.000Z"
+    }
+  ],
+  "levelUpEvents": [
+    {
+      "id": "fixture-synthetic-level-up",
+      "studentId": "showcase-artem",
+      "fromLevel": 1,
+      "toLevel": 2,
+      "xpTransactionId": "showcase-baseline-xp-showcase-artem",
+      "createdAt": "2026-01-05T09:00:00.000Z"
+    }
+  ]
+}

@@ -12,13 +12,13 @@ export function sendJson<T>(response: ServerResponse, status: number, body: T, r
   response.end(payload);
 }
 
-export async function readJson(request: IncomingMessage): Promise<unknown> {
+export async function readJsonLimited(request: IncomingMessage, maxBytes = MAX_BODY_BYTES): Promise<unknown> {
   const chunks: Buffer[] = [];
   let total = 0;
   for await (const chunk of request) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     total += buffer.length;
-    if (total > MAX_BODY_BYTES) throw new HttpError(413, "PAYLOAD_TOO_LARGE", "Request body is too large");
+    if (total > maxBytes) throw new HttpError(413, "PAYLOAD_TOO_LARGE", "Request body is too large");
     chunks.push(buffer);
   }
   if (total === 0) return {};
@@ -28,3 +28,5 @@ export async function readJson(request: IncomingMessage): Promise<unknown> {
     throw new HttpError(400, "INVALID_JSON", "Request body must be valid JSON");
   }
 }
+
+export async function readJson(request: IncomingMessage): Promise<unknown> { return readJsonLimited(request, MAX_BODY_BYTES); }

@@ -16,14 +16,14 @@ const finalPrice = z.number().finite().min(0).max(1_000_000_000);
 const status = z.enum(["scheduled", "completed", "cancelled"]);
 const participants = z.array(z.object({ studentId: uuid, finalPrice: finalPrice.optional() }).strict()).min(1).max(100)
   .refine((list) => new Set(list.map((item) => item.studentId)).size === list.length, "Participants must be unique");
-const oneOffSchema = z.object({ title, startsAt, durationMin, notes, status: status.default("scheduled"), participants, selfEmploymentRegistered: z.boolean().optional().default(false) }).strict();
+const oneOffSchema = z.object({ title, startsAt, durationMin, notes, status: status.default("scheduled"), participants, selfEmploymentRegistered: z.boolean().optional().default(false), courseNodeId: uuid.nullable().optional() }).strict();
 const seriesSchema = z.object({
   title, weekday: z.number().int().min(0).max(6), startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "startTime must be HH:MM"),
   startDate: z.string().refine(isValidDate, "Invalid startDate"), endDate: z.string().refine(isValidDate, "Invalid endDate").nullable().optional().transform((value) => value ?? null),
   timezone: z.string().min(1).max(100).refine(isValidTimezone, "Unknown IANA timezone"), durationMin, notes,
   participantIds: z.array(uuid).min(1).max(100).refine((list) => new Set(list).size === list.length, "Participants must be unique"),
 }).strict();
-const patchSchema = z.object({ title, startsAt, durationMin, status, notes, participants, expectedVersion: z.number().int().min(1).max(1_000_000_000), selfEmploymentRegistered: z.boolean().optional() }).strict();
+const patchSchema = z.object({ title, startsAt, durationMin, status, notes, participants, expectedVersion: z.number().int().min(1).max(1_000_000_000), selfEmploymentRegistered: z.boolean().optional(), courseNodeId: uuid.nullable().optional() }).strict();
 const version = z.number().int().min(1).max(1_000_000_000);
 const seriesUpdateSchema = seriesSchema.extend({ expectedVersion: version }).strict();
 const terminateSchema = z.object({ expectedVersion: version, cancelMoved: z.boolean().optional().default(false) }).strict();

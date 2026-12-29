@@ -164,3 +164,50 @@
 @media (prefers-reduced-motion: reduce) {
   .tf-calendar__day, .tf-schedule-item { transition: none; }
 }
+
+/* T06.1: день/неделя, перенос и resize на серверных командах */
+.tf-schedule-viewbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.tf-segmented { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--tf-color-border, #d9cbb9); border-radius: 12px; background: #fbf5e9; }
+.tf-timegrid-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tf-timegrid-nav strong { font-size: 0.94rem; font-variant-numeric: tabular-nums; }
+.tf-timegrid-scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--tf-color-border, #e4d8c7); border-radius: 14px; background: #fffdf8; }
+.tf-timegrid { min-width: calc(var(--tf-grid-col, 116px) + 7 * 126px); }
+.tf-timegrid--day { min-width: 0; }
+.tf-timegrid__head { display: grid; grid-template-columns: var(--tf-grid-col, 116px) repeat(auto-fit, minmax(0, 1fr)); border-bottom: 1px solid var(--tf-color-border, #e4d8c7); background: #fbf5e9; }
+.tf-timegrid--week .tf-timegrid__head { grid-template-columns: var(--tf-grid-col, 116px) repeat(7, minmax(112px, 1fr)); }
+.tf-timegrid--day .tf-timegrid__head { grid-template-columns: var(--tf-grid-col, 196px) minmax(0, 1fr); }
+.tf-timegrid__heading { display: grid; gap: 2px; padding: 9px 8px; text-align: center; border-left: 1px solid var(--tf-color-border, #e4d8c7); font-size: 0.84rem; }
+.tf-timegrid__heading small { color: var(--tf-color-muted, #776d60); }
+.tf-timegrid__body { display: flex; position: relative; }
+.tf-timegrid__hours { position: relative; flex: 0 0 var(--tf-grid-col, 116px); height: 1344px; color: var(--tf-color-muted, #776d60); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.tf-timegrid__hours span { position: absolute; right: 8px; transform: translateY(-0.55em); }
+.tf-timegrid__day { position: relative; flex: 1 1 0; min-width: 112px; border-left: 1px solid var(--tf-color-border, #e4d8c7); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 55px, #eee3d4 55px, #eee3d4 56px); }
+.tf-timegrid--day .tf-timegrid__day { min-width: 0; }
+.tf-timegrid__day.is-dragover { background-color: #fff3de; }
+.tf-timegrid__event { position: absolute; left: 3px; right: 3px; display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 1px solid #b88c61; border-left: 4px solid #a15c2d; border-radius: 8px; background: #fff5e7; color: var(--tf-color-text, #2e2a24); font-size: 0.75rem; text-align: left; cursor: grab; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.08); }
+.tf-timegrid__event-main { flex: 1 1 auto; display: grid; align-content: start; gap: 2px; min-width: 0; padding: 4px 6px; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: inherit; }
+.tf-timegrid__event-main:focus-visible { outline: 2px solid #a15c2d; outline-offset: -2px; }
+.tf-timegrid__event.has-resize .tf-timegrid__event-main { padding-right: 26px; }
+.tf-timegrid__resize::after { content: ""; position: absolute; right: 5px; bottom: 4px; width: 12px; height: 3px; border-radius: 2px; background: #a87850; opacity: 0.75; }
+.tf-timegrid__event strong, .tf-timegrid__event small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+.tf-timegrid__event small { color: var(--tf-color-muted, #776d60); }
+.tf-timegrid__event.is-selected { outline: 2px solid #a15c2d; outline-offset: 1px; z-index: 2; }
+.tf-timegrid__event.is-pending { opacity: 0.72; cursor: progress; }
+.tf-timegrid__event--completed { background: #eef7ed; border-color: #7ca57a; border-left-color: #3f7b43; }
+.tf-timegrid__event--cancelled { background: #f1ece8; border-color: #b8a99f; border-left-color: #7d6d63; text-decoration: line-through; opacity: 0.85; }
+.tf-timegrid__event--scheduled[aria-label*="Завершено"], .tf-timegrid__event--scheduled[aria-label*="Отменено"] { cursor: default; }
+.tf-timegrid__resize { position: absolute; right: 0; top: 0; bottom: 0; width: 24px; min-height: 24px; padding: 0; border: 0; border-radius: 0 6px 6px 0; background: transparent; cursor: ns-resize; touch-action: none; }
+.tf-timegrid__resize:hover, .tf-timegrid__resize:focus-visible { background: #d9a681; outline: none; }
+.tf-quick-actions { display: grid; gap: 6px; margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--tf-color-border, #d9cbb9); border-radius: 12px; font-size: 0.84rem; }
+.tf-quick-actions > div { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 720px) { .tf-schedule-viewbar { align-items: stretch; } .tf-segmented { width: 100%; } .tf-segmented > * { flex: 1 1 auto; } .tf-timegrid-nav { width: 100%; justify-content: space-between; } }
+
+/* В недельной/дневной сетке карточка выбранного занятия переносится под сетку, чтобы семь колонок были видны на широком экране. */
+.tf-schedule-layout:has(.tf-timegrid) { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 720px) { .tf-timegrid__event strong { font-size: 0.72rem; } }
+@media (max-width: 480px) {
+  .tf-timegrid--day { --tf-grid-col: 64px !important; }
+  .tf-timegrid__heading { padding: 8px 4px; font-size: 0.78rem; }
+  .tf-timegrid__hours { font-size: 0.68rem; }
+  .tf-timegrid__hours span { right: 5px; }
+}

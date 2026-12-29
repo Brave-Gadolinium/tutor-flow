@@ -28,6 +28,8 @@ const SettingsPage = lazy(() =>
     default: module.SettingsPage,
   })),
 );
+const CloudForgotPasswordPage = lazy(() => import("../modules/accounts/ui/CloudAccountSecurity").then((module) => ({ default: module.CloudForgotPasswordPage })));
+const CloudResetPasswordPage = lazy(() => import("../modules/accounts/ui/CloudAccountSecurity").then((module) => ({ default: module.CloudResetPasswordPage })));
 const AnalyticsPage = lazy(() =>
   import("../pages/analytics/AnalyticsPage").then((module) => ({
     default: module.AnalyticsPage,
@@ -112,6 +114,48 @@ const CloudScheduleTeacherPage = lazy(() =>
     default: module.CloudScheduleTeacherPage,
   })),
 );
+const CloudOverviewTeacherPage = lazy(() =>
+  import("../modules/accounts/ui/CloudAnalytics").then((module) => ({
+    default: module.CloudOverviewTeacherPage,
+  })),
+);
+const CloudAnalyticsTeacherPage = lazy(() =>
+  import("../modules/accounts/ui/CloudAnalytics").then((module) => ({
+    default: module.CloudAnalyticsTeacherPage,
+  })),
+);
+const CloudSettingsPage = lazy(() =>
+  import("../modules/accounts/ui/CloudSettings").then((module) => ({
+    default: module.CloudSettingsPage,
+  })),
+);
+const CloudCoursesTeacherPage = lazy(() =>
+  import("../modules/accounts/ui/CloudCourses").then((module) => ({ default: module.CloudCoursesTeacherPage })),
+);
+const CloudQuestionBankTeacherPage = lazy(() =>
+  import("../modules/accounts/ui/CloudQuestionBank").then((module) => ({ default: module.CloudQuestionBankTeacherPage })),
+);
+const CloudCoursesStudentPage = lazy(() =>
+  import("../modules/accounts/ui/CloudCourses").then((module) => ({ default: module.CloudCoursesStudentPage })),
+);
+const CloudRewardsTeacherPage = lazy(() =>
+  import("../modules/accounts/ui/CloudRewards").then((module) => ({ default: module.CloudRewardsTeacherPage })),
+);
+const CloudRewardsStudentPage = lazy(() =>
+  import("../modules/accounts/ui/CloudRewards").then((module) => ({ default: module.CloudRewardsStudentPage })),
+);
+const CloudHomeworkTeacherPage = lazy(() =>
+  import("../modules/accounts/ui/CloudHomework").then((module) => ({ default: module.CloudHomeworkTeacherPage })),
+);
+const CloudHomeworkStudentPage = lazy(() =>
+  import("../modules/accounts/ui/CloudHomework").then((module) => ({ default: module.CloudHomeworkStudentPage })),
+);
+const CloudBossShopTeacherPage = lazy(() =>
+  import("../modules/accounts/ui/CloudBossShop").then((module) => ({ default: module.CloudBossShopTeacherPage })),
+);
+const CloudBossShopStudentPage = lazy(() =>
+  import("../modules/accounts/ui/CloudBossShop").then((module) => ({ default: module.CloudBossShopStudentPage })),
+);
 const CloudStudentPage = lazy(() =>
   import("../modules/accounts/ui/CloudWorkspace").then((module) => ({
     default: module.CloudStudentPage,
@@ -130,6 +174,16 @@ export const router = createBrowserRouter([
     errorElement: <NotFoundPage />,
   },
   {
+    path: "/forgot-password",
+    element: withSuspense(<CloudForgotPasswordPage />),
+    errorElement: <NotFoundPage />,
+  },
+  {
+    path: "/reset-password",
+    element: withSuspense(<CloudResetPasswordPage />),
+    errorElement: <NotFoundPage />,
+  },
+  {
     path: "/app/teacher",
     element: withSuspense(<CloudTeacherPage />),
     errorElement: <NotFoundPage />,
@@ -140,8 +194,32 @@ export const router = createBrowserRouter([
     errorElement: <NotFoundPage />,
   },
   {
+    path: "/app/teacher/overview",
+    element: withSuspense(<CloudOverviewTeacherPage />),
+    errorElement: <NotFoundPage />,
+  },
+  {
+    path: "/app/teacher/analytics",
+    element: withSuspense(<CloudAnalyticsTeacherPage />),
+    errorElement: <NotFoundPage />,
+  },
+  { path: "/app/teacher/courses", element: withSuspense(<CloudCoursesTeacherPage />), errorElement: <NotFoundPage /> },
+  { path: "/app/teacher/question-bank", element: withSuspense(<CloudQuestionBankTeacherPage />), errorElement: <NotFoundPage /> },
+  { path: "/app/student/courses", element: withSuspense(<CloudCoursesStudentPage />), errorElement: <NotFoundPage /> },
+  { path: "/app/teacher/rewards", element: withSuspense(<CloudRewardsTeacherPage />), errorElement: <NotFoundPage /> },
+  { path: "/app/student/rewards", element: withSuspense(<CloudRewardsStudentPage />), errorElement: <NotFoundPage /> },
+  { path: "/app/teacher/homework", element: withSuspense(<CloudHomeworkTeacherPage />), errorElement: <NotFoundPage /> },
+  { path: "/app/student/homework", element: withSuspense(<CloudHomeworkStudentPage />), errorElement: <NotFoundPage /> },
+  { path: "/app/teacher/shop", element: withSuspense(<CloudBossShopTeacherPage />), errorElement: <NotFoundPage /> },
+  { path: "/app/student/shop", element: withSuspense(<CloudBossShopStudentPage />), errorElement: <NotFoundPage /> },
+  {
     path: "/app/student",
     element: withSuspense(<CloudStudentPage />),
+    errorElement: <NotFoundPage />,
+  },
+  {
+    path: "/app/settings",
+    element: withSuspense(<CloudSettingsPage />),
     errorElement: <NotFoundPage />,
   },
   {

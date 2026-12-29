@@ -6,6 +6,7 @@ import type { AuthUser } from "../auth/authorization.js";
 import { HttpError } from "../http/httpError.js";
 import { readJson, sendJson } from "../http/json.js";
 import { createSessionToken } from "../auth/session.js";
+import { deliverInvitation } from "../auth/mail.js";
 import { withTransaction } from "../db/pool.js";
 import { createOneOff, listTeacherOccurrences } from "../schedule/service.js";
 
@@ -104,6 +105,7 @@ async function issueInvitation(db: Queryable, teacherId: string, studentId: stri
     }
     throw error;
   }
+  await deliverInvitation(email, token.raw, iso(inserted.rows[0].expires_at));
   return {
     email,
     path: `/join?token=${token.raw}`,
@@ -112,8 +114,11 @@ async function issueInvitation(db: Queryable, teacherId: string, studentId: stri
 }
 
 async function listLessons(db: pg.Pool, teacherId: string, studentId: string) {
+  const now = Date.now();
+  const from = new Date(now - 180 * 86_400_000);
+  const to = new Date(now + 190 * 86_400_000);
   const occurrences = await listTeacherOccurrences(db, teacherId, {
-    from: new Date("2000-01-01T00:00:00.000Z"), to: new Date("2100-01-01T00:00:00.000Z"), studentId, maxDays: 40000,
+    from, to, studentId, maxDays: 370,
   });
   return occurrences.reverse().map((item) => ({
     id: item.id, studentId, title: item.title, startsAt: item.startsAt, durationMin: item.durationMin,

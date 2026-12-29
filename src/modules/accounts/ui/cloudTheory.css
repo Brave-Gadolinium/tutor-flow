@@ -1,0 +1,2055 @@
+/* Теория и мини-тест (Tutor Flow, этап 56). Тёплая бумага: бежевый/терракотовый, токены --tf-* из shared/design/tokens.css. */
+
+.tf-theory,
+.tf-theory-dialog {
+  --tf-th-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-body);
+}
+
+.tf-theory *,
+.tf-theory *::before,
+.tf-theory *::after,
+.tf-theory-dialog *,
+.tf-theory-dialog *::before,
+.tf-theory-dialog *::after {
+  box-sizing: border-box;
+}
+
+.tf-theory :focus-visible,
+.tf-theory-dialog :focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 2px;
+}
+
+.tf-theory p {
+  margin: 0;
+}
+
+/* ===== Блок ученика внутри карточки урока ===== */
+.tf-theory {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tf-line);
+  font-size: var(--tf-fs-md);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory__loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px dashed var(--tf-line-strong);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-2);
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+}
+
+.tf-theory__muted {
+  margin: 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+}
+
+.tf-theory__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.tf-theory__heading {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tf-theory__eyebrow {
+  margin: 0;
+  color: var(--tf-accent-text);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.tf-theory__title {
+  margin: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.4rem);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--tf-radius-pill);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.tf-theory-status::before {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.tf-theory-status.is-neutral {
+  border-color: var(--tf-line-strong);
+  background: var(--tf-surface-3);
+  color: var(--tf-ink-2);
+}
+
+.tf-theory-status.is-warning {
+  border-color: #e7cf9f;
+  background: var(--tf-warn-bg);
+  color: var(--tf-warn);
+}
+
+.tf-theory-status.is-success {
+  border-color: #b9d8c5;
+  background: var(--tf-ok-bg);
+  color: var(--tf-ok);
+}
+
+/* Прогресс изучения разделов */
+.tf-theory-progress {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-2);
+}
+
+.tf-theory-progress__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  font-size: var(--tf-fs-sm);
+}
+
+.tf-theory-progress__head strong {
+  font-weight: 650;
+}
+
+.tf-theory-progress__head span {
+  color: var(--tf-accent-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tf-theory-progress__track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--tf-radius-pill);
+  background: var(--tf-surface-3);
+}
+
+.tf-theory-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--tf-accent), #cf754d);
+  transition: width 0.3s var(--tf-ease);
+}
+
+.tf-theory-progress__hint {
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  line-height: 1.45;
+}
+
+/* Разделы теории */
+.tf-theory__sections {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tf-theory-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--tf-line);
+  border-left: 4px solid var(--tf-line-strong);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface);
+}
+
+.tf-theory-section.is-studied {
+  border-left-color: var(--tf-ok);
+  background: #fbfdf9;
+}
+
+.tf-theory-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.tf-theory-section__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: var(--tf-fs-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-section__num {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--tf-accent-soft);
+  color: var(--tf-accent-text);
+  font-family: var(--tf-font-body);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+}
+
+.tf-theory-section.is-studied .tf-theory-section__num {
+  background: var(--tf-ok-bg);
+  color: var(--tf-ok);
+}
+
+.tf-theory-section__state {
+  flex: none;
+  padding: 2px 9px;
+  border: 1px solid var(--tf-line-strong);
+  border-radius: var(--tf-radius-pill);
+  background: var(--tf-surface-2);
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.tf-theory-section__state.is-studied {
+  border-color: #b9d8c5;
+  background: var(--tf-ok-bg);
+  color: var(--tf-ok);
+}
+
+.tf-theory-section__blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tf-theory-section__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.tf-theory-section__done {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--tf-ok);
+  font-size: var(--tf-fs-sm);
+  font-weight: 650;
+}
+
+.tf-theory-section__done span {
+  font-weight: 800;
+}
+
+/* Rich-блоки (только текст в JSX, без dangerouslySetInnerHTML) */
+.tf-theory-block {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.tf-theory-block--heading {
+  margin-top: 4px;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-block--text {
+  color: #2b322d;
+  font-size: var(--tf-fs-md);
+  line-height: 1.6;
+}
+
+.tf-theory-block--callout {
+  padding: 10px 12px 10px 14px;
+  border: 1px solid #eed7b6;
+  border-left: 4px solid #c9862b;
+  border-radius: 0 var(--tf-radius-sm) var(--tf-radius-sm) 0;
+  background: var(--tf-warn-bg);
+  color: #4d3410;
+  font-size: var(--tf-fs-sm);
+  line-height: 1.55;
+}
+
+.tf-theory-block__label {
+  margin: 0 0 3px;
+  color: inherit;
+  font-family: var(--tf-font-body);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tf-theory-block--callout .tf-theory-block__label {
+  color: var(--tf-warn);
+}
+
+.tf-theory-block__body {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.tf-theory-block--example {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface-2);
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.55;
+}
+
+.tf-theory-block--example .tf-theory-block__label {
+  margin: 0;
+  color: var(--tf-accent-text);
+}
+
+.tf-theory-block--example .tf-theory-block__body {
+  font-size: var(--tf-fs-md);
+}
+
+/* Код: monospace pre + копирование */
+.tf-theory-block--code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  margin: 2px 0;
+  overflow: hidden;
+  border: 1px solid #2f3a3d;
+  border-radius: var(--tf-radius-md);
+  background: #1d272a;
+  color: #f2ede2;
+}
+
+.tf-theory-code__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-bottom: 1px solid #34434a;
+  background: #263337;
+}
+
+.tf-theory-code__lang {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: #3b4d54;
+  color: #f6e8d5;
+  font-family: var(--tf-th-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: lowercase;
+}
+
+.tf-theory-code__title {
+  flex: 1 1 100px;
+  min-width: 0;
+  color: #e6dfd2;
+  font-size: var(--tf-fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-code__copy {
+  flex: none;
+  margin-left: auto;
+  padding: 5px 11px;
+  border: 1px solid #9fc3b4;
+  border-radius: 7px;
+  background: #33594d;
+  color: #ffffff;
+  font: inherit;
+  font-size: var(--tf-fs-xs);
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background 0.15s var(--tf-ease), border-color 0.15s var(--tf-ease);
+}
+
+.tf-theory-code__copy:hover {
+  background: #3e6b5c;
+  border-color: #c4dfd4;
+}
+
+.tf-theory-code__copy:focus-visible {
+  outline: 2px solid #ffd591;
+  outline-offset: 2px;
+}
+
+.tf-theory-code {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  color: #f6f1e7;
+  font-family: var(--tf-th-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tf-theory-code:focus-visible {
+  outline: 2px solid #ffd591;
+  outline-offset: -2px;
+}
+
+.tf-theory-code code {
+  font: inherit;
+  white-space: inherit;
+}
+
+.tf-theory-code__feedback {
+  padding: 0 12px;
+  background: #1d272a;
+}
+
+.tf-theory-code__feedback:not(:empty) {
+  padding-bottom: 9px;
+}
+
+.tf-theory__copy-msg {
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: var(--tf-fs-xs);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory__copy-msg.is-ok {
+  background: #26443a;
+  color: #d9f2e4;
+}
+
+.tf-theory__copy-msg.is-warn {
+  background: #5a2d24;
+  color: #ffe3d6;
+}
+
+/* ===== Мини-тест ===== */
+.tf-theory-test,
+.tf-theory-result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--tf-line-strong);
+  border-radius: var(--tf-radius-md);
+  background: linear-gradient(180deg, #fffdf8, var(--tf-surface-2));
+  box-shadow: 0 1px 2px rgb(45 35 20 / 0.04);
+}
+
+.tf-theory-test.is-finished-highlight {
+  border-color: var(--tf-accent);
+}
+
+.tf-theory-test__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.tf-theory-test__title {
+  margin: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: var(--tf-fs-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-test__counter {
+  flex: none;
+  padding: 3px 10px;
+  border: 1px solid var(--tf-line-strong);
+  border-radius: var(--tf-radius-pill);
+  background: var(--tf-surface);
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tf-theory-test__rule {
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+}
+
+.tf-theory-test__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tf-theory-test__dot {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--tf-line-strong);
+  border-radius: 9px;
+  background: var(--tf-surface);
+  color: var(--tf-ink);
+  font: inherit;
+  font-size: var(--tf-fs-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.15s var(--tf-ease), border-color 0.15s var(--tf-ease);
+}
+
+.tf-theory-test__dot:hover {
+  border-color: var(--tf-accent);
+  background: var(--tf-accent-soft);
+}
+
+.tf-theory-test__dot.is-answered {
+  border-color: #b9d8c5;
+  background: var(--tf-ok-bg);
+  color: var(--tf-ok);
+}
+
+.tf-theory-test__dot.is-current {
+  border-color: var(--tf-accent);
+  background: var(--tf-accent);
+  color: var(--tf-on-accent);
+  box-shadow: 0 0 0 2px var(--tf-accent-soft-strong);
+}
+
+.tf-theory-test__dot:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.tf-theory-test__meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.tf-theory-test__meta > div {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+}
+
+.tf-theory-test__meta dt {
+  margin: 0 0 1px;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.tf-theory-test__meta dd {
+  margin: 0;
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-sm);
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-test__rules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+}
+
+.tf-theory-test__rules li::marker {
+  color: var(--tf-accent);
+}
+
+.tf-theory-test__last {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--tf-accent);
+  border-radius: 0 var(--tf-radius-sm) var(--tf-radius-sm) 0;
+  background: var(--tf-accent-soft);
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+}
+
+.tf-theory-test__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tf-theory-test__actions .tf-btn {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.tf-theory-test__refresh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tf-theory-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--tf-radius-pill);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tf-theory-pill.is-success {
+  border-color: #b9d8c5;
+  background: var(--tf-ok-bg);
+  color: var(--tf-ok);
+}
+
+.tf-theory-pill.is-warning {
+  border-color: #e7cf9f;
+  background: var(--tf-warn-bg);
+  color: var(--tf-warn);
+}
+
+/* Вопрос */
+.tf-theory-question {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tf-theory-question__fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tf-theory-question__prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-question__num {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--tf-radius-pill);
+  background: var(--tf-accent-soft);
+  color: var(--tf-accent-text);
+  font-family: var(--tf-font-body);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.tf-theory-options {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.tf-theory-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--tf-line-strong);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-md);
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.15s var(--tf-ease), background 0.15s var(--tf-ease);
+}
+
+.tf-theory-option:hover {
+  border-color: var(--tf-accent);
+}
+
+.tf-theory-option input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--tf-accent);
+}
+
+.tf-theory-option__letter {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: -1px;
+  border: 1px solid var(--tf-line-strong);
+  border-radius: 50%;
+  background: var(--tf-surface-2);
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+}
+
+.tf-theory-option__text {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-top: 1px;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-option.is-selected {
+  border-color: var(--tf-accent);
+  background: var(--tf-accent-soft);
+}
+
+.tf-theory-option.is-selected .tf-theory-option__letter {
+  border-color: var(--tf-accent);
+  background: var(--tf-accent);
+  color: var(--tf-on-accent);
+}
+
+.tf-theory-option:has(input:focus-visible) {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 2px;
+}
+
+.tf-theory-option input:focus-visible {
+  outline: none;
+}
+
+.tf-theory-question__tip {
+  margin: 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  line-height: 1.45;
+}
+
+/* Фидбек после серверной проверки ответа */
+.tf-theory-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid;
+  border-radius: var(--tf-radius-md);
+}
+
+.tf-theory-reveal.is-correct {
+  border-color: #b9d8c5;
+  background: var(--tf-ok-bg);
+}
+
+.tf-theory-reveal.is-wrong {
+  border-color: #efc4bc;
+  background: var(--tf-danger-bg);
+}
+
+.tf-theory-reveal__verdict {
+  margin: 0;
+  font-family: var(--tf-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tf-theory-reveal.is-correct .tf-theory-reveal__verdict {
+  color: var(--tf-ok);
+}
+
+.tf-theory-reveal.is-wrong .tf-theory-reveal__verdict {
+  color: var(--tf-danger);
+}
+
+.tf-theory-reveal__line {
+  margin: 0;
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-reveal__line span {
+  color: var(--tf-ink-2);
+}
+
+.tf-theory-reveal__line strong {
+  font-weight: 650;
+}
+
+.tf-theory-reveal__explain {
+  margin-top: 2px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--tf-info);
+  border-radius: 0 var(--tf-radius-sm) var(--tf-radius-sm) 0;
+  background: rgb(255 253 248 / 0.78);
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.55;
+}
+
+.tf-theory-reveal.is-wrong .tf-theory-reveal__explain {
+  border-left-color: var(--tf-accent);
+}
+
+.tf-theory-reveal__label {
+  margin: 0 0 2px;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tf-theory-reveal__explain p:last-child {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-reveal__noexplain {
+  margin: 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  font-style: italic;
+}
+
+/* Итог попытки */
+.tf-theory-result {
+  border-color: var(--tf-line-strong);
+}
+
+.tf-theory-result__title {
+  margin: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tf-theory-result__verdict {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid;
+  border-radius: var(--tf-radius-sm);
+  font-size: var(--tf-fs-md);
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.tf-theory-result__verdict.is-passed {
+  border-color: #b9d8c5;
+  background: var(--tf-ok-bg);
+  color: var(--tf-ok);
+}
+
+.tf-theory-result__verdict.is-failed {
+  border-color: #efc4bc;
+  background: var(--tf-danger-bg);
+  color: var(--tf-danger);
+}
+
+.tf-theory-result__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.tf-theory-result__stats > div {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+}
+
+.tf-theory-result__stats dt {
+  margin: 0 0 1px;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  font-weight: 600;
+}
+
+.tf-theory-result__stats dd {
+  margin: 0;
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-md);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-result__note {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--tf-accent);
+  border-radius: 0 var(--tf-radius-sm) var(--tf-radius-sm) 0;
+  background: var(--tf-accent-soft);
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+}
+
+/* История попыток (общая для ученика и преподавателя) */
+.tf-theory-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tf-theory-history__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.tf-theory-history__title {
+  margin: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: var(--tf-fs-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-attempts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.tf-theory-attempts > li {
+  min-width: 0;
+}
+
+.tf-theory-attempt {
+  min-width: 0;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+}
+
+.tf-theory-attempt[open] {
+  border-color: var(--tf-line-strong);
+  box-shadow: 0 1px 2px rgb(45 35 20 / 0.04);
+}
+
+.tf-theory-attempt__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: var(--tf-radius-sm);
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.45;
+  cursor: pointer;
+  list-style: none;
+}
+
+.tf-theory-attempt__summary::-webkit-details-marker {
+  display: none;
+}
+
+.tf-theory-attempt__summary::before {
+  flex: none;
+  width: 0;
+  height: 0;
+  margin: 0 2px 0 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid var(--tf-accent);
+  content: "";
+  transition: transform 0.15s var(--tf-ease);
+}
+
+.tf-theory-attempt[open] > .tf-theory-attempt__summary::before {
+  transform: rotate(90deg);
+}
+
+.tf-theory-attempt__summary:hover {
+  background: var(--tf-surface-2);
+}
+
+.tf-theory-attempt__summary:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 2px;
+}
+
+.tf-theory-attempt__student {
+  min-width: 0;
+  font-family: var(--tf-font-display);
+  font-size: var(--tf-fs-md);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-attempt__num {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.tf-theory-attempt__badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--tf-radius-pill);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tf-theory-attempt__badge.is-passed {
+  border-color: #b9d8c5;
+  background: var(--tf-ok-bg);
+  color: var(--tf-ok);
+}
+
+.tf-theory-attempt__badge.is-failed {
+  border-color: #efc4bc;
+  background: var(--tf-danger-bg);
+  color: var(--tf-danger);
+}
+
+.tf-theory-attempt__badge.is-in_progress {
+  border-color: #e7cf9f;
+  background: var(--tf-warn-bg);
+  color: var(--tf-warn);
+}
+
+.tf-theory-attempt__score {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-attempt__date {
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  white-space: nowrap;
+}
+
+.tf-theory-attempt__reward {
+  flex: 1 1 auto;
+  color: var(--tf-ok);
+  font-size: var(--tf-fs-xs);
+  font-weight: 650;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-attempt__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--tf-line);
+  background: var(--tf-surface-2);
+  border-radius: 0 0 var(--tf-radius-sm) var(--tf-radius-sm);
+}
+
+.tf-theory-attempt__meta {
+  margin: 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-history-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.tf-theory-history-answers > li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--tf-line);
+  border-left: 3px solid var(--tf-line-strong);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+}
+
+.tf-theory-history-answers > li.is-correct {
+  border-left-color: var(--tf-ok);
+}
+
+.tf-theory-history-answers > li.is-wrong {
+  border-left-color: var(--tf-danger);
+}
+
+.tf-theory-history-answers p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-history-answers__prompt {
+  color: var(--tf-ink);
+  font-weight: 650;
+}
+
+.tf-theory-history-answers__verdict {
+  font-weight: 700;
+}
+
+.tf-theory-history-answers > li.is-correct .tf-theory-history-answers__verdict {
+  color: var(--tf-ok);
+}
+
+.tf-theory-history-answers > li.is-wrong .tf-theory-history-answers__verdict {
+  color: var(--tf-danger);
+}
+
+.tf-theory-history-answers__explain {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--tf-surface-2);
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-xs);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.tf-theory-history-answers__time {
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+}
+
+/* ===== Диалог преподавателя ===== */
+.tf-dialog-overlay:has(.tf-theory-dialog) {
+  padding: clamp(8px, 2vw, 24px);
+}
+
+.tf-theory-dialog.tf-dialog {
+  width: min(100%, 1040px);
+  max-height: calc(100dvh - clamp(16px, 4vw, 48px));
+  font-family: var(--tf-font-body);
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-dialog .tf-dialog__header {
+  flex: none;
+  padding: 20px 24px 14px;
+  gap: 12px;
+}
+
+.tf-theory-dialog .tf-dialog__title {
+  font-size: clamp(1.35rem, 1.5vw + 0.9rem, 1.85rem);
+}
+
+.tf-theory-dialog .tf-dialog__heading {
+  min-width: 0;
+}
+
+.tf-theory-dialog .tf-dialog__eyebrow,
+.tf-theory-dialog .tf-dialog__subtitle {
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-dialog .tf-dialog__body {
+  padding: 16px 24px 20px;
+}
+
+.tf-theory-dialog .tf-dialog__footer {
+  flex: none;
+  padding: 12px 24px;
+  gap: 10px 14px;
+}
+
+.tf-theory-dialog .tf-dialog__actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tf-theory-dialog .tf-dialog__note {
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: 62ch;
+}
+
+.tf-dialog__loading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px 24px;
+  color: var(--tf-ink);
+}
+
+.tf-dialog__loading-title {
+  margin: 2px 0 0;
+  font-size: var(--tf-fs-md);
+  font-weight: 650;
+}
+
+.tf-dialog__loading-text {
+  margin: 2px 0 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+}
+
+.tf-theory-dialog .tf-alert {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Вкладки */
+.tf-theory-tabs {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--tf-line);
+  background: var(--tf-surface-2);
+}
+
+.tf-theory-tab {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--tf-ink-2);
+  font: inherit;
+  font-family: var(--tf-font-body);
+  font-size: var(--tf-fs-sm);
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: color 0.15s var(--tf-ease), background 0.15s var(--tf-ease);
+}
+
+.tf-theory-tab:hover {
+  background: var(--tf-surface-3);
+  color: var(--tf-ink);
+}
+
+.tf-theory-tab[aria-selected="true"] {
+  border-bottom-color: var(--tf-accent);
+  background: var(--tf-surface);
+  color: var(--tf-accent-text);
+  font-weight: 700;
+}
+
+.tf-theory-tab:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: -3px;
+}
+
+/* Форма редактора: шапка/вкладки/футер фиксированы, тело прокручивается */
+.tf-theory-dialog form.tf-theory-form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tf-theory-dialog .tf-theory-body {
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tf-theory-body[role="tabpanel"]:not(.tf-theory-form .tf-theory-body) {
+  padding-top: 16px;
+}
+
+.tf-theory-ed-recover {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tf-theory-history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-2);
+}
+
+.tf-theory-history-toolbar .tf-theory-ed-field {
+  flex: 1 1 220px;
+}
+
+/* Поля и элементы формы */
+.tf-theory-dialog .tf-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--tf-line-strong);
+  border-radius: 8px;
+  background: #fffdf9;
+  color: var(--tf-ink);
+  font: inherit;
+  font-family: var(--tf-font-body);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.45;
+  box-sizing: border-box;
+  transition: border-color 0.15s var(--tf-ease), box-shadow 0.15s var(--tf-ease);
+}
+
+.tf-theory-dialog textarea.tf-input {
+  display: block;
+  min-height: 76px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.tf-theory-dialog select.tf-input {
+  appearance: auto;
+  cursor: pointer;
+}
+
+.tf-theory-dialog .tf-input:hover {
+  border-color: #b6a58f;
+}
+
+.tf-theory-dialog .tf-input:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 1px;
+  border-color: var(--tf-focus);
+}
+
+.tf-theory-dialog .tf-input::placeholder {
+  color: #6f746e;
+  opacity: 1;
+}
+
+.tf-theory-dialog .tf-input[readonly] {
+  background: var(--tf-surface-2);
+  color: var(--tf-ink-2);
+  border-style: dashed;
+}
+
+.tf-theory-dialog .tf-theory-ed-textarea-code {
+  min-height: 132px;
+  font-family: var(--tf-th-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.tf-theory-ed-field {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tf-theory-ed-field--type {
+  flex: 0 1 210px;
+}
+
+.tf-theory-ed-field--move {
+  flex: 0 1 320px;
+}
+
+.tf-theory-ed-label {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-xs);
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-ed-help {
+  margin: 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-ed-errors {
+  padding: 10px 12px 12px;
+  border: 1px solid #efc4bc;
+  border-left: 4px solid var(--tf-danger);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-danger-bg);
+  color: #5c1a14;
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+}
+
+.tf-theory-ed-errors__title {
+  margin: 0 0 4px;
+  font-weight: 700;
+  color: var(--tf-danger);
+}
+
+.tf-theory-ed-errors ul {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.tf-theory-ed-errors li {
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-ed-conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tf-theory-ed-conflict .tf-alert {
+  flex: 1 1 320px;
+}
+
+.tf-theory-ed-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface);
+}
+
+.tf-theory-ed-sectionbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.tf-theory-ed-heading {
+  margin: 0;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-ed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.tf-theory-ed-grid--four {
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+}
+
+.tf-theory-ed-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface-2);
+  cursor: pointer;
+}
+
+.tf-theory-ed-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--tf-accent);
+}
+
+.tf-theory-ed-check span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tf-theory-ed-check strong {
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-sm);
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.tf-theory-ed-check small {
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-ed-check:focus-within {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 1px;
+}
+
+.tf-theory-ed-check input:focus-visible {
+  outline: none;
+}
+
+.tf-theory-ed-sections,
+.tf-theory-ed-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tf-theory-ed-sectioncard,
+.tf-theory-ed-questioncard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 12px 14px;
+  border: 1px solid var(--tf-line-strong);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-2);
+}
+
+.tf-theory-ed-sectioncard__top,
+.tf-theory-ed-questioncard__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.tf-theory-ed-sectioncard__top > .tf-theory-ed-field {
+  flex: 1 1 240px;
+}
+
+.tf-theory-ed-legend {
+  max-width: 100%;
+  margin: 0;
+  padding: 2px 10px;
+  border: 1px solid var(--tf-accent-soft-strong);
+  border-radius: var(--tf-radius-pill);
+  background: var(--tf-accent-soft);
+  color: var(--tf-accent-text);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tf-theory-ed-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.tf-theory-ed-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--tf-line);
+  border-left: 3px solid var(--tf-accent);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+}
+
+.tf-theory-ed-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.tf-theory-ed-block__pos {
+  flex: none;
+  padding-bottom: 9px;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tf-theory-ed-block__tools {
+  display: flex;
+  flex: 1 1 260px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tf-theory-ed-block__tools .tf-btn {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
+}
+
+.tf-theory-ed-code {
+  display: grid;
+  grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  align-items: start;
+}
+
+.tf-theory-ed-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.tf-theory-ed-add > .tf-theory-ed-field {
+  flex: 1 1 220px;
+}
+
+.tf-theory-ed-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tf-theory-ed-options ol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.tf-theory-ed-options > .tf-btn {
+  align-self: flex-start;
+}
+
+.tf-theory-ed-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+}
+
+.tf-theory-ed-option.is-correct {
+  border-color: #7fb396;
+  background: #f0f8f2;
+}
+
+.tf-theory-ed-option__radio {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tf-theory-ed-option.is-correct .tf-theory-ed-option__radio {
+  color: #1f553d;
+}
+
+.tf-theory-ed-option__radio input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--tf-ok);
+  cursor: pointer;
+}
+
+.tf-theory-ed-option__input.tf-input {
+  flex: 1 1 160px;
+  width: auto;
+  min-width: 0;
+}
+
+.tf-theory-ed-option > .tf-btn {
+  flex: none;
+  min-width: 0;
+}
+
+/* Адаптив: 768 / 560 / 390 / 320 */
+@media (max-width: 768px) {
+  .tf-theory-dialog .tf-dialog__header {
+    padding: 16px 16px 12px;
+  }
+
+  .tf-theory-tabs {
+    padding: 0 12px;
+  }
+
+  .tf-theory-dialog .tf-dialog__body {
+    padding: 14px 16px 16px;
+  }
+
+  .tf-theory-dialog .tf-dialog__footer {
+    padding: 12px 16px;
+  }
+
+  .tf-theory-ed-section {
+    padding: 12px 10px 14px;
+  }
+
+  .tf-theory-ed-sectioncard,
+  .tf-theory-ed-questioncard {
+    padding: 10px 8px 12px;
+  }
+
+  .tf-theory-ed-block {
+    padding: 9px 9px 11px;
+  }
+}
+
+@media (max-width: 560px) {
+  .tf-theory-dialog .tf-dialog__header {
+    gap: 8px;
+  }
+
+  .tf-theory-dialog .tf-dialog__title {
+    font-size: 1.3rem;
+  }
+
+  .tf-theory-tab {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+    text-align: center;
+  }
+
+  .tf-theory-dialog .tf-dialog__actions {
+    width: 100%;
+  }
+
+  .tf-theory-dialog .tf-dialog__actions .tf-btn {
+    flex: 1 1 140px;
+    justify-content: center;
+    white-space: normal;
+  }
+
+  .tf-theory-ed-code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tf-theory-ed-block__tools {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .tf-theory-ed-block__tools .tf-btn {
+    flex: 1 1 auto;
+  }
+
+  .tf-theory-ed-option__input.tf-input {
+    flex: 1 1 120px;
+  }
+
+  .tf-theory-test,
+  .tf-theory-result {
+    padding: 12px 11px;
+  }
+
+  .tf-theory-section {
+    padding: 10px 10px 12px;
+  }
+
+  .tf-theory-attempt__reward {
+    flex: 1 1 100%;
+    text-align: left;
+    padding-left: 14px;
+  }
+
+  .tf-theory-attempt__date {
+    white-space: normal;
+  }
+
+  .tf-theory-status {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 360px) {
+  .tf-theory-dialog .tf-dialog__header {
+    padding: 12px 10px 10px;
+  }
+
+  .tf-theory-tabs {
+    padding: 0 4px;
+  }
+
+  .tf-theory-dialog .tf-dialog__body {
+    padding: 12px 10px 14px;
+  }
+
+  .tf-theory-dialog .tf-dialog__footer {
+    padding: 10px;
+  }
+
+  .tf-theory-ed-section {
+    padding: 10px 6px 12px;
+  }
+
+  .tf-theory-ed-sectioncard,
+  .tf-theory-ed-questioncard {
+    padding: 9px 6px 10px;
+  }
+
+  .tf-theory-ed-block {
+    padding: 8px 7px 10px;
+  }
+
+  .tf-theory-ed-option {
+    padding: 6px;
+  }
+
+  .tf-theory-attempt__summary {
+    padding: 8px 8px;
+  }
+
+  .tf-theory-attempt__body {
+    padding: 8px 8px 10px;
+  }
+
+  .tf-theory-test,
+  .tf-theory-result {
+    padding: 10px 9px;
+  }
+
+  .tf-theory-section {
+    padding: 9px 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-theory-progress__fill,
+  .tf-theory-attempt__summary::before,
+  .tf-theory-test__dot,
+  .tf-theory-dialog .tf-input,
+  .tf-theory-code__copy,
+  .tf-theory-tab {
+    transition: none;
+  }
+}
+
+/* Кнопка «Теория и мини-тест» у узла курса в кабинете преподавателя */
+.tf-course-node__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+.tf-course-node__actions .tf-btn {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}

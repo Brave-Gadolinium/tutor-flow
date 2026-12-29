@@ -1,5 +1,7 @@
 # Исходные проверки и ограничения
 
+> **Проверки этапов 17–19 (2026-12-28):** T06.1 Chromium — **9 passes, 30 checks, 6 axe, 6 screenshots** ([лог](checks/stage17-browser-e2e.txt), [отчёт](STAGE17_T061.md)); T08 API — **124 assertions PASS**, Chromium — **8 passes, 68 checks, 8 axe, 5 screenshots** ([API](checks/stage18-api-e2e.txt), [браузер](checks/stage18-browser-e2e.txt), [отчёт](STAGE18_T08.md)); T09 API — **49 assertions PASS**, Chromium — **6 passes, 46 checks, 4 axe, 2 screenshots**, после перезапуска backend настройки A/B сохранены ([API](checks/stage19-api-e2e.txt), [браузер](checks/stage19-browser-e2e.txt), [рестарт](checks/stage19-restart.txt), [отчёт](STAGE19_T09.md)). Unit после T09 — **29 файлов, 138/138 PASS**; `tsc -b`, `typecheck:modules`, `backend:build`, `build:rewrite`, `doctor:rewrite` — exit 0, doctor 0 ошибок/0 WARN; dist 73 файла. Логи — `docs/rewrite/checks/stage19-{unit,tsc-b,typecheck-modules,backend-build,ui-build,doctor}.txt`. В T09 реальный дефект двойной CloudShell-обёртки (вложенный `<main>`/дубли навигации) найден axe и исправлен; браузерные контексты — не физические устройства; production NO-GO.
+
 Baseline: `main/8961c67`, 2026-12-28, Windows, Node 26.14.0, npm 11.21.3. Все результаты ниже получены **до переписывания приложения**. Никаких исправлений кода или тестов в этом этапе не было.
 
 ## Безопасность запусков

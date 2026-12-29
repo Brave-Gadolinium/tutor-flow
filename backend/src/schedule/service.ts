@@ -13,7 +13,7 @@ export type ScheduleStatus = "scheduled" | "completed" | "cancelled";
 
 export interface ParticipantInput { studentId: string; finalPrice?: number }
 export interface OneOffInput {
-  title: string; startsAt: string; durationMin: number; notes: string; status?: ScheduleStatus; participants: ParticipantInput[]; selfEmploymentRegistered?: boolean;
+  title: string; startsAt: string; durationMin: number; notes: string; status?: ScheduleStatus; participants: ParticipantInput[]; selfEmploymentRegistered?: boolean; courseNodeId?: string | null;
 }
 export interface SeriesInput {
   title: string; weekday: number; startTime: string; startDate: string; endDate: string | null;
@@ -22,7 +22,7 @@ export interface SeriesInput {
 export interface SeriesUpdateInput extends SeriesInput { expectedVersion: number }
 export interface SeriesTerminateInput { expectedVersion: number; cancelMoved?: boolean }
 export interface OccurrenceInput {
-  title: string; startsAt: string; durationMin: number; status: ScheduleStatus; notes: string; participants: ParticipantInput[]; expectedVersion: number; selfEmploymentRegistered?: boolean;
+  title: string; startsAt: string; durationMin: number; status: ScheduleStatus; notes: string; participants: ParticipantInput[]; expectedVersion: number; selfEmploymentRegistered?: boolean; courseNodeId?: string | null;
 }
 
 interface SeriesRow {
@@ -33,7 +33,7 @@ interface SeriesRow {
 interface ExplicitRow {
   id: string; teacher_id: string; series_id: string | null; occurrence_key: string | null; title: string; starts_at: Date | string;
   duration_minutes: number; status: ScheduleStatus; notes: string; revision: number; created_at: Date | string; updated_at: Date | string;
-  series_timezone: string | null; series_start_time: string | null; is_materialized: boolean; finance_frozen: boolean; self_employment_registered: boolean;
+  series_timezone: string | null; series_start_time: string | null; is_materialized: boolean; finance_frozen: boolean; self_employment_registered: boolean; course_node_id: string | null; course_node_title: string | null;
 }
 interface ParticipantRow {
   occurrence_id: string; student_id: string; student_name: string; hourly_rate_snapshot: string; final_price: string;
@@ -58,9 +58,9 @@ const PARTICIPANT_MONEY = `p.occurrence_id, p.student_id, s.name AS student_name
 const SERIES_COLUMNS = `id, teacher_id, title, weekday, start_time::text AS start_time, start_date::text AS start_date,
   end_date::text AS end_date, timezone, duration_minutes, notes, revision, created_at, updated_at, terminated_at`;
 const EXPLICIT_SELECT = `SELECT o.id, o.teacher_id, o.series_id, o.occurrence_key::text AS occurrence_key, o.title, o.starts_at,
-  o.duration_minutes, o.status, o.notes, o.revision, o.created_at, o.updated_at, o.is_materialized, o.finance_frozen, o.self_employment_registered,
+  o.duration_minutes, o.status, o.notes, o.revision, o.created_at, o.updated_at, o.is_materialized, o.finance_frozen, o.self_employment_registered, o.course_node_id, cn.title AS course_node_title,
   s.timezone AS series_timezone, to_char(s.start_time, 'HH24:MI') AS series_start_time
-  FROM schedule_occurrences o LEFT JOIN lesson_series s ON s.id = o.series_id`;
+  FROM schedule_occurrences o LEFT JOIN lesson_series s ON s.id = o.series_id LEFT JOIN course_nodes cn ON cn.id = o.course_node_id`;
 const EXPLICIT_COLUMNS = "id, teacher_id, series_id, occurrence_key, title, starts_at, duration_minutes, status, notes, revision, created_at, updated_at, is_materialized, finance_frozen, self_employment_registered";
 
 function iso(value: Date | string): string { return value instanceof Date ? value.toISOString() : new Date(value).toISOString(); }
@@ -72,7 +72,7 @@ interface BaseOccurrence {
   id: string; source: ScheduleSource; kind: "one-off" | "series"; title: string; startsAt: string; durationMin: number;
   status: ScheduleStatus; notes: string; revision: number; seriesId?: string; occurrenceKey?: string; timezone: string | null;
   originalStartsAt?: string; createdAt: string; updatedAt: string; isMaterialized?: boolean;
-  financeFrozen?: boolean; selfEmploymentRegistered: boolean;
+  financeFrozen?: boolean; selfEmploymentRegistered: boolean; courseNodeId?: string | null; courseNodeTitle?: string | null;
 }
 export interface TeacherOccurrence extends BaseOccurrence { participants: TeacherParticipant[] }
 export interface StudentOccurrence extends Omit<BaseOccurrence, "notes" | "selfEmploymentRegistered"> { participants: { studentId: string; studentName: string }[] }
@@ -97,6 +97,7 @@ function explicitBase(row: ExplicitRow): BaseOccurrence {
     id: row.id, source: row.is_materialized ? "series" : row.series_id ? "override" : "one-off", kind: row.series_id ? "series" : "one-off",
     title: row.title, startsAt: iso(row.starts_at), durationMin: row.duration_minutes, status: row.status, notes: row.notes,
     revision: row.revision, createdAt: iso(row.created_at), updatedAt: iso(row.updated_at), timezone: row.series_timezone, selfEmploymentRegistered: row.self_employment_registered,
+    ...(row.course_node_id ? { courseNodeId: row.course_node_id, courseNodeTitle: row.course_node_title ?? null } : {}),
   };
   if (row.is_materialized) base.isMaterialized = true;
   if (row.finance_frozen) base.financeFrozen = true;
@@ -323,11 +324,18 @@ async function syncCharges(client: pg.PoolClient, occurrenceId: string, teacherI
       [teacherId, occurrenceId, p.studentId, amount]);
   }
 }
+async function checkedCourseNode(client: Db, teacherId: string, nodeId: string | null | undefined): Promise<string | null> {
+  if (!nodeId) return null;
+  const found = await client.query("SELECT n.id FROM course_nodes n JOIN courses c ON c.id = n.course_id WHERE n.id = $1 AND c.teacher_id = $2", [nodeId, teacherId]);
+  if (!found.rows[0]) throw new HttpError(400, "INVALID_COURSE_NODE", "Узел курса не найден среди курсов преподавателя");
+  return nodeId;
+}
 async function saveExplicit(client: pg.PoolClient, input: InternalOneOff, resolved: Array<{ studentId: string; snapshot: number; finalPrice: number }>): Promise<TeacherOccurrence> {
+  const courseNodeId = await checkedCourseNode(client, input.teacherId, input.courseNodeId);
   const inserted = await client.query<ExplicitRow>(
-    `INSERT INTO schedule_occurrences (teacher_id, title, starts_at, duration_minutes, status, notes, self_employment_registered)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ${EXPLICIT_COLUMNS}`,
-    [input.teacherId, input.title, new Date(input.startsAt).toISOString(), input.durationMin, input.status ?? "scheduled", input.notes, (input.status ?? "scheduled") === "completed" && Boolean(input.selfEmploymentRegistered)]);
+    `INSERT INTO schedule_occurrences (teacher_id, title, starts_at, duration_minutes, status, notes, self_employment_registered, course_node_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${EXPLICIT_COLUMNS}`,
+    [input.teacherId, input.title, new Date(input.startsAt).toISOString(), input.durationMin, input.status ?? "scheduled", input.notes, (input.status ?? "scheduled") === "completed" && Boolean(input.selfEmploymentRegistered), courseNodeId]);
   const row = inserted.rows[0];
   for (const p of resolved) {
     await client.query(
@@ -430,9 +438,10 @@ export async function updateOccurrence(pool: pg.Pool, teacherId: string, idOrVir
     const existing = new Map(oldRows.map((item) => [item.student_id, item]));
     const resolved = await resolveParticipants(client, teacherId, input.participants, existing, rosters, input.durationMin);
     const selfRegistered = input.status === "completed" ? (input.selfEmploymentRegistered ?? row!.self_employment_registered) : false;
+    const courseNodeId = input.courseNodeId === undefined ? row!.course_node_id : await checkedCourseNode(client, teacherId, input.courseNodeId);
     await client.query(
-      `UPDATE schedule_occurrences SET title = $3, starts_at = $4, duration_minutes = $5, status = $6, notes = $7, revision = revision + 1, self_employment_registered = $8, updated_at = now()
-       WHERE id = $1 AND teacher_id = $2`, [row!.id, teacherId, input.title, new Date(input.startsAt).toISOString(), input.durationMin, input.status, input.notes, selfRegistered]);
+      `UPDATE schedule_occurrences SET title = $3, starts_at = $4, duration_minutes = $5, status = $6, notes = $7, revision = revision + 1, self_employment_registered = $8, course_node_id = $9, updated_at = now()
+       WHERE id = $1 AND teacher_id = $2`, [row!.id, teacherId, input.title, new Date(input.startsAt).toISOString(), input.durationMin, input.status, input.notes, selfRegistered, courseNodeId]);
     const keep = resolved.map((item) => item.studentId);
     await client.query("DELETE FROM schedule_occurrence_participants WHERE occurrence_id = $1 AND NOT (student_id = ANY($2::uuid[]))", [row!.id, keep]);
     for (const p of resolved) {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent as ReactDragEvent, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { Alert, Button, Card, Field, Icon, Spinner, StateMessage } from "../../../shared/design";
 import { formatCurrency } from "../../../shared/lib/currency";
@@ -418,7 +418,7 @@ function SeriesEditor({ editing, students, defaultTz, onSaved, onClose, onRefres
 // ---------- Разовое занятие ----------
 function OneOffEditor({ students, defaultDate, defaultTz, onSaved, onClose }: { students: CloudStudent[]; defaultDate: string; defaultTz: string; onSaved: (message: string) => void; onClose: () => void }) {
   const navigate = useNavigate();
-  const [title, setTitle] = useState(""); const [date, setDate] = useState(defaultDate); const [time, setTime] = useState("10:00"); const [timezone, setTimezone] = useState(defaultTz); const [duration, setDuration] = useState("60"); const [status, setStatus] = useState<CloudOccurrenceStatus>("scheduled"); const [selfRegistered, setSelfRegistered] = useState(false); const [notes, setNotes] = useState(""); const [selected, setSelected] = useState<Array<{ id: string }>>([]); const [errors, setErrors] = useState<Record<string, string>>({}); const [error, setError] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+  const [title, setTitle] = useState(""); const [courses, setCourses] = useState<Array<{id:string;title:string;nodes?:Array<{id:string;title:string}>}>>([]); const [courseNodeId, setCourseNodeId] = useState(""); useEffect(() => { void cloudApi.listCourses().then((r) => setCourses(r.courses)).catch(() => setCourses([])); }, []); const [date, setDate] = useState(defaultDate); const [time, setTime] = useState("10:00"); const [timezone, setTimezone] = useState(defaultTz); const [duration, setDuration] = useState("60"); const [status, setStatus] = useState<CloudOccurrenceStatus>("scheduled"); const [selfRegistered, setSelfRegistered] = useState(false); const [notes, setNotes] = useState(""); const [selected, setSelected] = useState<Array<{ id: string }>>([]); const [errors, setErrors] = useState<Record<string, string>>({}); const [error, setError] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   const busyRef = useRef(false); const keyRef = useRef<{ sig: string; key: string } | null>(null);
   const zones = useMemo(() => zoneOptions(defaultTz), [defaultTz]);
   function changed() { setError(null); keyRef.current = null; }
@@ -430,7 +430,7 @@ function OneOffEditor({ students, defaultDate, defaultTz, onSaved, onClose }: { 
     if (durationMin === null) next.duration = "Длительность — целое число минут от 15 до 720.";
     if (selected.length === 0) next.participants = "Выберите хотя бы одного ученика.";
     setErrors(next); if (Object.keys(next).length > 0 || !startsAt || durationMin === null) return;
-    const input = { title: title.trim(), startsAt, durationMin, notes, status, selfEmploymentRegistered: status === "completed" ? selfRegistered : false, participants: selected.map((item) => ({ studentId: item.id })) };
+    const input = { title: title.trim(), startsAt, durationMin, notes, status, selfEmploymentRegistered: status === "completed" ? selfRegistered : false, courseNodeId: courseNodeId || null, participants: selected.map((item) => ({ studentId: item.id })) };
     const sig = JSON.stringify(input); if (!keyRef.current || keyRef.current.sig !== sig) keyRef.current = { sig, key: newKey() };
     busyRef.current = true; setBusy(true); setError(null);
     try {
@@ -450,7 +450,8 @@ function OneOffEditor({ students, defaultDate, defaultTz, onSaved, onClose }: { 
         <Field id="oneoff-date" label="Дата" required error={errors.date}>{({ id, invalid, describedBy }) => <input id={id} className="tf-input" type="date" value={date} disabled={busy} aria-invalid={invalid || undefined} aria-describedby={describedBy} onChange={(event) => { setDate(event.target.value); changed(); }} />}</Field>
         <Field id="oneoff-time" label="Время начала" required error={errors.time}>{({ id, invalid, describedBy }) => <input id={id} className="tf-input" type="time" value={time} disabled={busy} aria-invalid={invalid || undefined} aria-describedby={describedBy} onChange={(event) => { setTime(event.target.value); changed(); }} />}</Field>
         <Field id="oneoff-zone" label="Часовой пояс" required>{({ id }) => <select id={id} className="tf-input" value={timezone} disabled={busy} onChange={(event) => { setTimezone(event.target.value); changed(); }}>{zones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}</select>}</Field>
-        <Field id="oneoff-duration" label="Длительность, минут" required error={errors.duration}>{({ id, invalid, describedBy }) => <input id={id} className="tf-input" type="number" min={15} max={720} step={5} value={duration} disabled={busy} aria-invalid={invalid || undefined} aria-describedby={describedBy} onChange={(event) => { setDuration(event.target.value); changed(); }} />}</Field>
+        <Field id="oneoff-course-node" label="Узел курса (необязательно)">{({ id }) => <select id={id} className="tf-input" value={courseNodeId} disabled={busy} onChange={(event) => { setCourseNodeId(event.target.value); changed(); }}><option value="">Без привязки к курсу</option>{courses.flatMap((course) => (course.nodes ?? []).map((node) => <option key={node.id} value={node.id}>{course.title} — {node.title}</option>))}</select>}</Field>
+<Field id="oneoff-duration" label="Длительность, минут" required error={errors.duration}>{({ id, invalid, describedBy }) => <input id={id} className="tf-input" type="number" min={15} max={720} step={5} value={duration} disabled={busy} aria-invalid={invalid || undefined} aria-describedby={describedBy} onChange={(event) => { setDuration(event.target.value); changed(); }} />}</Field>
         <Field id="oneoff-status" label="Статус">{({ id }) => <select id={id} className="tf-input" value={status} disabled={busy} onChange={(event) => { setStatus(event.target.value as CloudOccurrenceStatus); changed(); }}><option value="scheduled">Запланирован</option><option value="completed">Завершён</option><option value="cancelled">Отменён</option></select>}</Field>
         <label className="tf-cloud-check tf-cloud-form__full"><input type="checkbox" checked={selfRegistered} disabled={busy || status !== "completed"} onChange={(event) => { setSelfRegistered(event.target.checked); changed(); }} /><span>Учитываю в самозанятости (только для завершённого занятия)</span></label>
         <Field id="oneoff-notes" label="Заметка к занятию" className="tf-cloud-form__full">{({ id }) => <textarea id={id} className="tf-textarea" rows={2} value={notes} disabled={busy} onChange={(event) => { setNotes(event.target.value); changed(); }} />}</Field>
@@ -529,13 +530,99 @@ function OccurrenceEditor({ occurrence, students, calendarTz, onSaved, onClose, 
   );
 }
 
+// ---------- День и неделя: сетка, перенос и изменение длительности ----------
+const GRID_DAY_MINUTES = 1440;
+const GRID_HOUR_PX = 56;
+function minutesOfTime(value: string): number { const [h, m] = value.split(":").map(Number); return h * 60 + m; }
+function mondayOf(date: string): string { const weekday = new Date(`${date}T12:00:00Z`).getUTCDay(); return addDays(date, -((weekday + 6) % 7)); }
+function gridDayStart(date: string, timezone: string): string { return zonedWallToIso(date, "00:00", timezone) ?? `${date}T00:00:00.000Z`; }
+function canQuickEdit(item: CloudOccurrence): boolean { return item.status === "scheduled" && !item.isMaterialized && new Date(item.startsAt).getTime() > Date.now(); }
+type PendingShift = { id: string; startsAt?: string; durationMin?: number };
+
+function TimeGrid({ days, timezone, occurrences, selectedId, pending, onSelect, onMove, onResize, busy }: {
+  days: string[]; timezone: string; occurrences: CloudOccurrence[]; selectedId: string | null; pending: PendingShift | null;
+  onSelect: (item: CloudOccurrence) => void; onMove: (item: CloudOccurrence, startsAt: string, durationMin: number) => void; onResize: (item: CloudOccurrence, durationMin: number) => void; busy: boolean;
+}) {
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [resizePreview, setResizePreview] = useState<{ id: string; durationMin: number } | null>(null);
+  const [dragOverDay, setDragOverDay] = useState<string | null>(null);
+  const resizingRef = useRef(false);
+  const pxPerMinute = GRID_HOUR_PX / 60;
+  function shown(item: CloudOccurrence): CloudOccurrence {
+    if (pending?.id === item.id) return { ...item, startsAt: pending.startsAt ?? item.startsAt, durationMin: pending.durationMin ?? item.durationMin };
+    if (resizePreview?.id === item.id) return { ...item, durationMin: resizePreview.durationMin };
+    return item;
+  }
+  function drop(event: ReactDragEvent<HTMLDivElement>, day: string) {
+    event.preventDefault(); setDragOverDay(null);
+    const id = draggingId || event.dataTransfer.getData("text/plain"); setDraggingId(null);
+    const item = occurrences.find((entry) => entry.id === id); if (!item || !canQuickEdit(item) || busy) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const rawMinute = ((event.clientY - rect.top) / rect.height) * GRID_DAY_MINUTES;
+    const total = Math.max(0, Math.min(GRID_DAY_MINUTES - item.durationMin, Math.round(rawMinute / 15) * 15));
+    const time = `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+    const startsAt = zonedWallToIso(day, time, timezone);
+    if (!startsAt) { onSelect(item); return; }
+    onMove(item, startsAt, item.durationMin);
+  }
+  function startResize(event: ReactPointerEvent<HTMLButtonElement>, item: CloudOccurrence) {
+    event.preventDefault(); event.stopPropagation();
+    if (busy || !canQuickEdit(item)) return;
+    resizingRef.current = true;
+    const column = event.currentTarget.closest(".tf-timegrid__day") as HTMLElement | null; if (!column) { resizingRef.current = false; return; }
+    const rect = column.getBoundingClientRect(); const startY = event.clientY; const original = item.durationMin;
+    const calculate = (clientY: number) => Math.max(15, Math.min(720, original + Math.round(((clientY - startY) / rect.height * GRID_DAY_MINUTES) / 15) * 15));
+    const move = (moveEvent: PointerEvent) => { const next = calculate(moveEvent.clientY); setResizePreview({ id: item.id, durationMin: next }); };
+    const finish = (upEvent: PointerEvent) => {
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointercancel", cancel); resizingRef.current = false;
+      const next = calculate(upEvent.clientY); setResizePreview(null);
+      if (next !== original) onResize(item, next);
+    };
+    const cancel = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", finish); resizingRef.current = false; setResizePreview(null); };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", finish, { once: true }); window.addEventListener("pointercancel", cancel, { once: true });
+  }
+  return (
+    <div className="tf-timegrid-scroll" tabIndex={0} role="group" aria-label="Сетка занятий: прокручиваемая область по дням и часам">
+      <div className={`tf-timegrid tf-timegrid--${days.length === 7 ? "week" : "day"}`} style={{ "--tf-grid-col": `${days.length === 7 ? 116 : 196}px` } as CSSProperties}>
+        <div className="tf-timegrid__head" aria-hidden="true"><span />{days.map((day) => <span key={day} className="tf-timegrid__heading"><strong>{formatDateLocal(day)}</strong><small>{DAY_NAMES[new Date(`${day}T12:00:00Z`).getUTCDay()]}</small></span>)}</div>
+        <div className="tf-timegrid__body">
+          <div className="tf-timegrid__hours" aria-hidden="true">{Array.from({ length: 24 }, (_, hour) => <span key={hour} style={{ top: hour * GRID_HOUR_PX }}>{String(hour).padStart(2, "0")}:00</span>)}</div>
+          {days.map((day) => {
+            const items = occurrences.map(shown).filter((item) => dateInZone(item.startsAt, timezone) === day);
+            return (
+              <div key={day} role="group" className={`tf-timegrid__day${dragOverDay === day ? " is-dragover" : ""}`} style={{ height: GRID_DAY_MINUTES * pxPerMinute }} aria-label={`Сетка занятий: ${formatDateLocal(day)}`}
+                onDragOver={(event) => { const dragged = draggingId ? occurrences.find((entry) => entry.id === draggingId) : undefined; if (dragged && canQuickEdit(dragged)) { event.preventDefault(); event.dataTransfer.dropEffect = "move"; if (dragOverDay !== day) setDragOverDay(day); } }}
+                onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragOverDay(null); }}
+                onDrop={(event) => drop(event, day)}>
+                {items.map((item) => {
+                  const minute = minutesOfTime(timeInZone(item.startsAt, timezone)); const top = Math.max(0, Math.min(GRID_DAY_MINUTES - 15, minute)) * pxPerMinute;
+                  const height = Math.max(26, item.durationMin * pxPerMinute - 2); const editable = canQuickEdit(item) && !busy; const st = statusView(item.status); const label = `${item.title}, ${timeInZone(item.startsAt, timezone)}–${endTime(item.startsAt, item.durationMin, timezone)}, ${item.durationMin} мин, ${st.label}`;
+                  return (
+                    <div key={item.id} className={`tf-timegrid__event tf-timegrid__event--${item.status}${selectedId === item.id ? " is-selected" : ""}${pending?.id === item.id ? " is-pending" : ""}${editable ? " has-resize" : ""}`} style={{ top, height }} data-occurrence-id={item.id} role="group" aria-label={label}
+                      draggable={editable} onDragStart={(event) => { if (resizingRef.current) { event.preventDefault(); return; } setDraggingId(item.id); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", item.id); }} onDragEnd={() => { setDraggingId(null); setDragOverDay(null); }}>
+                      <button type="button" className="tf-timegrid__event-main" aria-pressed={selectedId === item.id} onClick={() => onSelect(item)}>
+                        <strong>{item.title}</strong><small>{timeInZone(item.startsAt, timezone)}–{endTime(item.startsAt, item.durationMin, timezone)} · {item.durationMin} мин</small>
+                      </button>
+                      {editable ? <button type="button" className="tf-timegrid__resize" aria-label={`Изменить длительность: ${item.title}`} title="Потяните за нижний край, чтобы изменить длительность" onPointerDown={(event) => startResize(event, item)} /> : null}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ---------- Календарь преподавателя ----------
 type Filters = { status: string; kind: string; studentId: string; q: string };
 const EMPTY_FILTERS: Filters = { status: "", kind: "", studentId: "", q: "" };
 export function CloudScheduleWorkspace() {
   const navigate = useNavigate();
   const defaultTz = BROWSER_TZ;
-  const initialToday = todayIn(defaultTz);
+  const initialToday = todayIn(defaultTz) ?? new Date().toISOString().slice(0, 10);
   const [cursor, setCursor] = useState({ year: Number(initialToday.slice(0, 4)), month: Number(initialToday.slice(5, 7)) - 1 });
   const [calendarTz, setCalendarTz] = useState(defaultTz);
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
@@ -552,8 +639,15 @@ export function CloudScheduleWorkspace() {
   const [panel, setPanel] = useState<"one-off" | "series" | "occurrence" | null>(null);
   const [editingSeries, setEditingSeries] = useState<CloudSeries | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [view, setView] = useState<"month" | "week" | "day">("month");
+  const [anchorDate, setAnchorDate] = useState(initialToday);
+  const [pendingShift, setPendingShift] = useState<(PendingShift & { previous: CloudOccurrence[] }) | null>(null);
   const seqRef = useRef(0);
-  const bounds = useMemo(() => monthBounds(cursor.year, cursor.month, calendarTz), [cursor, calendarTz]);
+  const bounds = useMemo(() => {
+    if (view === "month") return monthBounds(cursor.year, cursor.month, calendarTz);
+    const start = view === "week" ? mondayOf(anchorDate) : anchorDate;
+    return { from: gridDayStart(start, calendarTz), to: gridDayStart(addDays(start, view === "week" ? 7 : 1), calendarTz) };
+  }, [view, anchorDate, cursor, calendarTz]);
   const zones = useMemo(() => zoneOptions(calendarTz), [calendarTz]);
   const load = useCallback(async (silent = false) => {
     const seq = ++seqRef.current;
@@ -584,6 +678,49 @@ export function CloudScheduleWorkspace() {
   function done(message: string) { setNotice(message); setPanel(null); setEditingSeries(null); setSelectedId(null); void load(true); }
   function openEditSeries(item: CloudOccurrence) { const found = series.find((entry) => entry.id === item.seriesId); if (found) { setEditingSeries(found); setPanel("series"); setNotice(null); window.scrollTo({ top: 0, behavior: "smooth" }); } }
   const upcomingCount = filtered.filter((item) => item.status === "scheduled" && new Date(item.startsAt) > new Date()).length;
+  const weekDays = useMemo(() => { const start = mondayOf(anchorDate); return Array.from({ length: 7 }, (_, index) => addDays(start, index)); }, [anchorDate]);
+  const gridDays = view === "week" ? weekDays : [anchorDate];
+  function switchView(next: "month" | "week" | "day") {
+    if (next === view) return;
+    setNotice(null); if (error) setError(null);
+    if (next === "month") { setView("month"); setCursor({ year: Number(anchorDate.slice(0, 4)), month: Number(anchorDate.slice(5, 7)) - 1 }); return; }
+    // День и неделя используют общий якорь: переключатель «Неделя ↔ День» сохраняет выбранный день, а не сбрасывает его на первое число месяца.
+    if (view === "month") {
+      let anchor = selectedDay;
+      if (!anchor) anchor = cursor.year === Number(initialToday.slice(0, 4)) && cursor.month === Number(initialToday.slice(5, 7)) - 1 ? initialToday : `${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}-01`;
+      setAnchorDate(anchor);
+    }
+    setSelectedDay(null); setView(next);
+  }
+  function shiftGrid(days: number) {
+    const next = addDays(anchorDate, days); setAnchorDate(next); setCursor({ year: Number(next.slice(0, 4)), month: Number(next.slice(5, 7)) - 1 }); setSelectedDay(null); setNotice(null);
+  }
+  async function quickEdit(item: CloudOccurrence, change: { startsAt?: string; durationMin?: number }) {
+    if (pendingShift) return;
+    const startsAt = change.startsAt ?? item.startsAt; const durationMin = change.durationMin ?? item.durationMin;
+    if (!canQuickEdit(item)) { setError("Начинавшиеся, завершённые и отменённые занятия не перетаскиваются: их история сохраняется. Откройте карточку для доступных действий."); return; }
+    if (new Date(startsAt).getTime() <= Date.now()) { setError("Нельзя перенести занятие в прошлое. Выберите будущее время или откройте форму."); return; }
+    if (durationMin < 15 || durationMin > 720) { setError("Длительность занятия — от 15 до 720 минут."); return; }
+    if (durationMin === item.durationMin && startsAt === item.startsAt) return;
+    const previous = occurrences; const actionKey = newKey();
+    setError(null); setNotice(null); setPendingShift({ id: item.id, startsAt, durationMin, previous });
+    setOccurrences((current) => current.map((entry) => entry.id === item.id ? { ...entry, startsAt, durationMin } : entry));
+    const input: CloudOccurrenceInput = { title: item.title, startsAt, durationMin, status: item.status, notes: item.notes ?? "", participants: item.participants.map((p) => ({ studentId: p.studentId, ...(p.finalPrice !== undefined ? { finalPrice: p.finalPrice } : {}) })), expectedVersion: item.revision };
+    try {
+      const result = await cloudApi.updateOccurrence(item.id, input, actionKey);
+      setOccurrences((current) => current.map((entry) => entry.id === item.id ? result.occurrence : entry));
+      if (selectedId === item.id) setSelectedId(result.occurrence.id);
+      setNotice(change.startsAt ? (item.kind === "series" ? "Занятие перенесено. Остальные занятия серии не изменились; участники увидят перенос после обновления." : "Занятие перенесено. Участники увидят изменение после обновления.") : "Длительность занятия изменена. Участники увидят изменение после обновления.");
+      setPendingShift(null);
+      await load(true);
+    } catch (cause) {
+      setOccurrences(previous);
+      if (cause instanceof ApiError && cause.status === 401) { navigate("/login", { replace: true }); return; }
+      const message = cause instanceof ApiError && cause.code === "NETWORK_ERROR" ? "Перенос или изменение длительности не подтверждено сервером. Показано прежнее положение; обновите расписание, чтобы проверить, сохранилось ли изменение." : cloudErrorMessage(cause, "Изменение отклонено сервером. Занятие возвращено на прежнее место.");
+      setError(message);
+      if (cause instanceof ApiError && cause.code === "VERSION_CONFLICT") { await load(true); setError(message); }
+    } finally { setPendingShift(null); }
+  }
   return (
     <>
       <PageHeader eyebrow="Серверное расписание" title="Занятия" subtitle="Индивидуальные и групповые занятия, разовые уроки и повторяющиеся серии. Авторитетный источник — PostgreSQL; после изменения обновите календарь." action={<><Button variant="secondary" onClick={() => void load(true)} loading={refreshing}>Обновить</Button><Button onClick={() => { setPanel("one-off"); setEditingSeries(null); setNotice(null); }}>Разовое занятие</Button><Button variant="secondary" onClick={() => { setPanel("series"); setEditingSeries(null); setNotice(null); }}>Новая серия</Button></>} />
@@ -603,7 +740,7 @@ export function CloudScheduleWorkspace() {
             <div className="tf-field"><label htmlFor="schedule-tz">Часовой пояс календаря</label><select id="schedule-tz" className="tf-input" value={calendarTz} onChange={(event) => { setCalendarTz(event.target.value); setSelectedDay(null); }}>{zones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}</select></div>
             {hasFilters ? <Button variant="ghost" size="sm" onClick={resetFilters}>Сбросить фильтры</Button> : null}
           </div>
-          <p className="tf-schedule-freshness" aria-live="polite">{loaded ? `${selectedDay ? formatDateLong(selectedDay) : "Весь месяц"}: занятий ${visible.length} · впереди ${upcomingCount} · обновлено ${updatedAt ?? "—"}` : "Загружаем расписание…"}</p>
+          <p className="tf-schedule-freshness" aria-live="polite">{loaded ? `${selectedDay ? formatDateLong(selectedDay) : view === "week" ? "Неделя" : view === "day" ? "Выбранный день" : "Весь месяц"}: занятий ${filtered.length} · впереди ${upcomingCount} · обновлено ${updatedAt ?? "—"}` : "Загружаем расписание…"}</p>
         </Card>
         {!loaded && loading ? <Card><div className="tf-loading" role="status"><Spinner /><span>Загружаем занятия с сервера…</span></div></Card> : null}
         {!loaded && !loading && error ? <Card><StateMessage tone="danger" icon="alert" title="Расписание недоступно" description={error} action={<Button variant="secondary" onClick={() => void load(false)}>Повторить</Button>} /></Card> : null}
@@ -611,7 +748,11 @@ export function CloudScheduleWorkspace() {
           <>
             <div className="tf-schedule-layout">
               <div className="tf-schedule-main">
-                <Card><MonthCalendar year={cursor.year} month={cursor.month} timezone={calendarTz} occurrences={filtered} selectedDay={selectedDay} onDay={setSelectedDay} onMonth={(year, month) => { setCursor({ year, month }); setSelectedDay(null); }} /><p className="tf-cloud-muted tf-calendar-note">В календаре — занятия выбранного месяца в часовом поясе {calendarTz}. Повторяющиеся занятия показаны по фактическим датам, включая отдельные переносы.</p></Card>
+                <Card>
+                  <div className="tf-schedule-viewbar"><div role="group" aria-label="Вид календаря" className="tf-segmented"><Button size="sm" variant={view === "month" ? "primary" : "ghost"} aria-pressed={view === "month"} onClick={() => switchView("month")}>Месяц</Button><Button size="sm" variant={view === "week" ? "primary" : "ghost"} aria-pressed={view === "week"} onClick={() => switchView("week")}>Неделя</Button><Button size="sm" variant={view === "day" ? "primary" : "ghost"} aria-pressed={view === "day"} onClick={() => switchView("day")}>День</Button></div>{view !== "month" ? <div className="tf-timegrid-nav"><Button size="sm" variant="secondary" aria-label={view === "week" ? "Предыдущая неделя" : "Предыдущий день"} onClick={() => shiftGrid(view === "week" ? -7 : -1)}>←</Button><strong>{view === "week" ? `${formatDateLocal(weekDays[0])} — ${formatDateLocal(weekDays[6])}` : formatDateLong(anchorDate)}</strong><Button size="sm" variant="secondary" aria-label={view === "week" ? "Следующая неделя" : "Следующий день"} onClick={() => shiftGrid(view === "week" ? 7 : 1)}>→</Button></div> : null}</div>
+                  {view === "month" ? <MonthCalendar year={cursor.year} month={cursor.month} timezone={calendarTz} occurrences={filtered} selectedDay={selectedDay} onDay={(day) => { setSelectedDay(day); if (day) setAnchorDate(day); }} onMonth={(year, month) => { setCursor({ year, month }); setSelectedDay(null); }} /> : <TimeGrid days={gridDays} timezone={calendarTz} occurrences={filtered} selectedId={selectedId} pending={pendingShift ? { id: pendingShift.id, startsAt: pendingShift.startsAt, durationMin: pendingShift.durationMin } : null} onSelect={(item) => { setSelectedId(item.id); setAnchorDate(dateInZone(item.startsAt, calendarTz)); setPanel(null); setNotice(null); }} onMove={(item, startsAt, durationMin) => void quickEdit(item, { startsAt, durationMin })} onResize={(item, durationMin) => void quickEdit(item, { durationMin })} busy={Boolean(pendingShift)} />}
+                  <p className="tf-cloud-muted tf-calendar-note">{view === "month" ? `В календаре — занятия выбранного месяца в часовом поясе ${calendarTz}. Повторяющиеся занятия показаны по фактическим датам, включая отдельные переносы.` : `Сетка ${view === "week" ? "недели" : "дня"} в часовом поясе ${calendarTz}. В будущем запланированном занятии перетащите карточку в другую колонку или вверх/вниз, чтобы перенести его; потяните за нижний край, чтобы изменить длительность. Остальные занятия серии не меняются. На телефоне и с клавиатуры используйте кнопки в карточке занятия или форму «Изменить или перенести».`}</p>
+                </Card>
                 <Card>
                   <div className="tf-section-head"><div><p className="tf-page-eyebrow">Список занятий</p><h2 className="tf-section-title">{selectedDay ? formatDateLong(selectedDay) : "Все занятия месяца"}</h2></div>{selectedDay ? <Button variant="secondary" size="sm" onClick={() => setSelectedDay(null)}>Показать весь месяц</Button> : null}</div>
                   {visible.length === 0 ? <StateMessage icon="calendar" title={hasFilters ? "По фильтрам занятий нет" : "В этом месяце занятий нет"} description={hasFilters ? "Измените фильтры или сбросьте их. Календарь показывает только занятия выбранного месяца." : "Нажмите «Разовое занятие» или «Новая серия», чтобы добавить занятие с учётом дат, длительности и участников."} action={hasFilters ? <Button variant="secondary" onClick={resetFilters}>Сбросить фильтры</Button> : undefined} /> : (
@@ -647,6 +788,7 @@ export function CloudScheduleWorkspace() {
                     </dl>
                     {selected.isMaterialized ? <p className="tf-cloud-note">Это уже начавшееся или сохранённое в истории занятие. Его время, состав и цена зафиксированы; изменения серии его не переписывают. {selected.status === "scheduled" ? "Статус и участников можно изменить отдельно." : "Отдельное изменение параметров отменённого или завершённого занятия может быть ограничено правилами оплат."}</p> : null}
                     <div className="tf-occurrence-actions"><Button onClick={() => { setPanel("occurrence"); setNotice(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Изменить или перенести</Button>{selected.seriesId && series.some((s) => s.id === selected.seriesId) ? <Button variant="secondary" onClick={() => openEditSeries(selected)}>Редактировать серию</Button> : null}</div>
+                    {canQuickEdit(selected) ? <div className="tf-quick-actions" role="group" aria-label="Быстрое изменение без перетаскивания"><span className="tf-cloud-muted">Без перетаскивания и с клавиатуры:</span><div><Button size="sm" variant="secondary" disabled={Boolean(pendingShift)} onClick={() => void quickEdit(selected, { startsAt: new Date(new Date(selected.startsAt).getTime() - 15 * 60000).toISOString() })}>−15 минут ко времени</Button><Button size="sm" variant="secondary" disabled={Boolean(pendingShift)} onClick={() => void quickEdit(selected, { startsAt: new Date(new Date(selected.startsAt).getTime() + 15 * 60000).toISOString() })}>+15 минут ко времени</Button><Button size="sm" variant="secondary" disabled={Boolean(pendingShift) || selected.durationMin <= 15} onClick={() => void quickEdit(selected, { durationMin: selected.durationMin - 15 })}>−15 минут длительности</Button><Button size="sm" variant="secondary" disabled={Boolean(pendingShift) || selected.durationMin >= 720} onClick={() => void quickEdit(selected, { durationMin: selected.durationMin + 15 })}>+15 минут длительности</Button></div></div> : null}
                     {selected.kind === "series" ? <p className="tf-cloud-muted">Изменение здесь затронет только это занятие. Вся серия изменится только через «Редактировать серию» с предварительным просмотром.</p> : null}
                   </Card>
                 ) : <Card className="tf-occurrence-placeholder"><Icon name="calendar" size={24} /><h3 className="tf-section-title">Выберите занятие</h3><p className="tf-cloud-muted">Здесь появятся подробности: дата и время, участники, цены, статус и история переноса. Выбрать занятие можно в календаре или списке.</p></Card>}

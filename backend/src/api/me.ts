@@ -35,6 +35,7 @@ export async function handleMeRequest(
     lessons: occurrences.map((lesson) => ({
       id: lesson.id, studentId: row.student_id, title: lesson.title, startsAt: lesson.startsAt,
       durationMin: lesson.durationMin, status: lesson.status, createdAt: lesson.createdAt,
+      ...(lesson.courseNodeId ? { courseNodeId: lesson.courseNodeId, courseNodeTitle: lesson.courseNodeTitle ?? null } : {}),
     })),
   }, requestId);
   return true;
