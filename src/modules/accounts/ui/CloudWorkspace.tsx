@@ -24,6 +24,8 @@ import {
 } from "../api/client";
 import { CloudScheduleWorkspace, StudentSchedulePanel } from "./CloudSchedule";
 import { CloudFinancePanel } from "./CloudFinance";
+import { CloudReminderCenter } from "./CloudSettings";
+import { ShowMoreButton, useVisibleItems } from "./ShowMore";
 import "../../students/ui/studentDirectory.css";
 import "./cloudWorkspace.css";
 
@@ -478,6 +480,7 @@ function lessonStatus(lesson: CloudLesson): { label: string; tone: BadgeTone } {
 }
 
 function CloudLessons({ lessons }: { lessons: CloudLesson[] }) {
+  const page = useVisibleItems(lessons, 4);
   if (lessons.length === 0) {
     return (
       <StateMessage
@@ -488,8 +491,9 @@ function CloudLessons({ lessons }: { lessons: CloudLesson[] }) {
     );
   }
   return (
-    <ul className="tf-activity-list tf-cloud-lessons">
-      {lessons.map((lesson) => {
+    <>
+      <ul className="tf-activity-list tf-cloud-lessons">
+        {page.visibleItems.map((lesson) => {
         const view = lessonStatus(lesson);
         return (
           <li key={lesson.id} className="tf-lesson-row tf-cloud-lesson">
@@ -500,8 +504,10 @@ function CloudLessons({ lessons }: { lessons: CloudLesson[] }) {
             <span className="tf-lesson-row__meta">{formatDateTime(lesson.startsAt)} · {lesson.durationMin} мин</span>
           </li>
         );
-      })}
-    </ul>
+        })}
+      </ul>
+      <ShowMoreButton remaining={page.remaining} onClick={page.showMore} />
+    </>
   );
 }
 
@@ -1232,7 +1238,7 @@ function CloudStudentWorkspace() {
               </div>
               <div className="tf-cloud-metrics">
                 <div><span>Занятий впереди</span><strong>{upcoming.length}</strong></div>
-                <div><span>Всего занятий</span><strong>{data.lessons.length}</strong></div>
+                <div><span>Занятий в доступном периоде</span><strong>{data.lessons.length}</strong></div>
               </div>
               <p className="tf-cloud-source">
                 <Icon name="settings" size={16} />

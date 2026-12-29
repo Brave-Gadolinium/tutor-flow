@@ -26,7 +26,10 @@ export async function handleMeRequest(
   );
   const row = profile.rows[0];
   if (!row) throw new HttpError(404, "NOT_FOUND", "Student profile not found");
-  const occurrences = await listStudentOccurrences(pool, user.id, new Date("2000-01-01T00:00:00.000Z"), new Date("2100-01-01T00:00:00.000Z"), 40000);
+  const now = Date.now();
+  const from = new Date(now - 180 * 86_400_000);
+  const to = new Date(now + 190 * 86_400_000);
+  const occurrences = await listStudentOccurrences(pool, user.id, from, to, 370);
   sendJson(response, 200, {
     profile: { studentId: row.student_id, name: row.name, email: row.email },
     lessons: occurrences.map((lesson) => ({
