@@ -1,0 +1,5 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 backend:build
+> tsc -p backend/tsconfig.json
+

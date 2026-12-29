@@ -1,0 +1,78 @@
+AXE OK auth-login-1440: 0
+SHOT login-1440.png
+AXE OK auth-login-390: 0
+SHOT login-390.png
+LAYOUT login 1440: scrollWidth=1440 overflowNodes=[]
+LAYOUT login 768: scrollWidth=768 overflowNodes=[]
+LAYOUT login 390: scrollWidth=390 overflowNodes=[]
+LAYOUT login 320: scrollWidth=320 overflowNodes=[]
+AXE OK auth-login-320: 0
+PASS Страница входа: 1440/390/320 без overflow, axe 0 нарушений, пустая/некорректная почта и неверный пароль показывают понятные ошибки
+PASS Вход преподавателя по приглашённому серверному аккаунту; сессия переживает reload; учительские API доступны
+AXE OK cloud-teacher-create-1440: 0
+SHOT teacher-create-1440.png
+LAYOUT teacher-create 1440: scrollWidth=1440 overflowNodes=[]
+LAYOUT teacher-create 768: scrollWidth=768 overflowNodes=[]
+LAYOUT teacher-create 390: scrollWidth=390 overflowNodes=[]
+LAYOUT teacher-create 320: scrollWidth=320 overflowNodes=[]
+SHOT teacher-detail-new-1440.png
+PASS Создание ученика через UI: валидация до запроса, один POST, ссылка приглашения скопирована, аккаунт ждёт активации
+SHOT teacher-detail-lessons-1440.png
+PASS Назначение урока: валидация пустых полей, сохранение, список и meta (название, 45 мин)
+PASS Потеря ответа сети: сервер сохранил урок, клиент показал ошибку и после повтора получил тот же урок без дубля
+AXE OK cloud-teacher-detail-1440: 0
+LAYOUT teacher-detail 1440: scrollWidth=1440 overflowNodes=[]
+LAYOUT teacher-detail 768: scrollWidth=768 overflowNodes=[]
+LAYOUT teacher-detail 390: scrollWidth=390 overflowNodes=[]
+LAYOUT teacher-detail 320: scrollWidth=320 overflowNodes=[]
+SHOT teacher-detail-1440.png
+SHOT teacher-detail-768.png
+SHOT teacher-detail-390.png
+AXE OK cloud-teacher-detail-390: 0
+SHOT teacher-detail-320.png
+AXE OK cloud-teacher-detail-320: 0
+PASS Карточка ученика преподавателя: 1440/768/390/320 без горизонтального скролла и нарушений axe
+AXE OK cloud-join-1440: 0
+SHOT join-1440.png
+LAYOUT join 1440: scrollWidth=1440 overflowNodes=[]
+LAYOUT join 768: scrollWidth=768 overflowNodes=[]
+LAYOUT join 390: scrollWidth=390 overflowNodes=[]
+LAYOUT join 320: scrollWidth=320 overflowNodes=[]
+AXE OK cloud-join-390: 0
+SHOT join-390.png
+SHOT student-profile-1440.png
+AXE OK cloud-student-profile-1440: 0
+LAYOUT student-profile 1440: scrollWidth=1440 overflowNodes=[]
+LAYOUT student-profile 768: scrollWidth=768 overflowNodes=[]
+LAYOUT student-profile 390: scrollWidth=390 overflowNodes=[]
+LAYOUT student-profile 320: scrollWidth=320 overflowNodes=[]
+SHOT student-profile-768.png
+AXE OK cloud-student-profile-390: 0
+SHOT student-profile-390.png
+SHOT student-profile-320.png
+PASS Ученик в отдельном браузерном контексте: приглашение, проверка паролей, вход, профиль с двумя своими уроками, reload
+SHOT student-own-profile-after-guard-1440.png
+PASS Права в браузере: учительский маршрут перенаправляет ученика в его профиль, учительские API отвечают 403, свой API — 200 только со своими данными
+SHOT student-profile-three-lessons-1440.png
+SHOT student-offline-refresh-1440.png
+PASS Общие данные: урок преподавателя появляется у ученика после «Обновить»; при обрыве сети остаются прежние данные и предупреждение «Данные могли устареть», повтор успешен
+PASS Выход ученика: возврат на /login, /me/learning → 401, закрытый маршрут перенаправляет на вход
+SHOT teacher-offline-list-1440.png
+PASS Сбой обновления списка преподавателя: прежние карточки сохранены, показано предупреждение, повтор загрузил актуальные данные
+AXE OK cloud-teacher-list-1440: 0
+SHOT teacher-list-1440.png
+LAYOUT teacher-list 1440: scrollWidth=1440 overflowNodes=[]
+LAYOUT teacher-list 768: scrollWidth=768 overflowNodes=[]
+LAYOUT teacher-list 390: scrollWidth=390 overflowNodes=[]
+LAYOUT teacher-list 320: scrollWidth=320 overflowNodes=[]
+SHOT teacher-list-768.png
+AXE OK cloud-teacher-list-390: 0
+SHOT teacher-list-390.png
+AXE OK cloud-teacher-list-320: 0
+SHOT teacher-list-320.png
+PASS Список учеников преподавателя: 1440/768/390/320 без горизонтального скролла и нарушений axe
+PASS Выход преподавателя: возврат на /login, учительские данные больше не доступны (401)
+SHOT teacher-server-unavailable-1440.png
+PASS Недоступный сервер на входе в кабинет: понятный экран «Нет связи с сервером», кнопка Повторить; после восстановления — переход на вход
+STAGE14 BROWSER FLOW PASSED
+SUMMARY 14 passes, 88 checks, 14 axe audits

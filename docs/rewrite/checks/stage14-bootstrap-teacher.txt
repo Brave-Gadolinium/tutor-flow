@@ -1,0 +1,6 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 backend:bootstrap-teacher
+> tsx backend/src/cli/bootstrapTeacher.ts
+
+Teacher account created: stage14.teacher@example.test (5d4ecd20-b4c7-4021-afda-c73dd982cf4e)

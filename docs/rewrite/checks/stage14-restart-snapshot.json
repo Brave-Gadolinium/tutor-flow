@@ -1,0 +1,50 @@
+{
+  "userId": "cdef61d7-79ed-45c9-b27d-8f629f64f818",
+  "students": [
+    {
+      "student": {
+        "id": "b7fb9161-f7b0-4a0b-9d5e-db2d3ac2bb42",
+        "name": "Ученик Браузерный Синтетический",
+        "contacts": "telegram: @synthetic_stage14",
+        "notes": "",
+        "is_active": true,
+        "default_hourly_rate": 2100,
+        "has_account": true,
+        "created_at": "2026-12-28T11:44:54.787Z",
+        "updated_at": "2026-12-28T11:45:01.036Z"
+      },
+      "lessons": [
+        {
+          "id": "a08e6e67-499b-4a1a-aa4a-3a8140fec0d3",
+          "studentId": "b7fb9161-f7b0-4a0b-9d5e-db2d3ac2bb42",
+          "title": "Урок после входа ученика",
+          "startsAt": "2027-03-12T13:00:00.000Z",
+          "durationMin": 30,
+          "status": "scheduled",
+          "createdAt": "2026-12-28T11:45:04.887Z",
+          "updatedAt": "2026-12-28T11:45:04.887Z"
+        },
+        {
+          "id": "a3ca0765-ca59-4a2e-b947-417893805aae",
+          "studentId": "b7fb9161-f7b0-4a0b-9d5e-db2d3ac2bb42",
+          "title": "Урок после потерянного ответа сети",
+          "startsAt": "2027-03-11T12:00:00.000Z",
+          "durationMin": 60,
+          "status": "scheduled",
+          "createdAt": "2026-12-28T11:44:55.444Z",
+          "updatedAt": "2026-12-28T11:44:55.444Z"
+        },
+        {
+          "id": "c901d1d9-3ef7-48d6-90ba-8ed7594b7dad",
+          "studentId": "b7fb9161-f7b0-4a0b-9d5e-db2d3ac2bb42",
+          "title": "Урок через общий сервер: дроби",
+          "startsAt": "2027-03-10T11:30:00.000Z",
+          "durationMin": 45,
+          "status": "scheduled",
+          "createdAt": "2026-12-28T11:44:55.172Z",
+          "updatedAt": "2026-12-28T11:44:55.172Z"
+        }
+      ]
+    }
+  ]
+}

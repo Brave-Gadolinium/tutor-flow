@@ -1,0 +1,10 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 backend:bootstrap-teacher
+> tsx backend/src/cli/bootstrapTeacher.ts
+
+Set BOOTSTRAP_TEACHER_EMAIL and BOOTSTRAP_TEACHER_PASSWORD in the trusted process environment.
+bash.exe: warning: could not find /tmp, please create!
+Teacher account created: stage15.teacher.a@example.test (6ad13d2a-12f4-470c-8b1a-dc7ea6833e78)
+bash.exe: warning: could not find /tmp, please create!
+Teacher account created: stage15.teacher.b@example.test (c38aa3c4-e822-40a2-b867-c342851c39c5)

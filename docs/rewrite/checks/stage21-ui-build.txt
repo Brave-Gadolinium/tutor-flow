@@ -1,0 +1,71 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 build:rewrite
+> node scripts/build-rewrite.mjs
+
+
+[build:rewrite] полная проверка типов (tsc -b)
+
+[build:rewrite] production-сборка новых оболочек (vite build)
+[36mvite v8.4.6 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 1638 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                       0.40 kB │ gzip:   0.27 kB
+dist/assets/CloudRewards-CeJcC_Ba.css                 3.23 kB │ gzip:   0.95 kB
+dist/assets/CloudCourses-BvMu75_S.css                 5.25 kB │ gzip:   1.25 kB
+dist/assets/CloudAnalytics-tDbBClSy.css               5.94 kB │ gzip:   1.40 kB
+dist/assets/StudentHomePage-Dh2wIO4E.css             10.76 kB │ gzip:   2.23 kB
+dist/assets/studentDirectory-DG8xvzQQ.css            12.69 kB │ gzip:   2.63 kB
+dist/assets/CloudWorkspace-C8yNB0XE.css              28.77 kB │ gzip:   5.80 kB
+dist/assets/index-DxucI0dS.css                      205.50 kB │ gzip:  44.47 kB
+dist/assets/isSameDay-BYsHaPgv.js                     0.12 kB │ gzip:   0.12 kB
+dist/assets/studentView-CaX2n2BS.js                   0.33 kB │ gzip:   0.23 kB
+dist/assets/result-C--Yj74k.js                        0.51 kB │ gzip:   0.32 kB
+dist/assets/streak-m0sd55YK.js                        0.53 kB │ gzip:   0.34 kB
+dist/assets/attendanceService-DdMSPzCH.js             2.69 kB │ gzip:   1.14 kB
+dist/assets/StudentsPage-x-SnjjR6.js                  3.00 kB │ gzip:   1.35 kB
+dist/assets/learningService-BGIm01gE.js               3.13 kB │ gzip:   1.30 kB
+dist/assets/characterService-CeZWSvNU.js              3.21 kB │ gzip:   1.23 kB
+dist/assets/StudentFormModal-B3fW7NRL.js              3.24 kB │ gzip:   1.44 kB
+dist/assets/LessonActivityPage-BcLTqs6z.js            3.38 kB │ gzip:   1.30 kB
+dist/assets/bossService-X3ep_w5l.js                   4.18 kB │ gzip:   1.79 kB
+dist/assets/TeacherCoursesPage-6Gzuwlv3.js            4.34 kB │ gzip:   1.62 kB
+dist/assets/DashboardPage-BpW8S2nk.js                 5.27 kB │ gzip:   1.69 kB
+dist/assets/StudentDetailPage-CdQXO0Jz.js             5.81 kB │ gzip:   1.97 kB
+dist/assets/learningCatalog-DE1zuaRC.js               5.94 kB │ gzip:   1.85 kB
+dist/assets/homeworkService-BWKTrrnc.js               6.08 kB │ gzip:   2.10 kB
+dist/assets/courseService-CgdtH1w_.js                 7.37 kB │ gzip:   2.56 kB
+dist/assets/CourseMapPage-D7j4kKpj.js                 7.45 kB │ gzip:   2.67 kB
+dist/assets/LessonFormModal-Br9Nu0_d.js               7.77 kB │ gzip:   2.62 kB
+dist/assets/achievementService-nfywHIyE.js            9.37 kB │ gzip:   2.93 kB
+dist/assets/StudentFormDialog-BR5lUGPd.js            10.04 kB │ gzip:   3.64 kB
+dist/assets/HomeworkReviewModal-CHjh5g8h.js          11.97 kB │ gzip:   3.70 kB
+dist/assets/CloudRewards-CU52pdSV.js                 12.55 kB │ gzip:   4.02 kB
+dist/assets/BossPrepPage-r3OT7p15.js                 12.95 kB │ gzip:   4.74 kB
+dist/assets/CharacterPage-BJeYOYUE.js                13.06 kB │ gzip:   4.30 kB
+dist/assets/CloudCourses-05lhYskH.js                 14.71 kB │ gzip:   4.50 kB
+dist/assets/HomeworkPage-B508pwrd.js                 15.63 kB │ gzip:   5.14 kB
+dist/assets/CloudAnalytics-CTAZJbgK.js               15.95 kB │ gzip:   4.89 kB
+dist/assets/TeacherStudentLearningPage-47M8AA5B.js   16.14 kB │ gzip:   4.97 kB
+dist/assets/SettingsPage-CHBEsq1r.js                 16.19 kB │ gzip:   5.29 kB
+dist/assets/CourseEditorPage-B7yGUJPN.js             16.57 kB │ gzip:   4.60 kB
+dist/assets/StudentDirectoryPages-C6h6VWYA.js        18.05 kB │ gzip:   5.51 kB
+dist/assets/LessonsPage-ChkiJxx5.js                  18.65 kB │ gzip:   5.95 kB
+dist/assets/LessonOccurrenceModal-CFs1IbHr.js        25.46 kB │ gzip:   7.30 kB
+dist/assets/StudentHomePage-BkGGCeZ5.js              26.34 kB │ gzip:   6.53 kB
+dist/assets/zod-c5egMG4C.js                         110.90 kB │ gzip:  33.19 kB
+dist/assets/CloudWorkspace-ByVZf9Mt.js              148.39 kB │ gzip:  35.58 kB
+dist/assets/CalendarPage-QR3d2R_Q.js                261.59 kB │ gzip:  77.09 kB
+dist/assets/AnalyticsPage-DbM_Ac0N.js               339.82 kB │ gzip:  99.25 kB
+dist/assets/index-ffdGdiV6.js                       503.44 kB │ gzip: 156.63 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 355ms[39m
+
+[build:rewrite] готово: dist/ (новый диалог и оболочка включены; метаданные — dist/build-info.json; SHA256SUMS.txt — 77 файлов)

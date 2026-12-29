@@ -1,0 +1,932 @@
+STAGE54 ETL imported student download E2E started=2026-12-29T10:09:54.888Z db=tutor_flow_t16_student_download backend=http://127.0.0.1:3107 freshSynthetic=true
+  ok tsx CLI is available in node_modules
+  ok typescript compiler is available in node_modules
+  ok synthetic snapshot file exists
+  ok local PostgreSQL started on loopback port
+  ok pre-existing stage54 database removed if present (own database name only)
+  ok fresh synthetic database created
+  ok all migrations applied to the fresh database
+PASS DB: свежая синтетическая БД создана и мигрирована
+  ok owner teacher bootstrap returned an id
+  ok second (foreign) teacher account bootstrapped
+  ok snapshot carries 6 attachments across revisions 1, 2, 3
+  ok expected attachment revision layout is 3+2+1
+  $ ETL STAGE APPLIED batch=ab83addc-3fca-4bb4-93e5-da4820b691ea rows=104 tables=19 status=staged_with_warnings warnings=2 newRows=104 payloadBytes=36150
+  ok ETL stage: synthetic snapshot applied to staging
+  $ ETL NORMALIZE APPLIED batch=ab83addc-3fca-4bb4-93e5-da4820b691ea implementedTables=19/19 stagedTables=19 studentsInserted=4 studentsReplayed=0 settingsInserted=1 settingsReplayed=0 coursesInserted=1 coursesReplayed=0 nodesInserted=7 nodesReplayed=0 assignmentsInserted=4 assignmentsReplayed=0 progressInserted=4 progressReplayed=0 rewardsInserted=8 rewardsReplayed=0 unlocksInserted=4 unlocksReplayed=0 itemsInserted=20 itemsReplayed=0 inventoryInserted=5 inventoryReplayed=0 attemptsInserted=1 attemptsReplayed=0 levelEventsInserted=1 levelEventsReplayed=0 legacyAchievementsInserted=7 legacyAchievementsReplayed=0 seriesInserted=1 seriesReplayed=0 overridesInserted=11 overridesReplayed=0 chargesInserted=7 chargesReplayed=7 paymentsInserted=7 paymentsReplayed=0 homeworkAssignmentsInserted=5 homeworkAssignmentsReplayed=0 homeworkSubmissionsInserted=6 homeworkSubmissionsReplayed=0 attendanceInserted=7 attendanceReplayed=0 profileGameUpdated=4 profileGameReplayed=0 pendingTables=0 normalizedStaleLevels=2
+  ok ETL normalize: applied
+  ok ETL normalize: all 19 tables implemented
+  ok ETL normalize: 6 homework submissions inserted
+  $ ETL HOMEWORK FILES APPLIED batch=ab83addc-3fca-4bb4-93e5-da4820b691ea submissions=6 filesInserted=6 filesReplayed=0 filesOnDiskCreated=6
+  ok ETL homework files: applied
+  ok ETL homework files: 6 files inserted on disk and in DB
+  ok storage directory holds exactly 6 imported files
+  ok mail outbox is empty before invitations
+PASS ETL: synthetic snapshot staged, normalized (19/19) и 6 вложений перенесены в хранилище
+  ok backend /healthz + /readyz are OK after start
+  ok backend is the Tutor Flow API
+  ok owner teacher logs in
+  ok owner login role is teacher
+  ok owner teacher id matches bootstrap id
+  ok owner teacher received a session cookie
+  ok foreign teacher logs in
+  ok foreign teacher role is teacher
+  ok foreign teacher received a session cookie
+  ok owner and foreign student ids are distinct
+  ok owner teacher lists students
+  ok student list total equals imported student count
+  ok all imported students are visible to the owner teacher
+  ok imported student "Артём" is listed
+  ok imported student "Ева" is listed
+  ok imported student "Максим" is listed
+  ok imported student "София" is listed
+  ok owner student id is the deterministic ETL id
+  ok foreign student id is the deterministic ETL id
+  ok all imported students start without a linked account
+  ok the two other imported students remain unlinked
+  ok owner teacher issues invitation for imported owner student
+  ok invitation response echoes the synthetic email
+  ok invitation response has expiresAt
+  ok owner invitation response returns a one-time join path for the authenticated teacher
+  ok owner teacher issues invitation for imported foreign student
+  ok foreign invitation response returns a one-time join path for the authenticated teacher
+  ok outbox holds exactly two local invitation mails (no external delivery)
+  ok outbox contains exactly one invitation mail for owner student
+  ok invitation mail for owner student has a subject
+  ok invitation mail for owner student carries a one-time /join link on the public origin
+  ok invitation link for owner student uses PUBLIC_APP_URL
+  ok outbox contains exactly one invitation mail for foreign student
+  ok invitation mail for foreign student has a subject
+  ok invitation mail for foreign student carries a one-time /join link on the public origin
+  ok invitation link for foreign student uses PUBLIC_APP_URL
+  ok owner and foreign invitation tokens differ
+  ok owner invitation mail token equals the one-time join path returned by the API
+  ok foreign invitation mail token equals the one-time join path returned by the API
+  ok imported owner student accepts invitation and creates an account
+  ok accepted invite creates role student
+  ok accepted invite email matches invitation
+  ok accept-invite returned the new student user id
+  ok imported foreign student accepts invitation and creates an account
+  ok foreign accepted invite creates role student
+  ok foreign student user id is distinct
+  ok accept-invite response does not echo password or token
+  ok accepted invitation token cannot be reused
+  ok accepted invitation token cannot be reused (error code)
+  ok accepted invitation token cannot be reused (error message present)
+  ok accepted invitation token cannot be reused (response has no file payload)
+  ok reused invitation does not issue a session cookie
+  ok no additional invitation mail was created
+  ok owner student logs in with the created password
+  ok owner login role is student
+  ok owner login id matches accept-invite user id
+  ok owner student received a session cookie
+  ok foreign student logs in with the created password
+  ok foreign login id matches accept-invite user id
+  ok foreign student received a session cookie
+  ok /auth/me reports student role for owner
+  ok /auth/me reports teacher role for owner teacher
+  ok public self-registration is disabled
+  ok self-registration refusal code
+PASS HTTP: импортированные ученики получили аккаунты только через приглашение и одноразовый accept-invite
+  ok owner student lists own homework
+  ok owner student sees exactly 5 imported assignments
+  ok student assignment ids equal deterministic ETL ids
+  ok every listed assignment belongs to the owner profile
+  ok student assignment titles equal snapshot titles
+  ok owner student reads the imported assignment detail
+  ok detail is for the algorithms assignment
+  ok student sees three imported revisions newest first
+  ok submission ids equal deterministic ETL ids
+  ok expected file count is 6
+  ok student detail exposes all 6 imported attachments
+  ok revision 3: attachment count matches snapshot
+  ok revision 3: attachment ids equal deterministic ETL ids
+  ok revision 3: attachment names equal snapshot names
+  ok revision 3: attachment MIME types equal snapshot MIME types
+  ok revision 3: attachment sizes equal snapshot sizes
+  ok revision 3: stored SHA-256 equals independently decoded snapshot bytes
+  ok revision 3: student download urls are /me-scoped
+  ok revision 2: attachment count matches snapshot
+  ok revision 2: attachment ids equal deterministic ETL ids
+  ok revision 2: attachment names equal snapshot names
+  ok revision 2: attachment MIME types equal snapshot MIME types
+  ok revision 2: attachment sizes equal snapshot sizes
+  ok revision 2: stored SHA-256 equals independently decoded snapshot bytes
+  ok revision 2: student download urls are /me-scoped
+  ok revision 1: attachment count matches snapshot
+  ok revision 1: attachment ids equal deterministic ETL ids
+  ok revision 1: attachment names equal snapshot names
+  ok revision 1: attachment MIME types equal snapshot MIME types
+  ok revision 1: attachment sizes equal snapshot sizes
+  ok revision 1: stored SHA-256 equals independently decoded snapshot bytes
+  ok revision 1: student download urls are /me-scoped
+PASS HTTP: ученик-владелец видит 5 импортированных ДЗ и 6 вложений в 3 ревизиях (имена, MIME, размеры, SHA-256)
+  ok owner-student: rev3 pos0 table.csv downloads with 200
+  ok owner-student: table.csv length equals snapshot size
+  ok owner-student: table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-student: table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student: table.csv content-type is text/csv
+  ok owner-student: table.csv x-file-sha256 header matches
+  ok owner-student: table.csv is served with nosniff
+  ok owner-student: table.csv is served with private, no-store
+  ok owner-student: table.csv is served as attachment with RFC5987 filename*
+  ok owner-student: rev3 pos1 схема.png downloads with 200
+  ok owner-student: схема.png length equals snapshot size
+  ok owner-student: схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-student: схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student: схема.png content-type is image/png
+  ok owner-student: схема.png x-file-sha256 header matches
+  ok owner-student: схема.png is served with nosniff
+  ok owner-student: схема.png is served with private, no-store
+  ok owner-student: схема.png is served as attachment with RFC5987 filename*
+  ok owner-student: rev3 pos2 answer.pdf downloads with 200
+  ok owner-student: answer.pdf length equals snapshot size
+  ok owner-student: answer.pdf bytes are identical to the independently decoded snapshot original
+  ok owner-student: answer.pdf downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student: answer.pdf content-type is application/pdf
+  ok owner-student: answer.pdf x-file-sha256 header matches
+  ok owner-student: answer.pdf is served with nosniff
+  ok owner-student: answer.pdf is served with private, no-store
+  ok owner-student: answer.pdf is served as attachment with RFC5987 filename*
+  ok owner-student: rev2 pos0 table.csv downloads with 200
+  ok owner-student: table.csv length equals snapshot size
+  ok owner-student: table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-student: table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student: table.csv content-type is text/csv
+  ok owner-student: table.csv x-file-sha256 header matches
+  ok owner-student: table.csv is served with nosniff
+  ok owner-student: table.csv is served with private, no-store
+  ok owner-student: table.csv is served as attachment with RFC5987 filename*
+  ok owner-student: rev2 pos1 схема.png downloads with 200
+  ok owner-student: схема.png length equals snapshot size
+  ok owner-student: схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-student: схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student: схема.png content-type is image/png
+  ok owner-student: схема.png x-file-sha256 header matches
+  ok owner-student: схема.png is served with nosniff
+  ok owner-student: схема.png is served with private, no-store
+  ok owner-student: схема.png is served as attachment with RFC5987 filename*
+  ok owner-student: rev1 pos0 rev1-решение.txt downloads with 200
+  ok owner-student: rev1-решение.txt length equals snapshot size
+  ok owner-student: rev1-решение.txt bytes are identical to the independently decoded snapshot original
+  ok owner-student: rev1-решение.txt downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student: rev1-решение.txt content-type is text/plain
+  ok owner-student: rev1-решение.txt x-file-sha256 header matches
+  ok owner-student: rev1-решение.txt is served with nosniff
+  ok owner-student: rev1-решение.txt is served with private, no-store
+  ok owner-student: rev1-решение.txt is served as attachment with RFC5987 filename*
+  ok owner student downloaded all 6 imported attachments
+PASS HTTP: ученик-владелец скачал все 6 вложений импортированного ДЗ (байты, SHA-256, MIME, attachment, nosniff, no-store)
+  ok owner teacher reads the imported assignment detail
+  ok teacher sees the three imported revisions
+  ok teacher attachment links are teacher-scoped
+  ok teacher sees the same 6 imported attachment ids
+  ok owner-teacher: rev3 pos0 table.csv downloads with 200
+  ok owner-teacher: table.csv length equals snapshot size
+  ok owner-teacher: table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-teacher: table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher: table.csv content-type is text/csv
+  ok owner-teacher: table.csv x-file-sha256 header matches
+  ok owner-teacher: table.csv is served with nosniff
+  ok owner-teacher: table.csv is served with private, no-store
+  ok owner-teacher: table.csv is served as attachment with RFC5987 filename*
+  ok owner-teacher: rev3 pos1 схема.png downloads with 200
+  ok owner-teacher: схема.png length equals snapshot size
+  ok owner-teacher: схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-teacher: схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher: схема.png content-type is image/png
+  ok owner-teacher: схема.png x-file-sha256 header matches
+  ok owner-teacher: схема.png is served with nosniff
+  ok owner-teacher: схема.png is served with private, no-store
+  ok owner-teacher: схема.png is served as attachment with RFC5987 filename*
+  ok owner-teacher: rev3 pos2 answer.pdf downloads with 200
+  ok owner-teacher: answer.pdf length equals snapshot size
+  ok owner-teacher: answer.pdf bytes are identical to the independently decoded snapshot original
+  ok owner-teacher: answer.pdf downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher: answer.pdf content-type is application/pdf
+  ok owner-teacher: answer.pdf x-file-sha256 header matches
+  ok owner-teacher: answer.pdf is served with nosniff
+  ok owner-teacher: answer.pdf is served with private, no-store
+  ok owner-teacher: answer.pdf is served as attachment with RFC5987 filename*
+  ok owner-teacher: rev2 pos0 table.csv downloads with 200
+  ok owner-teacher: table.csv length equals snapshot size
+  ok owner-teacher: table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-teacher: table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher: table.csv content-type is text/csv
+  ok owner-teacher: table.csv x-file-sha256 header matches
+  ok owner-teacher: table.csv is served with nosniff
+  ok owner-teacher: table.csv is served with private, no-store
+  ok owner-teacher: table.csv is served as attachment with RFC5987 filename*
+  ok owner-teacher: rev2 pos1 схема.png downloads with 200
+  ok owner-teacher: схема.png length equals snapshot size
+  ok owner-teacher: схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-teacher: схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher: схема.png content-type is image/png
+  ok owner-teacher: схема.png x-file-sha256 header matches
+  ok owner-teacher: схема.png is served with nosniff
+  ok owner-teacher: схема.png is served with private, no-store
+  ok owner-teacher: схема.png is served as attachment with RFC5987 filename*
+  ok owner-teacher: rev1 pos0 rev1-решение.txt downloads with 200
+  ok owner-teacher: rev1-решение.txt length equals snapshot size
+  ok owner-teacher: rev1-решение.txt bytes are identical to the independently decoded snapshot original
+  ok owner-teacher: rev1-решение.txt downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher: rev1-решение.txt content-type is text/plain
+  ok owner-teacher: rev1-решение.txt x-file-sha256 header matches
+  ok owner-teacher: rev1-решение.txt is served with nosniff
+  ok owner-teacher: rev1-решение.txt is served with private, no-store
+  ok owner-teacher: rev1-решение.txt is served as attachment with RFC5987 filename*
+PASS HTTP: преподаватель-владелец по-прежнему скачивает те же 6 файлов (teacher download не сломан)
+  ok anonymous cannot download student attachment rev3 pos0
+  ok anonymous cannot download student attachment rev3 pos0 (error code)
+  ok anonymous cannot download student attachment rev3 pos0 (error message present)
+  ok anonymous cannot download student attachment rev3 pos0 (response has no file payload)
+  ok anonymous student-url: denial body does not leak attachment digest or filename
+  ok anonymous cannot download teacher attachment rev3 pos0
+  ok anonymous cannot download teacher attachment rev3 pos0 (error code)
+  ok anonymous cannot download teacher attachment rev3 pos0 (error message present)
+  ok anonymous cannot download teacher attachment rev3 pos0 (response has no file payload)
+  ok anonymous teacher-url: denial body does not leak attachment digest or filename
+  ok foreign student cannot download owner attachment rev3 pos0
+  ok foreign student cannot download owner attachment rev3 pos0 (error code)
+  ok foreign student cannot download owner attachment rev3 pos0 (error message present)
+  ok foreign student cannot download owner attachment rev3 pos0 (response has no file payload)
+  ok foreign student: denial body does not leak attachment digest or filename
+  ok foreign student cannot use teacher download namespace rev3 pos0
+  ok foreign student cannot use teacher download namespace rev3 pos0 (error code)
+  ok foreign student cannot use teacher download namespace rev3 pos0 (error message present)
+  ok foreign student cannot use teacher download namespace rev3 pos0 (response has no file payload)
+  ok foreign student teacher-namespace: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment rev3 pos0
+  ok foreign teacher cannot download owner attachment rev3 pos0 (error code)
+  ok foreign teacher cannot download owner attachment rev3 pos0 (error message present)
+  ok foreign teacher cannot download owner attachment rev3 pos0 (response has no file payload)
+  ok foreign teacher: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos0
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos0 (error code)
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos0 (error message present)
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos0 (response has no file payload)
+  ok foreign teacher on student namespace: denial body does not leak attachment digest or filename
+  ok owner student cannot download via teacher namespace rev3 pos0
+  ok owner student cannot download via teacher namespace rev3 pos0 (error code)
+  ok owner student cannot download via teacher namespace rev3 pos0 (error message present)
+  ok owner student cannot download via teacher namespace rev3 pos0 (response has no file payload)
+  ok student on teacher namespace: denial body does not leak attachment digest or filename
+  ok anonymous cannot download student attachment rev3 pos1
+  ok anonymous cannot download student attachment rev3 pos1 (error code)
+  ok anonymous cannot download student attachment rev3 pos1 (error message present)
+  ok anonymous cannot download student attachment rev3 pos1 (response has no file payload)
+  ok anonymous student-url: denial body does not leak attachment digest or filename
+  ok anonymous cannot download teacher attachment rev3 pos1
+  ok anonymous cannot download teacher attachment rev3 pos1 (error code)
+  ok anonymous cannot download teacher attachment rev3 pos1 (error message present)
+  ok anonymous cannot download teacher attachment rev3 pos1 (response has no file payload)
+  ok anonymous teacher-url: denial body does not leak attachment digest or filename
+  ok foreign student cannot download owner attachment rev3 pos1
+  ok foreign student cannot download owner attachment rev3 pos1 (error code)
+  ok foreign student cannot download owner attachment rev3 pos1 (error message present)
+  ok foreign student cannot download owner attachment rev3 pos1 (response has no file payload)
+  ok foreign student: denial body does not leak attachment digest or filename
+  ok foreign student cannot use teacher download namespace rev3 pos1
+  ok foreign student cannot use teacher download namespace rev3 pos1 (error code)
+  ok foreign student cannot use teacher download namespace rev3 pos1 (error message present)
+  ok foreign student cannot use teacher download namespace rev3 pos1 (response has no file payload)
+  ok foreign student teacher-namespace: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment rev3 pos1
+  ok foreign teacher cannot download owner attachment rev3 pos1 (error code)
+  ok foreign teacher cannot download owner attachment rev3 pos1 (error message present)
+  ok foreign teacher cannot download owner attachment rev3 pos1 (response has no file payload)
+  ok foreign teacher: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos1
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos1 (error code)
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos1 (error message present)
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos1 (response has no file payload)
+  ok foreign teacher on student namespace: denial body does not leak attachment digest or filename
+  ok owner student cannot download via teacher namespace rev3 pos1
+  ok owner student cannot download via teacher namespace rev3 pos1 (error code)
+  ok owner student cannot download via teacher namespace rev3 pos1 (error message present)
+  ok owner student cannot download via teacher namespace rev3 pos1 (response has no file payload)
+  ok student on teacher namespace: denial body does not leak attachment digest or filename
+  ok anonymous cannot download student attachment rev3 pos2
+  ok anonymous cannot download student attachment rev3 pos2 (error code)
+  ok anonymous cannot download student attachment rev3 pos2 (error message present)
+  ok anonymous cannot download student attachment rev3 pos2 (response has no file payload)
+  ok anonymous student-url: denial body does not leak attachment digest or filename
+  ok anonymous cannot download teacher attachment rev3 pos2
+  ok anonymous cannot download teacher attachment rev3 pos2 (error code)
+  ok anonymous cannot download teacher attachment rev3 pos2 (error message present)
+  ok anonymous cannot download teacher attachment rev3 pos2 (response has no file payload)
+  ok anonymous teacher-url: denial body does not leak attachment digest or filename
+  ok foreign student cannot download owner attachment rev3 pos2
+  ok foreign student cannot download owner attachment rev3 pos2 (error code)
+  ok foreign student cannot download owner attachment rev3 pos2 (error message present)
+  ok foreign student cannot download owner attachment rev3 pos2 (response has no file payload)
+  ok foreign student: denial body does not leak attachment digest or filename
+  ok foreign student cannot use teacher download namespace rev3 pos2
+  ok foreign student cannot use teacher download namespace rev3 pos2 (error code)
+  ok foreign student cannot use teacher download namespace rev3 pos2 (error message present)
+  ok foreign student cannot use teacher download namespace rev3 pos2 (response has no file payload)
+  ok foreign student teacher-namespace: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment rev3 pos2
+  ok foreign teacher cannot download owner attachment rev3 pos2 (error code)
+  ok foreign teacher cannot download owner attachment rev3 pos2 (error message present)
+  ok foreign teacher cannot download owner attachment rev3 pos2 (response has no file payload)
+  ok foreign teacher: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos2
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos2 (error code)
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos2 (error message present)
+  ok foreign teacher cannot download owner attachment via student namespace rev3 pos2 (response has no file payload)
+  ok foreign teacher on student namespace: denial body does not leak attachment digest or filename
+  ok owner student cannot download via teacher namespace rev3 pos2
+  ok owner student cannot download via teacher namespace rev3 pos2 (error code)
+  ok owner student cannot download via teacher namespace rev3 pos2 (error message present)
+  ok owner student cannot download via teacher namespace rev3 pos2 (response has no file payload)
+  ok student on teacher namespace: denial body does not leak attachment digest or filename
+  ok anonymous cannot download student attachment rev2 pos0
+  ok anonymous cannot download student attachment rev2 pos0 (error code)
+  ok anonymous cannot download student attachment rev2 pos0 (error message present)
+  ok anonymous cannot download student attachment rev2 pos0 (response has no file payload)
+  ok anonymous student-url: denial body does not leak attachment digest or filename
+  ok anonymous cannot download teacher attachment rev2 pos0
+  ok anonymous cannot download teacher attachment rev2 pos0 (error code)
+  ok anonymous cannot download teacher attachment rev2 pos0 (error message present)
+  ok anonymous cannot download teacher attachment rev2 pos0 (response has no file payload)
+  ok anonymous teacher-url: denial body does not leak attachment digest or filename
+  ok foreign student cannot download owner attachment rev2 pos0
+  ok foreign student cannot download owner attachment rev2 pos0 (error code)
+  ok foreign student cannot download owner attachment rev2 pos0 (error message present)
+  ok foreign student cannot download owner attachment rev2 pos0 (response has no file payload)
+  ok foreign student: denial body does not leak attachment digest or filename
+  ok foreign student cannot use teacher download namespace rev2 pos0
+  ok foreign student cannot use teacher download namespace rev2 pos0 (error code)
+  ok foreign student cannot use teacher download namespace rev2 pos0 (error message present)
+  ok foreign student cannot use teacher download namespace rev2 pos0 (response has no file payload)
+  ok foreign student teacher-namespace: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment rev2 pos0
+  ok foreign teacher cannot download owner attachment rev2 pos0 (error code)
+  ok foreign teacher cannot download owner attachment rev2 pos0 (error message present)
+  ok foreign teacher cannot download owner attachment rev2 pos0 (response has no file payload)
+  ok foreign teacher: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment via student namespace rev2 pos0
+  ok foreign teacher cannot download owner attachment via student namespace rev2 pos0 (error code)
+  ok foreign teacher cannot download owner attachment via student namespace rev2 pos0 (error message present)
+  ok foreign teacher cannot download owner attachment via student namespace rev2 pos0 (response has no file payload)
+  ok foreign teacher on student namespace: denial body does not leak attachment digest or filename
+  ok owner student cannot download via teacher namespace rev2 pos0
+  ok owner student cannot download via teacher namespace rev2 pos0 (error code)
+  ok owner student cannot download via teacher namespace rev2 pos0 (error message present)
+  ok owner student cannot download via teacher namespace rev2 pos0 (response has no file payload)
+  ok student on teacher namespace: denial body does not leak attachment digest or filename
+  ok anonymous cannot download student attachment rev2 pos1
+  ok anonymous cannot download student attachment rev2 pos1 (error code)
+  ok anonymous cannot download student attachment rev2 pos1 (error message present)
+  ok anonymous cannot download student attachment rev2 pos1 (response has no file payload)
+  ok anonymous student-url: denial body does not leak attachment digest or filename
+  ok anonymous cannot download teacher attachment rev2 pos1
+  ok anonymous cannot download teacher attachment rev2 pos1 (error code)
+  ok anonymous cannot download teacher attachment rev2 pos1 (error message present)
+  ok anonymous cannot download teacher attachment rev2 pos1 (response has no file payload)
+  ok anonymous teacher-url: denial body does not leak attachment digest or filename
+  ok foreign student cannot download owner attachment rev2 pos1
+  ok foreign student cannot download owner attachment rev2 pos1 (error code)
+  ok foreign student cannot download owner attachment rev2 pos1 (error message present)
+  ok foreign student cannot download owner attachment rev2 pos1 (response has no file payload)
+  ok foreign student: denial body does not leak attachment digest or filename
+  ok foreign student cannot use teacher download namespace rev2 pos1
+  ok foreign student cannot use teacher download namespace rev2 pos1 (error code)
+  ok foreign student cannot use teacher download namespace rev2 pos1 (error message present)
+  ok foreign student cannot use teacher download namespace rev2 pos1 (response has no file payload)
+  ok foreign student teacher-namespace: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment rev2 pos1
+  ok foreign teacher cannot download owner attachment rev2 pos1 (error code)
+  ok foreign teacher cannot download owner attachment rev2 pos1 (error message present)
+  ok foreign teacher cannot download owner attachment rev2 pos1 (response has no file payload)
+  ok foreign teacher: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment via student namespace rev2 pos1
+  ok foreign teacher cannot download owner attachment via student namespace rev2 pos1 (error code)
+  ok foreign teacher cannot download owner attachment via student namespace rev2 pos1 (error message present)
+  ok foreign teacher cannot download owner attachment via student namespace rev2 pos1 (response has no file payload)
+  ok foreign teacher on student namespace: denial body does not leak attachment digest or filename
+  ok owner student cannot download via teacher namespace rev2 pos1
+  ok owner student cannot download via teacher namespace rev2 pos1 (error code)
+  ok owner student cannot download via teacher namespace rev2 pos1 (error message present)
+  ok owner student cannot download via teacher namespace rev2 pos1 (response has no file payload)
+  ok student on teacher namespace: denial body does not leak attachment digest or filename
+  ok anonymous cannot download student attachment rev1 pos0
+  ok anonymous cannot download student attachment rev1 pos0 (error code)
+  ok anonymous cannot download student attachment rev1 pos0 (error message present)
+  ok anonymous cannot download student attachment rev1 pos0 (response has no file payload)
+  ok anonymous student-url: denial body does not leak attachment digest or filename
+  ok anonymous cannot download teacher attachment rev1 pos0
+  ok anonymous cannot download teacher attachment rev1 pos0 (error code)
+  ok anonymous cannot download teacher attachment rev1 pos0 (error message present)
+  ok anonymous cannot download teacher attachment rev1 pos0 (response has no file payload)
+  ok anonymous teacher-url: denial body does not leak attachment digest or filename
+  ok foreign student cannot download owner attachment rev1 pos0
+  ok foreign student cannot download owner attachment rev1 pos0 (error code)
+  ok foreign student cannot download owner attachment rev1 pos0 (error message present)
+  ok foreign student cannot download owner attachment rev1 pos0 (response has no file payload)
+  ok foreign student: denial body does not leak attachment digest or filename
+  ok foreign student cannot use teacher download namespace rev1 pos0
+  ok foreign student cannot use teacher download namespace rev1 pos0 (error code)
+  ok foreign student cannot use teacher download namespace rev1 pos0 (error message present)
+  ok foreign student cannot use teacher download namespace rev1 pos0 (response has no file payload)
+  ok foreign student teacher-namespace: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment rev1 pos0
+  ok foreign teacher cannot download owner attachment rev1 pos0 (error code)
+  ok foreign teacher cannot download owner attachment rev1 pos0 (error message present)
+  ok foreign teacher cannot download owner attachment rev1 pos0 (response has no file payload)
+  ok foreign teacher: denial body does not leak attachment digest or filename
+  ok foreign teacher cannot download owner attachment via student namespace rev1 pos0
+  ok foreign teacher cannot download owner attachment via student namespace rev1 pos0 (error code)
+  ok foreign teacher cannot download owner attachment via student namespace rev1 pos0 (error message present)
+  ok foreign teacher cannot download owner attachment via student namespace rev1 pos0 (response has no file payload)
+  ok foreign teacher on student namespace: denial body does not leak attachment digest or filename
+  ok owner student cannot download via teacher namespace rev1 pos0
+  ok owner student cannot download via teacher namespace rev1 pos0 (error code)
+  ok owner student cannot download via teacher namespace rev1 pos0 (error message present)
+  ok owner student cannot download via teacher namespace rev1 pos0 (response has no file payload)
+  ok student on teacher namespace: denial body does not leak attachment digest or filename
+  ok anonymous cannot read /api/v1/me/homework
+  ok anonymous cannot read /api/v1/me/homework (error code)
+  ok anonymous cannot read /api/v1/me/homework (error message present)
+  ok anonymous cannot read /api/v1/me/homework (response has no file payload)
+  ok anonymous /api/v1/me/homework body does not leak data
+  ok anonymous cannot read /api/v1/me/homework/41747c21-7e4d-44a6-9e80-c57c515bb786
+  ok anonymous cannot read /api/v1/me/homework/41747c21-7e4d-44a6-9e80-c57c515bb786 (error code)
+  ok anonymous cannot read /api/v1/me/homework/41747c21-7e4d-44a6-9e80-c57c515bb786 (error message present)
+  ok anonymous cannot read /api/v1/me/homework/41747c21-7e4d-44a6-9e80-c57c515bb786 (response has no file payload)
+  ok anonymous /api/v1/me/homework/41747c21-7e4d-44a6-9e80-c57c515bb786 body does not leak data
+  ok anonymous cannot read /api/v1/students
+  ok anonymous cannot read /api/v1/students (error code)
+  ok anonymous cannot read /api/v1/students (error message present)
+  ok anonymous cannot read /api/v1/students (response has no file payload)
+  ok anonymous /api/v1/students body does not leak data
+  ok anonymous cannot read /api/v1/finance/students/570df36c-6ca8-4874-837c-d1e8db02df39
+  ok anonymous cannot read /api/v1/finance/students/570df36c-6ca8-4874-837c-d1e8db02df39 (error code)
+  ok anonymous cannot read /api/v1/finance/students/570df36c-6ca8-4874-837c-d1e8db02df39 (error message present)
+  ok anonymous cannot read /api/v1/finance/students/570df36c-6ca8-4874-837c-d1e8db02df39 (response has no file payload)
+  ok anonymous /api/v1/finance/students/570df36c-6ca8-4874-837c-d1e8db02df39 body does not leak data
+  ok foreign student lists own homework
+  ok foreign student has no imported assignments (and sees none of the owner's)
+  ok foreign student's homework list does not leak the owner's assignment
+  ok foreign student cannot read the owner's imported assignment
+  ok foreign student cannot read the owner's imported assignment (error code)
+  ok foreign student cannot read the owner's imported assignment (error message present)
+  ok foreign student cannot read the owner's imported assignment (response has no file payload)
+  ok foreign student's 404 body does not leak the owner's assignment
+  ok foreign student cannot read owner assignment via teacher API
+  ok foreign student cannot read owner assignment via teacher API (error code)
+  ok foreign student cannot read owner assignment via teacher API (error message present)
+  ok foreign student cannot read owner assignment via teacher API (response has no file payload)
+  ok foreign student cannot list owner homework via teacher API
+  ok foreign student cannot list owner homework via teacher API (error code)
+  ok foreign student cannot list owner homework via teacher API (error message present)
+  ok foreign student cannot list owner homework via teacher API (response has no file payload)
+  ok student cannot issue invitations
+  ok student cannot issue invitations (error code)
+  ok student cannot issue invitations (error message present)
+  ok student cannot issue invitations (response has no file payload)
+  ok student's blocked invitation attempt wrote no mail
+  ok foreign teacher cannot read the owner teacher's imported assignment
+  ok foreign teacher cannot read the owner teacher's imported assignment (error code)
+  ok foreign teacher cannot read the owner teacher's imported assignment (error message present)
+  ok foreign teacher cannot read the owner teacher's imported assignment (response has no file payload)
+  ok foreign teacher's 404 body does not leak the assignment
+  ok foreign teacher lists own students
+  ok foreign teacher sees none of the owner teacher's imported students
+  ok foreign teacher student total is 0
+  ok foreign teacher cannot invite the owner teacher's imported student
+  ok foreign teacher cannot invite the owner teacher's imported student (error code)
+  ok foreign teacher cannot invite the owner teacher's imported student (error message present)
+  ok foreign teacher cannot invite the owner teacher's imported student (response has no file payload)
+  ok foreign teacher's blocked invitation wrote no mail
+  ok student cannot list teacher students
+  ok student cannot list teacher students (error code)
+  ok student cannot list teacher students (error message present)
+  ok student cannot list teacher students (response has no file payload)
+  ok student cannot read finance API
+  ok student cannot read finance API (error code)
+  ok student cannot read finance API (error message present)
+  ok student cannot read finance API (response has no file payload)
+  ok student cannot read teacher overview
+  ok student cannot read teacher overview (error code)
+  ok student cannot read teacher overview (error message present)
+  ok student cannot read teacher overview (response has no file payload)
+  ok student cannot read teacher rewards API for a student
+  ok student cannot read teacher rewards API for a student (error code)
+  ok student cannot read teacher rewards API for a student (error message present)
+  ok student cannot read teacher rewards API for a student (response has no file payload)
+  ok teacher cannot list student me-homework
+  ok teacher cannot list student me-homework (error code)
+  ok teacher cannot list student me-homework (error message present)
+  ok teacher cannot list student me-homework (response has no file payload)
+  ok teacher cannot read student me-homework detail
+  ok teacher cannot read student me-homework detail (error code)
+  ok teacher cannot read student me-homework detail (error message present)
+  ok teacher cannot read student me-homework detail (response has no file payload)
+  ok unknown attachment UUID is not one of the imported ids
+  ok owner student gets 404 for unknown attachment UUID
+  ok owner student gets 404 for unknown attachment UUID (error code)
+  ok owner student gets 404 for unknown attachment UUID (error message present)
+  ok owner student gets 404 for unknown attachment UUID (response has no file payload)
+  ok owner student gets 404 for malformed attachment id
+  ok owner student gets 404 for malformed attachment id (error code)
+  ok owner student gets 404 for malformed attachment id (error message present)
+  ok owner student gets 404 for malformed attachment id (response has no file payload)
+  ok owner teacher gets 404 for unknown attachment UUID
+  ok owner teacher gets 404 for unknown attachment UUID (error code)
+  ok owner teacher gets 404 for unknown attachment UUID (error message present)
+  ok owner teacher gets 404 for unknown attachment UUID (response has no file payload)
+  ok POST on student download is rejected with 405
+  ok POST on student download is rejected with 405 (error code)
+  ok POST on student download is rejected with 405 (error message present)
+  ok POST on student download is rejected with 405 (response has no file payload)
+  ok 405 body does not leak file data
+  ok POST on teacher download is rejected with 405
+  ok POST on teacher download is rejected with 405 (error code)
+  ok POST on teacher download is rejected with 405 (error message present)
+  ok POST on teacher download is rejected with 405 (response has no file payload)
+  ok 405 body does not leak file data
+  ok owner-student-after-denials: rev3 pos0 table.csv downloads with 200
+  ok owner-student-after-denials: table.csv length equals snapshot size
+  ok owner-student-after-denials: table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-student-after-denials: table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student-after-denials: table.csv content-type is text/csv
+  ok owner-student-after-denials: table.csv x-file-sha256 header matches
+  ok owner-student-after-denials: table.csv is served with nosniff
+  ok owner-student-after-denials: table.csv is served with private, no-store
+  ok owner-student-after-denials: table.csv is served as attachment with RFC5987 filename*
+PASS HTTP: ownership/role-матрица — аноним 401, чужой ученик 404, чужой преподаватель 404, teacher-namespace для ученика 403, повтор приглашения 400
+  ok DB has exactly 4 synthetic accounts (2 teachers + 2 linked students)
+  ok DB has 2 teacher accounts
+  ok DB has 2 student accounts
+  ok both student accounts are email-confirmed via invitation
+  ok owner user row has the invited synthetic email
+  ok foreign user row has the invited synthetic email
+  ok DB has 4 imported student profiles
+  ok exactly the two invited imported profiles are linked to accounts
+  ok owner profile.user_id equals the accepted student user id
+  ok foreign profile.user_id equals the accepted student user id
+  ok all imported profiles belong to the owner teacher
+  ok DB has exactly 2 invitation rows (the blocked attempts wrote nothing)
+  ok both invitations are accepted and owned by the owner teacher
+  ok invitation tokens are stored as 64-hex hashes
+  ok raw invitation tokens are not stored in DB
+  ok owner invitation row stores SHA-256 of the one-time token
+  ok foreign invitation row stores SHA-256 of the one-time token
+  ok DB has exactly 6 imported attachment rows
+  ok all 6 attachments belong to the algorithms assignment
+  ok DB row exists for rev1 pos0 rev1-решение.txt
+  ok DB row rev1 pos0: teacher_id is the owner teacher
+  ok DB row rev1 pos0: student_id is the linked owner profile
+  ok DB row rev1 pos0: submission_id ties it to revision 1
+  ok DB row rev1 pos0: position preserved
+  ok DB row rev1 pos0: revision preserved
+  ok DB row rev1 pos0: name preserved
+  ok DB row rev1 pos0: mime_type preserved
+  ok DB row rev1 pos0: size_bytes preserved
+  ok DB row rev1 pos0: sha256 matches snapshot original
+  ok DB row rev1 pos0: parent submission belongs to algorithms assignment
+  ok DB row rev1 pos0: owner is Артём
+  ok DB row rev1 pos0: stored file exists inside HOMEWORK_STORAGE_DIR
+  ok DB row rev1 pos0: file on disk matches DB sha256
+  ok DB row rev1 pos0: file on disk equals snapshot original bytes
+  ok DB row exists for rev2 pos0 table.csv
+  ok DB row rev2 pos0: teacher_id is the owner teacher
+  ok DB row rev2 pos0: student_id is the linked owner profile
+  ok DB row rev2 pos0: submission_id ties it to revision 2
+  ok DB row rev2 pos0: position preserved
+  ok DB row rev2 pos0: revision preserved
+  ok DB row rev2 pos0: name preserved
+  ok DB row rev2 pos0: mime_type preserved
+  ok DB row rev2 pos0: size_bytes preserved
+  ok DB row rev2 pos0: sha256 matches snapshot original
+  ok DB row rev2 pos0: parent submission belongs to algorithms assignment
+  ok DB row rev2 pos0: owner is Артём
+  ok DB row rev2 pos0: stored file exists inside HOMEWORK_STORAGE_DIR
+  ok DB row rev2 pos0: file on disk matches DB sha256
+  ok DB row rev2 pos0: file on disk equals snapshot original bytes
+  ok DB row exists for rev2 pos1 схема.png
+  ok DB row rev2 pos1: teacher_id is the owner teacher
+  ok DB row rev2 pos1: student_id is the linked owner profile
+  ok DB row rev2 pos1: submission_id ties it to revision 2
+  ok DB row rev2 pos1: position preserved
+  ok DB row rev2 pos1: revision preserved
+  ok DB row rev2 pos1: name preserved
+  ok DB row rev2 pos1: mime_type preserved
+  ok DB row rev2 pos1: size_bytes preserved
+  ok DB row rev2 pos1: sha256 matches snapshot original
+  ok DB row rev2 pos1: parent submission belongs to algorithms assignment
+  ok DB row rev2 pos1: owner is Артём
+  ok DB row rev2 pos1: stored file exists inside HOMEWORK_STORAGE_DIR
+  ok DB row rev2 pos1: file on disk matches DB sha256
+  ok DB row rev2 pos1: file on disk equals snapshot original bytes
+  ok DB row exists for rev3 pos0 table.csv
+  ok DB row rev3 pos0: teacher_id is the owner teacher
+  ok DB row rev3 pos0: student_id is the linked owner profile
+  ok DB row rev3 pos0: submission_id ties it to revision 3
+  ok DB row rev3 pos0: position preserved
+  ok DB row rev3 pos0: revision preserved
+  ok DB row rev3 pos0: name preserved
+  ok DB row rev3 pos0: mime_type preserved
+  ok DB row rev3 pos0: size_bytes preserved
+  ok DB row rev3 pos0: sha256 matches snapshot original
+  ok DB row rev3 pos0: parent submission belongs to algorithms assignment
+  ok DB row rev3 pos0: owner is Артём
+  ok DB row rev3 pos0: stored file exists inside HOMEWORK_STORAGE_DIR
+  ok DB row rev3 pos0: file on disk matches DB sha256
+  ok DB row rev3 pos0: file on disk equals snapshot original bytes
+  ok DB row exists for rev3 pos1 схема.png
+  ok DB row rev3 pos1: teacher_id is the owner teacher
+  ok DB row rev3 pos1: student_id is the linked owner profile
+  ok DB row rev3 pos1: submission_id ties it to revision 3
+  ok DB row rev3 pos1: position preserved
+  ok DB row rev3 pos1: revision preserved
+  ok DB row rev3 pos1: name preserved
+  ok DB row rev3 pos1: mime_type preserved
+  ok DB row rev3 pos1: size_bytes preserved
+  ok DB row rev3 pos1: sha256 matches snapshot original
+  ok DB row rev3 pos1: parent submission belongs to algorithms assignment
+  ok DB row rev3 pos1: owner is Артём
+  ok DB row rev3 pos1: stored file exists inside HOMEWORK_STORAGE_DIR
+  ok DB row rev3 pos1: file on disk matches DB sha256
+  ok DB row rev3 pos1: file on disk equals snapshot original bytes
+  ok DB row exists for rev3 pos2 answer.pdf
+  ok DB row rev3 pos2: teacher_id is the owner teacher
+  ok DB row rev3 pos2: student_id is the linked owner profile
+  ok DB row rev3 pos2: submission_id ties it to revision 3
+  ok DB row rev3 pos2: position preserved
+  ok DB row rev3 pos2: revision preserved
+  ok DB row rev3 pos2: name preserved
+  ok DB row rev3 pos2: mime_type preserved
+  ok DB row rev3 pos2: size_bytes preserved
+  ok DB row rev3 pos2: sha256 matches snapshot original
+  ok DB row rev3 pos2: parent submission belongs to algorithms assignment
+  ok DB row rev3 pos2: owner is Артём
+  ok DB row rev3 pos2: stored file exists inside HOMEWORK_STORAGE_DIR
+  ok DB row rev3 pos2: file on disk matches DB sha256
+  ok DB row rev3 pos2: file on disk equals snapshot original bytes
+  ok all 6 imported attachments have distinct storage keys
+  ok DB has exactly 5 imported assignments (only the owner's)
+  ok all imported assignments belong to the owner student and owner teacher
+  ok foreign student owns no imported assignments
+  ok DB has exactly 6 imported submissions
+  ok attachment table total is 6
+PASS DB: 6 вложений согласованы с ревизиями, владельцем и файлами на диске; аккаунты/приглашения корректны
+  ok backend stopped (own PID tree only)
+  ok backend restarted against the same DB and storage directory
+  ok owner-student (pre-restart session): rev3 pos0 table.csv downloads with 200
+  ok owner-student (pre-restart session): table.csv length equals snapshot size
+  ok owner-student (pre-restart session): table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-student (pre-restart session): table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (pre-restart session): table.csv content-type is text/csv
+  ok owner-student (pre-restart session): table.csv x-file-sha256 header matches
+  ok owner-student (pre-restart session): table.csv is served with nosniff
+  ok owner-student (pre-restart session): table.csv is served with private, no-store
+  ok owner-student (pre-restart session): table.csv is served as attachment with RFC5987 filename*
+  ok owner-student (pre-restart session): rev3 pos1 схема.png downloads with 200
+  ok owner-student (pre-restart session): схема.png length equals snapshot size
+  ok owner-student (pre-restart session): схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-student (pre-restart session): схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (pre-restart session): схема.png content-type is image/png
+  ok owner-student (pre-restart session): схема.png x-file-sha256 header matches
+  ok owner-student (pre-restart session): схема.png is served with nosniff
+  ok owner-student (pre-restart session): схема.png is served with private, no-store
+  ok owner-student (pre-restart session): схема.png is served as attachment with RFC5987 filename*
+  ok owner-student (pre-restart session): rev3 pos2 answer.pdf downloads with 200
+  ok owner-student (pre-restart session): answer.pdf length equals snapshot size
+  ok owner-student (pre-restart session): answer.pdf bytes are identical to the independently decoded snapshot original
+  ok owner-student (pre-restart session): answer.pdf downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (pre-restart session): answer.pdf content-type is application/pdf
+  ok owner-student (pre-restart session): answer.pdf x-file-sha256 header matches
+  ok owner-student (pre-restart session): answer.pdf is served with nosniff
+  ok owner-student (pre-restart session): answer.pdf is served with private, no-store
+  ok owner-student (pre-restart session): answer.pdf is served as attachment with RFC5987 filename*
+  ok owner-student (pre-restart session): rev2 pos0 table.csv downloads with 200
+  ok owner-student (pre-restart session): table.csv length equals snapshot size
+  ok owner-student (pre-restart session): table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-student (pre-restart session): table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (pre-restart session): table.csv content-type is text/csv
+  ok owner-student (pre-restart session): table.csv x-file-sha256 header matches
+  ok owner-student (pre-restart session): table.csv is served with nosniff
+  ok owner-student (pre-restart session): table.csv is served with private, no-store
+  ok owner-student (pre-restart session): table.csv is served as attachment with RFC5987 filename*
+  ok owner-student (pre-restart session): rev2 pos1 схема.png downloads with 200
+  ok owner-student (pre-restart session): схема.png length equals snapshot size
+  ok owner-student (pre-restart session): схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-student (pre-restart session): схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (pre-restart session): схема.png content-type is image/png
+  ok owner-student (pre-restart session): схема.png x-file-sha256 header matches
+  ok owner-student (pre-restart session): схема.png is served with nosniff
+  ok owner-student (pre-restart session): схема.png is served with private, no-store
+  ok owner-student (pre-restart session): схема.png is served as attachment with RFC5987 filename*
+  ok owner-student (pre-restart session): rev1 pos0 rev1-решение.txt downloads with 200
+  ok owner-student (pre-restart session): rev1-решение.txt length equals snapshot size
+  ok owner-student (pre-restart session): rev1-решение.txt bytes are identical to the independently decoded snapshot original
+  ok owner-student (pre-restart session): rev1-решение.txt downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (pre-restart session): rev1-решение.txt content-type is text/plain
+  ok owner-student (pre-restart session): rev1-решение.txt x-file-sha256 header matches
+  ok owner-student (pre-restart session): rev1-решение.txt is served with nosniff
+  ok owner-student (pre-restart session): rev1-решение.txt is served with private, no-store
+  ok owner-student (pre-restart session): rev1-решение.txt is served as attachment with RFC5987 filename*
+  ok owner-teacher (pre-restart session): rev3 pos0 table.csv downloads with 200
+  ok owner-teacher (pre-restart session): table.csv length equals snapshot size
+  ok owner-teacher (pre-restart session): table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-teacher (pre-restart session): table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher (pre-restart session): table.csv content-type is text/csv
+  ok owner-teacher (pre-restart session): table.csv x-file-sha256 header matches
+  ok owner-teacher (pre-restart session): table.csv is served with nosniff
+  ok owner-teacher (pre-restart session): table.csv is served with private, no-store
+  ok owner-teacher (pre-restart session): table.csv is served as attachment with RFC5987 filename*
+  ok owner-teacher (pre-restart session): rev3 pos1 схема.png downloads with 200
+  ok owner-teacher (pre-restart session): схема.png length equals snapshot size
+  ok owner-teacher (pre-restart session): схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-teacher (pre-restart session): схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher (pre-restart session): схема.png content-type is image/png
+  ok owner-teacher (pre-restart session): схема.png x-file-sha256 header matches
+  ok owner-teacher (pre-restart session): схема.png is served with nosniff
+  ok owner-teacher (pre-restart session): схема.png is served with private, no-store
+  ok owner-teacher (pre-restart session): схема.png is served as attachment with RFC5987 filename*
+  ok owner-teacher (pre-restart session): rev3 pos2 answer.pdf downloads with 200
+  ok owner-teacher (pre-restart session): answer.pdf length equals snapshot size
+  ok owner-teacher (pre-restart session): answer.pdf bytes are identical to the independently decoded snapshot original
+  ok owner-teacher (pre-restart session): answer.pdf downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher (pre-restart session): answer.pdf content-type is application/pdf
+  ok owner-teacher (pre-restart session): answer.pdf x-file-sha256 header matches
+  ok owner-teacher (pre-restart session): answer.pdf is served with nosniff
+  ok owner-teacher (pre-restart session): answer.pdf is served with private, no-store
+  ok owner-teacher (pre-restart session): answer.pdf is served as attachment with RFC5987 filename*
+  ok owner-teacher (pre-restart session): rev2 pos0 table.csv downloads with 200
+  ok owner-teacher (pre-restart session): table.csv length equals snapshot size
+  ok owner-teacher (pre-restart session): table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-teacher (pre-restart session): table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher (pre-restart session): table.csv content-type is text/csv
+  ok owner-teacher (pre-restart session): table.csv x-file-sha256 header matches
+  ok owner-teacher (pre-restart session): table.csv is served with nosniff
+  ok owner-teacher (pre-restart session): table.csv is served with private, no-store
+  ok owner-teacher (pre-restart session): table.csv is served as attachment with RFC5987 filename*
+  ok owner-teacher (pre-restart session): rev2 pos1 схема.png downloads with 200
+  ok owner-teacher (pre-restart session): схема.png length equals snapshot size
+  ok owner-teacher (pre-restart session): схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-teacher (pre-restart session): схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher (pre-restart session): схема.png content-type is image/png
+  ok owner-teacher (pre-restart session): схема.png x-file-sha256 header matches
+  ok owner-teacher (pre-restart session): схема.png is served with nosniff
+  ok owner-teacher (pre-restart session): схема.png is served with private, no-store
+  ok owner-teacher (pre-restart session): схема.png is served as attachment with RFC5987 filename*
+  ok owner-teacher (pre-restart session): rev1 pos0 rev1-решение.txt downloads with 200
+  ok owner-teacher (pre-restart session): rev1-решение.txt length equals snapshot size
+  ok owner-teacher (pre-restart session): rev1-решение.txt bytes are identical to the independently decoded snapshot original
+  ok owner-teacher (pre-restart session): rev1-решение.txt downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher (pre-restart session): rev1-решение.txt content-type is text/plain
+  ok owner-teacher (pre-restart session): rev1-решение.txt x-file-sha256 header matches
+  ok owner-teacher (pre-restart session): rev1-решение.txt is served with nosniff
+  ok owner-teacher (pre-restart session): rev1-решение.txt is served with private, no-store
+  ok owner-teacher (pre-restart session): rev1-решение.txt is served as attachment with RFC5987 filename*
+  ok owner teacher logs in again after backend restart
+  ok owner student logs in again after backend restart
+  ok owner student account persists after backend restart
+  ok owner-student (fresh login after restart): rev3 pos0 table.csv downloads with 200
+  ok owner-student (fresh login after restart): table.csv length equals snapshot size
+  ok owner-student (fresh login after restart): table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-student (fresh login after restart): table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (fresh login after restart): table.csv content-type is text/csv
+  ok owner-student (fresh login after restart): table.csv x-file-sha256 header matches
+  ok owner-student (fresh login after restart): table.csv is served with nosniff
+  ok owner-student (fresh login after restart): table.csv is served with private, no-store
+  ok owner-student (fresh login after restart): table.csv is served as attachment with RFC5987 filename*
+  ok owner-student (fresh login after restart): rev3 pos1 схема.png downloads with 200
+  ok owner-student (fresh login after restart): схема.png length equals snapshot size
+  ok owner-student (fresh login after restart): схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-student (fresh login after restart): схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (fresh login after restart): схема.png content-type is image/png
+  ok owner-student (fresh login after restart): схема.png x-file-sha256 header matches
+  ok owner-student (fresh login after restart): схема.png is served with nosniff
+  ok owner-student (fresh login after restart): схема.png is served with private, no-store
+  ok owner-student (fresh login after restart): схема.png is served as attachment with RFC5987 filename*
+  ok owner-student (fresh login after restart): rev3 pos2 answer.pdf downloads with 200
+  ok owner-student (fresh login after restart): answer.pdf length equals snapshot size
+  ok owner-student (fresh login after restart): answer.pdf bytes are identical to the independently decoded snapshot original
+  ok owner-student (fresh login after restart): answer.pdf downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (fresh login after restart): answer.pdf content-type is application/pdf
+  ok owner-student (fresh login after restart): answer.pdf x-file-sha256 header matches
+  ok owner-student (fresh login after restart): answer.pdf is served with nosniff
+  ok owner-student (fresh login after restart): answer.pdf is served with private, no-store
+  ok owner-student (fresh login after restart): answer.pdf is served as attachment with RFC5987 filename*
+  ok owner-student (fresh login after restart): rev2 pos0 table.csv downloads with 200
+  ok owner-student (fresh login after restart): table.csv length equals snapshot size
+  ok owner-student (fresh login after restart): table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-student (fresh login after restart): table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (fresh login after restart): table.csv content-type is text/csv
+  ok owner-student (fresh login after restart): table.csv x-file-sha256 header matches
+  ok owner-student (fresh login after restart): table.csv is served with nosniff
+  ok owner-student (fresh login after restart): table.csv is served with private, no-store
+  ok owner-student (fresh login after restart): table.csv is served as attachment with RFC5987 filename*
+  ok owner-student (fresh login after restart): rev2 pos1 схема.png downloads with 200
+  ok owner-student (fresh login after restart): схема.png length equals snapshot size
+  ok owner-student (fresh login after restart): схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-student (fresh login after restart): схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (fresh login after restart): схема.png content-type is image/png
+  ok owner-student (fresh login after restart): схема.png x-file-sha256 header matches
+  ok owner-student (fresh login after restart): схема.png is served with nosniff
+  ok owner-student (fresh login after restart): схема.png is served with private, no-store
+  ok owner-student (fresh login after restart): схема.png is served as attachment with RFC5987 filename*
+  ok owner-student (fresh login after restart): rev1 pos0 rev1-решение.txt downloads with 200
+  ok owner-student (fresh login after restart): rev1-решение.txt length equals snapshot size
+  ok owner-student (fresh login after restart): rev1-решение.txt bytes are identical to the independently decoded snapshot original
+  ok owner-student (fresh login after restart): rev1-решение.txt downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student (fresh login after restart): rev1-решение.txt content-type is text/plain
+  ok owner-student (fresh login after restart): rev1-решение.txt x-file-sha256 header matches
+  ok owner-student (fresh login after restart): rev1-решение.txt is served with nosniff
+  ok owner-student (fresh login after restart): rev1-решение.txt is served with private, no-store
+  ok owner-student (fresh login after restart): rev1-решение.txt is served as attachment with RFC5987 filename*
+  ok owner-teacher (fresh login after restart): rev3 pos0 table.csv downloads with 200
+  ok owner-teacher (fresh login after restart): table.csv length equals snapshot size
+  ok owner-teacher (fresh login after restart): table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-teacher (fresh login after restart): table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher (fresh login after restart): table.csv content-type is text/csv
+  ok owner-teacher (fresh login after restart): table.csv x-file-sha256 header matches
+  ok owner-teacher (fresh login after restart): table.csv is served with nosniff
+  ok owner-teacher (fresh login after restart): table.csv is served with private, no-store
+  ok owner-teacher (fresh login after restart): table.csv is served as attachment with RFC5987 filename*
+PASS RESTART: после рестарта backend старые сессии и повторный вход отдают все 6 файлов байт-в-байт
+  $ ETL STAGE REPLAY batch=ab83addc-3fca-4bb4-93e5-da4820b691ea rows=104 status=staged_with_warnings newRows=0
+  ok ETL stage replay exits 0
+  ok ETL stage replay is a no-op REPLAY
+  $ ETL NORMALIZE REPLAY batch=ab83addc-3fca-4bb4-93e5-da4820b691ea implementedTables=19/19 stagedTables=19 studentsInserted=0 studentsReplayed=4 settingsInserted=0 settingsReplayed=1 coursesInserted=0 coursesReplayed=1 nodesInserted=0 nodesReplayed=7 assignmentsInserted=0 assignmentsReplayed=4 progressInserted=0 progressReplayed=4 rewardsInserted=0 rewardsReplayed=8 unlocksInserted=0 unlocksReplayed=4 itemsInserted=0 itemsReplayed=20 inventoryInserted=0 inventoryReplayed=5 attemptsInserted=0 attemptsReplayed=1 levelEventsInserted=0 levelEventsReplayed=1 legacyAchievementsInserted=0 legacyAchievementsReplayed=7 seriesInserted=0 seriesReplayed=1 overridesInserted=0 overridesReplayed=11 chargesInserted=0 chargesReplayed=14 paymentsInserted=0 paymentsReplayed=7 homeworkAssignmentsInserted=0 homeworkAssignmentsReplayed=5 homeworkSubmissionsInserted=0 homeworkSubmissionsReplayed=6 attendanceInserted=0 attendanceReplayed=7 profileGameUpdated=0 profileGameReplayed=4 pendingTables=0 normalizedStaleLevels=2
+  ok ETL normalize replay exits 0 on a target whose imported attachments already exist
+  ok ETL normalize replay is a no-op REPLAY
+  ok ETL normalize replay inserted 0 submissions
+  $ ETL HOMEWORK FILES REPLAY batch=ab83addc-3fca-4bb4-93e5-da4820b691ea submissions=6 filesInserted=0 filesReplayed=6 filesOnDiskCreated=0
+  ok ETL homework files replay exits 0
+  ok ETL homework files replay is a no-op REPLAY
+  ok ETL homework files replay: 0 inserted, 6 replayed, 0 created on disk
+  ok attachment rows are byte-identical before and after ETL replay
+  ok storage directory still holds exactly 6 files after replay
+  ok ETL replay created no new invitation mail
+  ok owner-student-after-replay: rev3 pos0 table.csv downloads with 200
+  ok owner-student-after-replay: table.csv length equals snapshot size
+  ok owner-student-after-replay: table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-student-after-replay: table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student-after-replay: table.csv content-type is text/csv
+  ok owner-student-after-replay: table.csv x-file-sha256 header matches
+  ok owner-student-after-replay: table.csv is served with nosniff
+  ok owner-student-after-replay: table.csv is served with private, no-store
+  ok owner-student-after-replay: table.csv is served as attachment with RFC5987 filename*
+  ok owner-student-after-replay: rev3 pos1 схема.png downloads with 200
+  ok owner-student-after-replay: схема.png length equals snapshot size
+  ok owner-student-after-replay: схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-student-after-replay: схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student-after-replay: схема.png content-type is image/png
+  ok owner-student-after-replay: схема.png x-file-sha256 header matches
+  ok owner-student-after-replay: схема.png is served with nosniff
+  ok owner-student-after-replay: схема.png is served with private, no-store
+  ok owner-student-after-replay: схема.png is served as attachment with RFC5987 filename*
+  ok owner-student-after-replay: rev3 pos2 answer.pdf downloads with 200
+  ok owner-student-after-replay: answer.pdf length equals snapshot size
+  ok owner-student-after-replay: answer.pdf bytes are identical to the independently decoded snapshot original
+  ok owner-student-after-replay: answer.pdf downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student-after-replay: answer.pdf content-type is application/pdf
+  ok owner-student-after-replay: answer.pdf x-file-sha256 header matches
+  ok owner-student-after-replay: answer.pdf is served with nosniff
+  ok owner-student-after-replay: answer.pdf is served with private, no-store
+  ok owner-student-after-replay: answer.pdf is served as attachment with RFC5987 filename*
+  ok owner-student-after-replay: rev2 pos0 table.csv downloads with 200
+  ok owner-student-after-replay: table.csv length equals snapshot size
+  ok owner-student-after-replay: table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-student-after-replay: table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student-after-replay: table.csv content-type is text/csv
+  ok owner-student-after-replay: table.csv x-file-sha256 header matches
+  ok owner-student-after-replay: table.csv is served with nosniff
+  ok owner-student-after-replay: table.csv is served with private, no-store
+  ok owner-student-after-replay: table.csv is served as attachment with RFC5987 filename*
+  ok owner-student-after-replay: rev2 pos1 схема.png downloads with 200
+  ok owner-student-after-replay: схема.png length equals snapshot size
+  ok owner-student-after-replay: схема.png bytes are identical to the independently decoded snapshot original
+  ok owner-student-after-replay: схема.png downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student-after-replay: схема.png content-type is image/png
+  ok owner-student-after-replay: схема.png x-file-sha256 header matches
+  ok owner-student-after-replay: схема.png is served with nosniff
+  ok owner-student-after-replay: схема.png is served with private, no-store
+  ok owner-student-after-replay: схема.png is served as attachment with RFC5987 filename*
+  ok owner-student-after-replay: rev1 pos0 rev1-решение.txt downloads with 200
+  ok owner-student-after-replay: rev1-решение.txt length equals snapshot size
+  ok owner-student-after-replay: rev1-решение.txt bytes are identical to the independently decoded snapshot original
+  ok owner-student-after-replay: rev1-решение.txt downloaded SHA-256 equals snapshot SHA-256
+  ok owner-student-after-replay: rev1-решение.txt content-type is text/plain
+  ok owner-student-after-replay: rev1-решение.txt x-file-sha256 header matches
+  ok owner-student-after-replay: rev1-решение.txt is served with nosniff
+  ok owner-student-after-replay: rev1-решение.txt is served with private, no-store
+  ok owner-student-after-replay: rev1-решение.txt is served as attachment with RFC5987 filename*
+  ok owner-teacher-after-replay: rev3 pos0 table.csv downloads with 200
+  ok owner-teacher-after-replay: table.csv length equals snapshot size
+  ok owner-teacher-after-replay: table.csv bytes are identical to the independently decoded snapshot original
+  ok owner-teacher-after-replay: table.csv downloaded SHA-256 equals snapshot SHA-256
+  ok owner-teacher-after-replay: table.csv content-type is text/csv
+  ok owner-teacher-after-replay: table.csv x-file-sha256 header matches
+  ok owner-teacher-after-replay: table.csv is served with nosniff
+  ok owner-teacher-after-replay: table.csv is served with private, no-store
+  ok owner-teacher-after-replay: table.csv is served as attachment with RFC5987 filename*
+PASS REPLAY: повторный запуск stage/normalize/files идемпотентен, БД/файлы не изменились, скачивание работает
+PASS SECRETS: пароли, токены приглашений и cookie отсутствуют в логе и отчёте
+STAGE54 ETL STUDENT DOWNLOAD PASSED passes=11 checks=915 ownerFiles=6 foreignDenied=true anonDenied=true restartPersisted=true replayIdempotent=true secretsLogged=false

@@ -1,0 +1,10 @@
+{
+  "testedAt": "2026-12-28T12:26:48.068Z",
+  "seriesId": "3f6a111a-8dda-4227-8990-b49f122553ae",
+  "series2Id": "e2c743c7-9793-4397-878e-179d653f29af",
+  "movedId": "516162cc-c246-48ba-8694-bb9f7f43488d",
+  "expectedCount": 9,
+  "student1Count": 9,
+  "student2CountAtUpdate": 8,
+  "assertions": 184
+}

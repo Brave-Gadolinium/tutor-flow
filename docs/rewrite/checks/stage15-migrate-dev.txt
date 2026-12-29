@@ -1,0 +1,7 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 db:migrate
+> tsx backend/src/db/migrate.ts
+
+Applied 005_schedule.sql
+Database migrations applied

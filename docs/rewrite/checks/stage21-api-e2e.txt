@@ -1,0 +1,2 @@
+PASS Подготовка: два преподавателя, связанный ученик A и чужой ученик B
+STAGE21 LEARNING REWARDS API PASSED assertions=94; transactions=15; achievementsUnlocked=3; coins=100; xp=1080; level=5

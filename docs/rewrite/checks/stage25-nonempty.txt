@@ -1,0 +1,9 @@
+file:///D:/Tutor-rewrite-pilot/scripts/server-restore.mjs:27
+  if (existing !== 0) throw new Error("Target database is not empty; restore requires a fresh database");
+                            ^
+
+Error: Target database is not empty; restore requires a fresh database
+    at file:///D:/Tutor-rewrite-pilot/scripts/server-restore.mjs:27:29
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v26.14.0

@@ -1,0 +1,2 @@
+ERROR:  learning_level_events is append-only
+สฮอาลสัา:  PL/pgSQL function learning_level_events_append_only() line 2 at RAISE

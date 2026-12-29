@@ -1,0 +1,177 @@
+{
+  "ok": true,
+  "stage": 53,
+  "scenario": "unified teacher+student UI journey on one fresh synthetic PostgreSQL database",
+  "startedAt": "2026-12-29T09:47:12.198Z",
+  "durationMs": 17409,
+  "baseUrl": "http://127.0.0.1:5183",
+  "passes": 18,
+  "checks": 385,
+  "secretsLogged": false,
+  "database": {
+    "engine": "PostgreSQL",
+    "name": "tutor_flow_t16_unified_ui",
+    "freshSynthetic": true
+  },
+  "milestones": [
+    "API-подготовка: один преподаватель, основной ученик, курс с root и боссом, а также чужой ученик для 404-проверок",
+    "UI: преподаватель вошёл и выдал ДЗ через форму; задание появилось в списке и карточке",
+    "UI: ученик вошёл и отправил ревизию 1 с текстом и двумя валидными файлами (png + txt из памяти)",
+    "UI: преподаватель увидел ревизию 1, скачал оба вложения (байты совпали) и вернул работу с комментарием",
+    "UI: ученик увидел комментарий возврата и отправил ревизию 2 с доработкой; ревизия 1 и её файлы сохранены",
+    "UI: преподаватель проверил ревизию 2 (high): 40 монет + 30 XP и достижение first_homework начислены один раз",
+    "UI: преподаватель внёс попытку 1 «Не пройдена»; босс в процессе, осталось 2 попытки, наград нет",
+    "UI: преподаватель внёс победу с бонусом; босс завершён, итог 160 монет и 122 XP, достижения first_boss и boss_without_hints",
+    "UI: ученик купил сову за 80 монет — первая покупка авто-экипирована, баланс 80",
+    "UI: ученик купил лиса за 60 монет — слот занят, лис в инвентаре, баланс 20",
+    "UI: ученик экипировал лиса; сова снята с того же слота, герой обновился",
+    "UI: reload ученика сохранил баланс 20 монет, героя-лиса, обе вещи инвентаря и историю попыток босса",
+    "UI: reload преподавателя сохранил проверенное ДЗ, обе ревизии, комментарий, награду, вложения и результат босса",
+    "HTTP: баланс 20 монет / 122 XP, ledger из 14 строк, инвентарь, ДЗ с двумя ревизиями и все три вложения согласованы; финансы в RUB пусты",
+    "HTTP: аноним получает 401 на teacher API, финансы, ДЗ, вложения, награды, магазин и отправку работы",
+    "HTTP: ученик получает 403 на teacher API, чужие и свои финансы, ревизии/проверку ДЗ, ручное начисление монет, результат босса и изменение каталога",
+    "HTTP: чужое ДЗ и вложение недоступны ученику (404 без утечки данных); чужой ученик не читает и не меняет основное ДЗ",
+    "HTTP: после всех 401/403/404 состояние не изменилось — баланс, ledger, инвентарь, ДЗ и чужие данные те же"
+  ],
+  "balances": {
+    "coins": 20,
+    "xp": 122,
+    "level": 2
+  },
+  "ledger": {
+    "rows": 14,
+    "bySource": {
+      "manual_adjustment": 2,
+      "achievement": 6,
+      "boss": 4,
+      "homework": 2
+    },
+    "coinsBySource": {
+      "manual_adjustment": -140,
+      "achievement": 100,
+      "boss": 20,
+      "homework": 40
+    },
+    "xpBySource": {
+      "boss": 12,
+      "achievement": 80,
+      "homework": 30
+    },
+    "purchaseDebits": [
+      -80,
+      -60
+    ],
+    "reversals": 0
+  },
+  "homework": {
+    "assignmentId": "d168155b-278c-4b57-8f05-df154d364cb8",
+    "status": "reviewed",
+    "revision": 2,
+    "rewardRevision": 2,
+    "rewardTier": "high",
+    "coinsAwarded": 40,
+    "xpAwarded": 30,
+    "revisions": [
+      2,
+      1
+    ],
+    "attachments": [
+      {
+        "revision": 2,
+        "name": "доработка.txt",
+        "mimeType": "text/plain",
+        "sizeBytes": 86,
+        "sha256": "8c34fcfeec7c17fbcdc32dbddc5e2d02c408fcafd47e10b081784816cde759ae"
+      },
+      {
+        "revision": 1,
+        "name": "решение.png",
+        "mimeType": "image/png",
+        "sizeBytes": 68,
+        "sha256": "558d3aa1fb2791461f6315fbd9e26608d0c6a80290d41cf3e90e068778ff69bc"
+      },
+      {
+        "revision": 1,
+        "name": "пояснение.txt",
+        "mimeType": "text/plain",
+        "sizeBytes": 33,
+        "sha256": "f02e3343b028b2ddb30758a92ec988fc52a009d096427b147f910f0f71c7e11b"
+      }
+    ],
+    "downloadsVerified": 6
+  },
+  "boss": {
+    "nodeId": "4f7f2193-8463-403a-9868-a5ceface2768",
+    "title": "Босс T16 1f79cd42",
+    "status": "completed",
+    "attemptsNewestFirst": [
+      "passed_with_bonus",
+      "failed"
+    ],
+    "coins": 110,
+    "xp": 82
+  },
+  "shop": {
+    "balanceCoins": 20,
+    "inventory": [
+      {
+        "key": "item_avatar_fox",
+        "title": "Лис-исследователь",
+        "pricePaidCoins": 60,
+        "equipped": true
+      },
+      {
+        "key": "item_avatar_owl",
+        "title": "Сова-стратег",
+        "pricePaidCoins": 80,
+        "equipped": false
+      }
+    ],
+    "equipped": [
+      "item_avatar_fox"
+    ]
+  },
+  "achievementsUnlocked": [
+    "boss_without_hints",
+    "first_boss",
+    "first_homework"
+  ],
+  "finance": {
+    "currency": "RUB",
+    "chargedKopecks": 0,
+    "paidKopecks": 0,
+    "outstandingKopecks": 0
+  },
+  "security": {
+    "anonymous401": 9,
+    "studentForbidden403": 20,
+    "teacherForbiddenOnStudentApi403": 3,
+    "foreignNotFound404": 6
+  },
+  "integrity": {
+    "rewardsUnchangedAfterDeniedAttempts": true,
+    "shopUnchangedAfterDeniedAttempts": true,
+    "homeworkUnchangedAfterDeniedAttempts": true,
+    "foreignDataUnchanged": true
+  },
+  "clientErrors": {
+    "teacher": 0,
+    "student": 0
+  },
+  "screenshots": [
+    "01-teacher-homework-assigned-1440.png",
+    "02-student-revision1-390.png",
+    "03-teacher-returned-1440.png",
+    "04-student-revision2-390.png",
+    "05-teacher-review-1440.png",
+    "06-teacher-boss-failed-1440.png",
+    "07-teacher-boss-completed-1440.png",
+    "08-student-shop-owl-390.png",
+    "09-student-shop-fox-bought-390.png",
+    "10-student-shop-fox-equipped-390.png",
+    "11-student-shop-reload-390.png",
+    "12-teacher-shop-reload-1440.png",
+    "13-teacher-homework-reload-1440.png",
+    "14-student-homework-reviewed-390.png"
+  ]
+}

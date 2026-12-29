@@ -1,0 +1,5 @@
+PASS T12 UI: преподаватель открыл награды ученика, нулевой баланс и каталог достижений
+PASS T12 UI: ручная корректировка +5 XP, причина и история сохранены после перезагрузки
+PASS T12 UI: 1440/768/390/320 без overflow, axe 0
+PASS T12 UI: второй браузерный контекст ученика видит только свой баланс, без управления
+STAGE21 REWARDS BROWSER FLOW PASSED passes=4 checks=22 axe=5 overflow=5 secretsLogged=false

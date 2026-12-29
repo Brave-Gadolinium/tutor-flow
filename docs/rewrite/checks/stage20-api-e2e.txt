@@ -1,0 +1,2 @@
+{"courseId":"9835d80a-ca35-4b05-96d2-f7bb36c6b802","secondCourseId":"a5958095-d832-49e0-8b49-e0c2bcaa77f1","nodes":5,"students":["d53517ba-8af7-4a24-9407-1a70836f9015","ecaf945e-f5ed-49a2-967b-91582d2d6d57"],"progress":3}
+STAGE20 COURSES API PASSED: assertions=102; course=9835d80a-ca35-4b05-96d2-f7bb36c6b802; nodes=5; students=2; ledgerWrites=0

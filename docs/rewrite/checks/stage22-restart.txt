@@ -1,0 +1,1 @@
+STAGE22 RESTART PERSISTENCE PASS: assignment status=reviewed, revision=2; submissions=2; attachments=2; coins=50; xp=40; rewardRows=4; files=решение.png:558d3aa1fb27, пояснение.txt:f02e3343b028

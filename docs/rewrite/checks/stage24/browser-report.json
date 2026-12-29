@@ -1,0 +1,11 @@
+{
+  "passes": 3,
+  "checks": 17,
+  "axe": 4,
+  "overflow": 4,
+  "shots": [
+    "security-1440.png",
+    "security-390.png"
+  ],
+  "secretsLogged": false
+}

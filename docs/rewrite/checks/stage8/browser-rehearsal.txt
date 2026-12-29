@@ -1,0 +1,7 @@
+bash.exe: warning: could not find /tmp, please create!
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › e2e-rewrite\migration-rehearsal.spec.ts:57:1 › этап 8: резервная копия всех 19 таблиц восстанавливается в Chromium и переживает перезагрузку (1.9s)
+
+  1 passed (3.5s)

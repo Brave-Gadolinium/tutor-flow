@@ -1,0 +1,1 @@
+STAGE43 LOAD SMOKE PASSED {"requests":180,"concurrency":12,"durationMs":1656.6,"throughputRps":108.7,"latencyMs":{"p50":87.4,"p95":197,"max":290.6},"paths":4,"errors":0,"secretsLogged":false}

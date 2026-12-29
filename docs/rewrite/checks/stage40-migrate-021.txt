@@ -1,0 +1,6 @@
+
+> tutor-planner@0.1.0 db:migrate
+> tsx backend/src/db/migrate.ts
+
+Applied 021_student_game_profile.sql
+Database migrations applied

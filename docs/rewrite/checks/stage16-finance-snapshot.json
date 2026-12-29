@@ -1,0 +1,201 @@
+{
+  "createdAt": "2026-12-28T13:42:46.412Z",
+  "teacherEmail": "stage16.teacher.a@example.test",
+  "studentId": "7a1a36e5-9746-4057-8d7a-8df631c79c77",
+  "studentName": "Финансы Альфа Синтетическая",
+  "occurrenceId": "9ea8f676-b741-425e-a191-2619c43f9dd0",
+  "seriesOccurrenceId": "5c031b63-c3c9-457d-bf97-56e64ba16895",
+  "totals": {
+    "charged": 9900.5,
+    "paid": 9300.5,
+    "outstanding": 600,
+    "chargedKopecks": 990050,
+    "paidKopecks": 930050,
+    "outstandingKopecks": 60000
+  },
+  "payments": [
+    {
+      "id": "0173bbab-8b60-4a90-aabd-42d27f31b7e1",
+      "amountKopecks": 130000,
+      "netKopecks": 130000,
+      "paidAt": "2026-12-28T13:42:46.317Z",
+      "corrections": []
+    },
+    {
+      "id": "06a29ad8-6292-4e33-a550-222c3a4bad8e",
+      "amountKopecks": 50050,
+      "netKopecks": 0,
+      "paidAt": "2027-02-11T09:00:00.000Z",
+      "corrections": [
+        {
+          "id": "37c97f7f-8753-4bf9-8505-3d4873f3b867",
+          "amountKopecks": -10000,
+          "reason": "Ошибочно зачтена сотня"
+        },
+        {
+          "id": "5a9e0f91-c4d8-4098-aeb1-0d497873f126",
+          "amountKopecks": -40050,
+          "reason": "Остальная ошибочная часть"
+        }
+      ]
+    },
+    {
+      "id": "364e194a-28af-44b7-b380-46cba68e9f48",
+      "amountKopecks": 100000,
+      "netKopecks": 100000,
+      "paidAt": "2026-12-28T13:42:45.766Z",
+      "corrections": []
+    },
+    {
+      "id": "8d9db14a-b76c-4f8a-9eb3-905c9649554d",
+      "amountKopecks": 30000,
+      "netKopecks": 30000,
+      "paidAt": "2026-12-28T13:42:46.377Z",
+      "corrections": []
+    },
+    {
+      "id": "a4fb0208-b177-49de-8752-b832d679e53f",
+      "amountKopecks": 50000,
+      "netKopecks": 50000,
+      "paidAt": "2026-12-28T13:42:45.814Z",
+      "corrections": []
+    },
+    {
+      "id": "adc026f9-3f18-4d1d-9e7a-dff5b3ce636b",
+      "amountKopecks": 70000,
+      "netKopecks": 70000,
+      "paidAt": "2026-12-28T13:42:46.032Z",
+      "corrections": []
+    },
+    {
+      "id": "bc4dc489-a221-4e0d-b5fe-febab1ebfb7c",
+      "amountKopecks": 200000,
+      "netKopecks": 200000,
+      "paidAt": "2026-12-28T13:42:45.878Z",
+      "corrections": []
+    },
+    {
+      "id": "cc9c12b8-ec45-4eb2-96e2-21c22b0c223d",
+      "amountKopecks": 50050,
+      "netKopecks": 50050,
+      "paidAt": "2026-12-28T13:42:45.924Z",
+      "corrections": []
+    },
+    {
+      "id": "d269233a-bb66-465c-aa83-81a10168c852",
+      "amountKopecks": 200000,
+      "netKopecks": 200000,
+      "paidAt": "2026-12-28T13:42:45.859Z",
+      "corrections": []
+    },
+    {
+      "id": "e2598409-29e1-4e14-a029-86de73cbeda1",
+      "amountKopecks": 100000,
+      "netKopecks": 100000,
+      "paidAt": "2026-12-28T13:42:46.353Z",
+      "corrections": []
+    }
+  ],
+  "charges": [
+    {
+      "id": "1d5e7db0-1f00-4a36-bb3e-d2d69a889236",
+      "occurrenceId": "5c031b63-c3c9-457d-bf97-56e64ba16895",
+      "amountKopecks": 200000,
+      "paidKopecks": 200000,
+      "status": "completed",
+      "paid": true,
+      "adjustments": []
+    },
+    {
+      "id": "252a52e0-df87-4d2d-8b0e-e51f337924e9",
+      "occurrenceId": "9ea8f676-b741-425e-a191-2619c43f9dd0",
+      "amountKopecks": 200050,
+      "paidKopecks": 200050,
+      "status": "cancelled",
+      "paid": true,
+      "adjustments": []
+    },
+    {
+      "id": "640bc3ed-a247-429e-9572-efb77f04db55",
+      "occurrenceId": "bbd25fd2-bac7-40a1-a9e4-e4ada74d84c2",
+      "amountKopecks": 200000,
+      "paidKopecks": 200000,
+      "status": "completed",
+      "paid": true,
+      "adjustments": []
+    },
+    {
+      "id": "8875fe81-dfd9-4e95-8d8d-db477b23a006",
+      "occurrenceId": "74aabf4a-6fba-46ea-b0e4-7e0886285cf4",
+      "amountKopecks": 200000,
+      "paidKopecks": 200000,
+      "status": "completed",
+      "paid": true,
+      "adjustments": []
+    },
+    {
+      "id": "bc8424f1-a754-426a-bc3d-a341e312917c",
+      "occurrenceId": "e0e43249-2cdb-4596-a49c-b71946e48910",
+      "amountKopecks": 190000,
+      "paidKopecks": 130000,
+      "status": "completed",
+      "paid": false,
+      "adjustments": [
+        {
+          "id": "a5f154df-01ba-415d-a1f2-1dca52500ed6",
+          "deltaKopecks": 30000,
+          "previousAmountKopecks": 150000,
+          "newAmountKopecks": 180000,
+          "reason": "Уточнение стоимости по договорённости",
+          "authorEmail": "stage16.teacher.a@example.test",
+          "createdAt": "2026-12-28T13:42:46.343Z"
+        },
+        {
+          "id": "1829a42d-6e4b-4170-a659-3ccfb4765248",
+          "deltaKopecks": -60000,
+          "previousAmountKopecks": 180000,
+          "newAmountKopecks": 120000,
+          "reason": "Согласованная скидка на обучение",
+          "authorEmail": "stage16.teacher.a@example.test",
+          "createdAt": "2026-12-28T13:42:46.362Z"
+        },
+        {
+          "id": "9a7348b4-dbd0-40e8-a380-8fd5ff1c782b",
+          "deltaKopecks": 10000,
+          "previousAmountKopecks": 120000,
+          "newAmountKopecks": 130000,
+          "reason": "Гонка A",
+          "authorEmail": "stage16.teacher.a@example.test",
+          "createdAt": "2026-12-28T13:42:46.368Z"
+        },
+        {
+          "id": "8bd011d7-9a0c-4e01-bc02-5fe1eb8baaa1",
+          "deltaKopecks": 60000,
+          "previousAmountKopecks": 130000,
+          "newAmountKopecks": 190000,
+          "reason": "Увеличение после полной оплаты",
+          "authorEmail": "stage16.teacher.a@example.test",
+          "createdAt": "2026-12-28T13:42:46.392Z"
+        }
+      ]
+    }
+  ],
+  "corrections": [
+    {
+      "id": "37c97f7f-8753-4bf9-8505-3d4873f3b867",
+      "paymentId": "06a29ad8-6292-4e33-a550-222c3a4bad8e",
+      "amountKopecks": -10000,
+      "reason": "Ошибочно зачтена сотня",
+      "authorEmail": "stage16.teacher.a@example.test",
+      "createdAt": "2026-12-28T13:42:45.903Z"
+    },
+    {
+      "id": "5a9e0f91-c4d8-4098-aeb1-0d497873f126",
+      "paymentId": "06a29ad8-6292-4e33-a550-222c3a4bad8e",
+      "amountKopecks": -40050,
+      "reason": "Остальная ошибочная часть",
+      "authorEmail": "stage16.teacher.a@example.test",
+      "createdAt": "2026-12-28T13:42:45.913Z"
+    }
+  ]
+}

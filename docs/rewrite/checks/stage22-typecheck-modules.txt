@@ -1,0 +1,4 @@
+
+> tutor-planner@0.1.0 typecheck:modules
+> tsc -p tsconfig.modules.json
+

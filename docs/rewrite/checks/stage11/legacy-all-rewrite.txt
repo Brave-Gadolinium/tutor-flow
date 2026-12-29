@@ -1,0 +1,167 @@
+bash.exe: warning: could not find /tmp, please create!
+
+Running 16 tests using 1 worker
+
+[1/16] e2e\accessibility.spec.ts:21:1 › ученические экраны не имеют нарушений WCAG A/AA
+[2/16] e2e\accessibility.spec.ts:31:1 › кабинет преподавателя и модалки не имеют нарушений WCAG A/AA
+  1) e2e\accessibility.spec.ts:31:1 › кабинет преподавателя и модалки не имеют нарушений WCAG A/AA ─
+
+    Error: Нарушения WCAG на экране «уроки преподавателя»
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 29
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       ".lessons-head > h1",
+    +       ".lessons-date > span",
+    +       "input",
+    +       ".lessons-side__title > div > h2",
+    +       ".lessons-side__title > div > strong",
+    +       ".lessons-level > span",
+    +       ".lessons-level > small",
+    +       ".lessons-balance > h3",
+    +       "div:nth-child(2) > b",
+    +       ".lessons-balance > div:nth-child(2) > span",
+    +       "div:nth-child(3) > b",
+    +       "div:nth-child(3) > span:nth-child(3)",
+    +       ".lessons-badges > h3",
+    +       ".lessons-side__tip > p",
+    +     ],
+    +   },
+    +   Object {
+    +     "id": "label-content-name-mismatch",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       ".tf-sidebar > .tf-brand[aria-label=\"Tutor Flow — на главную\"][href=\"/\"]",
+    +     ],
+    +   },
+    + ]
+
+       8 |   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+       9 |   const summary = results.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n) => n.target.join(" ")) }));
+    > 10 |   expect(summary, `Нарушения WCAG на экране «${label}»`).toEqual([]);
+         |                                                          ^
+      11 | }
+      12 |
+      13 | const studentRoutes = [
+        at expectNoAxeViolations (D:\Tutor-rewrite-pilot\e2e\accessibility.spec.ts:10:58)
+        at D:\Tutor-rewrite-pilot\e2e\accessibility.spec.ts:35:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[3/16] e2e\accessibility.spec.ts:47:1 › основные поля управления имеют явные доступные имена
+[4/16] e2e\accessibility.spec.ts:57:1 › список достижений сохраняет иерархию заголовков
+[5/16] e2e\boss-flow.spec.ts:36:3 › Ледяной босс: доступ, попытки и награда › закрытый босс недоступен, после прохождения награда начисляется один раз
+[6/16] e2e\boss-flow.spec.ts:100:3 › Ледяной босс: доступ, попытки и награда › неудачная попытка расходует попытку, возвращает выбор и не начисляет награду
+[7/16] e2e\navigation.spec.ts:3:1 › unknown routes show a recoverable not-found page
+  2) e2e\navigation.spec.ts:3:1 › unknown routes show a recoverable not-found page ─────────────────
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('link', { name: 'На главную' })
+    Expected: "/"
+    Error: strict mode violation: getByRole('link', { name: 'На главную' }) resolved to 2 elements:
+        1) <a href="/" class="tf-brand" data-discover="true" aria-label="Tutor Flow — на главную">…</a> aka getByRole('link', { name: 'Tutor Flow — на главную' })
+        2) <a href="/" class="button" data-discover="true">На главную</a> aka getByRole('link', { name: 'На главную', exact: true })
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('link', { name: 'На главную' }) with timeout 8000ms
+      - waiting for getByRole('link', { name: 'На главную' })
+
+
+       5 |
+       6 |   await expect(page.getByRole("heading", { name: "Страница не найдена", level: 1 })).toBeVisible();
+    >  7 |   await expect(page.getByRole("link", { name: "На главную" })).toHaveAttribute("href", "/");
+         |                                                                ^
+       8 |   await expect(page.getByText("Unexpected Application Error")).toHaveCount(0);
+       9 | });
+      10 |
+        at D:\Tutor-rewrite-pilot\e2e\navigation.spec.ts:7:64
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\navigation-unknown-routes-show-a-recoverable-not-found-page\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\navigation-unknown-routes-show-a-recoverable-not-found-page\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\navigation-unknown-routes-show-a-recoverable-not-found-page\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\navigation-unknown-routes-show-a-recoverable-not-found-page\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[8/16] e2e\performance.spec.ts:4:1 › analytics charts mount without invalid dimensions
+[9/16] e2e\responsive.spec.ts:6:1 › teacher routes do not overflow the document on supported narrow viewports
+[10/16] e2e\student-flow.spec.ts:5:3 › Сквозной сценарий ученика › профиль → карта → домашнее задание → персонаж и магазин
+[11/16] e2e\student-style.spec.ts:14:1 › ученические страницы используют единый shell и бренд
+[12/16] e2e\student-style.spec.ts:24:1 › teacher shell не получает ученические стили
+  3) e2e\student-style.spec.ts:24:1 › teacher shell не получает ученические стили ──────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.game-shell:not(.game-student) .game-side')
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.game-shell:not(.game-student) .game-side') with timeout 8000ms
+      - waiting for locator('.game-shell:not(.game-student) .game-side')
+
+
+      25 |   await openAs(page, "teacher", "/lessons");
+      26 |   await expect(page.locator(".game-shell.game-student")).toHaveCount(0);
+    > 27 |   await expect(page.locator(".game-shell:not(.game-student) .game-side")).toBeVisible();
+         |                                                                           ^
+      28 | });
+      29 |
+      30 | test("ученический shell сохраняет один и тот же сайдбар на всех маршрутах", async ({ page }) => {
+        at D:\Tutor-rewrite-pilot\e2e\student-style.spec.ts:27:75
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\student-style-teacher-shell-не-получает-ученические-стили\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\student-style-teacher-shell-не-получает-ученические-стили\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\student-style-teacher-shell-не-получает-ученические-стили\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\student-style-teacher-shell-не-получает-ученические-стили\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[13/16] e2e\student-style.spec.ts:30:1 › ученический shell сохраняет один и тот же сайдбар на всех маршрутах
+[14/16] e2e\student-style.spec.ts:55:1 › бренд и навигация ученика не исчезают на узком экране
+[15/16] e2e\teacher-flow.spec.ts:22:3 › Сценарий преподавателя: награды и защита от повторов › итоги урока: выбор уровня награды, начисление уроку и ДЗ, повторная выдача заблокирована
+[16/16] e2e\teacher-flow.spec.ts:84:3 › Сценарий преподавателя: награды и защита от повторов › обучающийся видит только своё расписание без кнопок начисления наград
+  3 failed
+    e2e\accessibility.spec.ts:31:1 › кабинет преподавателя и модалки не имеют нарушений WCAG A/AA ──
+    e2e\navigation.spec.ts:3:1 › unknown routes show a recoverable not-found page ──────────────────
+    e2e\student-style.spec.ts:24:1 › teacher shell не получает ученические стили ───────────────────
+  13 passed (1.6m)

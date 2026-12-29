@@ -1,0 +1,7 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 db:migrate
+> tsx backend/src/db/migrate.ts
+
+Applied 020_etl_legacy_achievements.sql
+Database migrations applied

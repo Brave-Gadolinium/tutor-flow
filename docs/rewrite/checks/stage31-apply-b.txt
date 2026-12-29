@@ -1,0 +1,2 @@
+ETL NORMALIZE APPLIED batch=0b03ed12-9064-47fa-86da-6f7e440ba03c implementedTables=2/19 stagedTables=19 studentsInserted=4 studentsReplayed=0 settingsInserted=1 settingsReplayed=0 pendingTables=17
+ВНИМАНИЕ: это частичный перенос только учеников и настроек; расписание, финансы, курсы, ДЗ, награды и магазин ещё не перенесены.

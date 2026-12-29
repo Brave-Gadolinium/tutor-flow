@@ -1,0 +1,18 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 test
+> vitest run src/test/preservation/studentsApi.preservation.test.ts --reporter=verbose
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/Tutor[39m
+
+ [32m✓[39m src/test/preservation/studentsApi.preservation.test.ts[2m > [22mF27/C07: контракт students API с подменённым pool[2m > [22mотклоняет отсутствие сессии, ученика и создание ученика администратором до запроса к БД[32m 3[2mms[22m[39m
+ [32m✓[39m src/test/preservation/studentsApi.preservation.test.ts[2m > [22mF27/C07: контракт students API с подменённым pool[2m > [22mстроит список только в пределах преподавателя и возвращает пагинацию с request id[32m 1[2mms[22m[39m
+ [32m✓[39m src/test/preservation/studentsApi.preservation.test.ts[2m > [22mF27/C07: контракт students API с подменённым pool[2m > [22mне отдаёт чужого ученика преподавателю B и скрывает его за 404[32m 0[2mms[22m[39m
+ [32m✓[39m src/test/preservation/studentsApi.preservation.test.ts[2m > [22mF27/C07: контракт students API с подменённым pool[2m > [22mдаёт администратору чтение без ownership-фильтра, но проверяет и нормализует POST преподавателя[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 10:14:03
+[2m   Duration [22m 827ms[2m (transform 64ms, setup 55ms, import 142ms, tests 7ms, environment 503ms)[22m
+

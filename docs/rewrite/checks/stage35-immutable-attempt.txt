@@ -1,0 +1,2 @@
+ERROR:  boss_attempts is append-only
+สฮอาลสัา:  PL/pgSQL function boss_attempts_append_only() line 2 at RAISE

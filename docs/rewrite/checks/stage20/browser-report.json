@@ -1,0 +1,69 @@
+{
+  "startedAt": "2026-12-28T14:52:03.232Z",
+  "passes": [
+    {
+      "name": "T10 преподаватель создаёт курс и граф",
+      "text": "курс создан через UI; три узла и две зависимости сохранены в PostgreSQL",
+      "checks": 11
+    },
+    {
+      "name": "T10 назначение и независимость учеников",
+      "text": "оба ученика назначены; прогресс у каждого отдельный",
+      "checks": 14
+    },
+    {
+      "name": "T10 назначение и независимость учеников",
+      "text": "ученик видит только свой назначенный курс; старт открывает процесс, контрольная остаётся закрыта",
+      "checks": 20
+    },
+    {
+      "name": "T10 преподаватель подтверждает прогресс, ученик видит разблокировку",
+      "text": "отметка преподавателя сохраняется; после обновления у ученика разблокирована практика",
+      "checks": 21
+    },
+    {
+      "name": "T10 преподаватель подтверждает прогресс, ученик видит разблокировку",
+      "text": " dependant checkpoint открыт только после выполнения двух предшественников",
+      "checks": 22
+    },
+    {
+      "name": "T10 сохранность и доступ",
+      "text": "после reload прогресс сохранён; ученик без назначения не видит курс; права разделены",
+      "checks": 25
+    },
+    {
+      "name": "T10 адаптив, клавиатура и доступность",
+      "text": "1440/768/390/320: нет горизонтального overflow; axe 0; Tab/Enter работают",
+      "checks": 34
+    }
+  ],
+  "checks": 35,
+  "axe": [
+    {
+      "name": "teacher-courses-1440",
+      "violations": []
+    },
+    {
+      "name": "teacher-courses-768",
+      "violations": []
+    },
+    {
+      "name": "teacher-courses-390",
+      "violations": []
+    },
+    {
+      "name": "teacher-courses-320",
+      "violations": []
+    }
+  ],
+  "screenshots": [
+    "docs/rewrite/checks/stage20/shots/student-course-390.png",
+    "docs/rewrite/checks/stage20/shots/student-progress-390.png",
+    "docs/rewrite/checks/stage20/shots/teacher-courses-1440.png",
+    "docs/rewrite/checks/stage20/shots/teacher-courses-768.png",
+    "docs/rewrite/checks/stage20/shots/teacher-courses-320.png"
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "finishedAt": "2026-12-28T14:52:15.423Z"
+}

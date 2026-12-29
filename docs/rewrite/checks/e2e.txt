@@ -1,0 +1,289 @@
+
+> tutor-planner@0.1.0 test:e2e
+> playwright test --output=test-results/rewrite-stage1
+
+[WebServer] (node:12200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 1 worker
+
+(node:2324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\accessibility.spec.ts:21:1 › ученические экраны не имеют нарушений WCAG A/AA (15.4s)
+  x   2 e2e\accessibility.spec.ts:31:1 › кабинет преподавателя и модалки не имеют нарушений WCAG A/AA (9.3s)
+(node:3624) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   3 e2e\accessibility.spec.ts:47:1 › основные поля управления имеют явные доступные имена (9.8s)
+(node:2008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  4 e2e\accessibility.spec.ts:57:1 › список достижений сохраняет иерархию заголовков (3.7s)
+  ok  5 e2e\boss-flow.spec.ts:36:3 › Ледяной босс: доступ, попытки и награда › закрытый босс недоступен, после прохождения награда начисляется один раз (35.7s)
+  ok  6 e2e\boss-flow.spec.ts:100:3 › Ледяной босс: доступ, попытки и награда › неудачная попытка расходует попытку, возвращает выбор и не начисляет награду (4.9s)
+  ok  7 e2e\navigation.spec.ts:3:1 › unknown routes show a recoverable not-found page (1.9s)
+  x   8 e2e\performance.spec.ts:4:1 › analytics charts mount without invalid dimensions (10.0s)
+(node:3976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   9 e2e\responsive.spec.ts:6:1 › teacher routes do not overflow the document on supported narrow viewports (9.0s)
+(node:18240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 10 e2e\student-flow.spec.ts:5:3 › Сквозной сценарий ученика › профиль → карта → домашнее задание → персонаж и магазин (8.8s)
+  ok 11 e2e\student-style.spec.ts:14:1 › ученические страницы используют единый shell и бренд (9.5s)
+  x  12 e2e\student-style.spec.ts:24:1 › teacher shell не получает ученические стили (9.3s)
+(node:7744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 13 e2e\student-style.spec.ts:30:1 › ученический shell сохраняет один и тот же сайдбар на всех маршрутах (10.0s)
+  ok 14 e2e\student-style.spec.ts:55:1 › бренд и навигация ученика не исчезают на узком экране (2.1s)
+  x  15 e2e\teacher-flow.spec.ts:22:3 › Сценарий преподавателя: награды и защита от повторов › итоги урока: выбор уровня награды, начисление уроку и ДЗ, повторная выдача заблокирована (9.6s)
+(node:14616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 16 e2e\teacher-flow.spec.ts:84:3 › Сценарий преподавателя: награды и защита от повторов › обучающийся видит только своё расписание без кнопок начисления наград (2.7s)
+
+
+  1) e2e\accessibility.spec.ts:31:1 › кабинет преподавателя и модалки не имеют нарушений WCAG A/AA ─
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.game-shell, .app-shell, .boss-page').first()
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.game-shell, .app-shell, .boss-page').first() with timeout 8000ms
+      - waiting for locator('.game-shell, .app-shell, .boss-page').first()
+
+
+       at helpers.ts:16
+
+      14 |   );
+      15 |   await page.goto(path);
+    > 16 |   await expect(page.locator(".game-shell, .app-shell, .boss-page").first()).toBeVisible();
+         |                                                                             ^
+      17 |   await page.waitForLoadState("networkidle");
+      18 | }
+      19 |
+        at openAs (D:\Tutor\e2e\helpers.ts:16:77)
+        at D:\Tutor\e2e\accessibility.spec.ts:33:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\rewrite-stage1\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\rewrite-stage1\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\accessibility.spec.ts:47:1 › основные поля управления имеют явные доступные имена ─────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.game-shell, .app-shell, .boss-page').first()
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.game-shell, .app-shell, .boss-page').first() with timeout 8000ms
+      - waiting for locator('.game-shell, .app-shell, .boss-page').first()
+
+
+       at helpers.ts:16
+
+      14 |   );
+      15 |   await page.goto(path);
+    > 16 |   await expect(page.locator(".game-shell, .app-shell, .boss-page").first()).toBeVisible();
+         |                                                                             ^
+      17 |   await page.waitForLoadState("networkidle");
+      18 | }
+      19 |
+        at openAs (D:\Tutor\e2e\helpers.ts:16:77)
+        at D:\Tutor\e2e\accessibility.spec.ts:48:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\accessibility-основные-пол-1cbe3-имеют-явные-доступные-имена\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\rewrite-stage1\accessibility-основные-пол-1cbe3-имеют-явные-доступные-имена\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\accessibility-основные-пол-1cbe3-имеют-явные-доступные-имена\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\rewrite-stage1\accessibility-основные-пол-1cbe3-имеют-явные-доступные-имена\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e\performance.spec.ts:4:1 › analytics charts mount without invalid dimensions ───────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.game-shell, .app-shell, .boss-page').first()
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.game-shell, .app-shell, .boss-page').first() with timeout 8000ms
+      - waiting for locator('.game-shell, .app-shell, .boss-page').first()
+
+
+       at helpers.ts:16
+
+      14 |   );
+      15 |   await page.goto(path);
+    > 16 |   await expect(page.locator(".game-shell, .app-shell, .boss-page").first()).toBeVisible();
+         |                                                                             ^
+      17 |   await page.waitForLoadState("networkidle");
+      18 | }
+      19 |
+        at openAs (D:\Tutor\e2e\helpers.ts:16:77)
+        at D:\Tutor\e2e\performance.spec.ts:12:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\performance-analytics-char-09d55--without-invalid-dimensions\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\rewrite-stage1\performance-analytics-char-09d55--without-invalid-dimensions\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\performance-analytics-char-09d55--without-invalid-dimensions\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\rewrite-stage1\performance-analytics-char-09d55--without-invalid-dimensions\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) e2e\responsive.spec.ts:6:1 › teacher routes do not overflow the document on supported narrow viewports 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.game-shell, .app-shell, .boss-page').first()
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.game-shell, .app-shell, .boss-page').first() with timeout 8000ms
+      - waiting for locator('.game-shell, .app-shell, .boss-page').first()
+
+
+       at helpers.ts:16
+
+      14 |   );
+      15 |   await page.goto(path);
+    > 16 |   await expect(page.locator(".game-shell, .app-shell, .boss-page").first()).toBeVisible();
+         |                                                                             ^
+      17 |   await page.waitForLoadState("networkidle");
+      18 | }
+      19 |
+        at openAs (D:\Tutor\e2e\helpers.ts:16:77)
+        at D:\Tutor\e2e\responsive.spec.ts:12:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\responsive-teacher-routes--fcf8f--supported-narrow-viewports\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\rewrite-stage1\responsive-teacher-routes--fcf8f--supported-narrow-viewports\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\responsive-teacher-routes--fcf8f--supported-narrow-viewports\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\rewrite-stage1\responsive-teacher-routes--fcf8f--supported-narrow-viewports\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) e2e\student-style.spec.ts:24:1 › teacher shell не получает ученические стили ──────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.game-shell, .app-shell, .boss-page').first()
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.game-shell, .app-shell, .boss-page').first() with timeout 8000ms
+      - waiting for locator('.game-shell, .app-shell, .boss-page').first()
+
+
+       at helpers.ts:16
+
+      14 |   );
+      15 |   await page.goto(path);
+    > 16 |   await expect(page.locator(".game-shell, .app-shell, .boss-page").first()).toBeVisible();
+         |                                                                             ^
+      17 |   await page.waitForLoadState("networkidle");
+      18 | }
+      19 |
+        at openAs (D:\Tutor\e2e\helpers.ts:16:77)
+        at D:\Tutor\e2e\student-style.spec.ts:25:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\student-style-teacher-shell-не-получает-ученические-стили\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\rewrite-stage1\student-style-teacher-shell-не-получает-ученические-стили\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\student-style-teacher-shell-не-получает-ученические-стили\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\rewrite-stage1\student-style-teacher-shell-не-получает-ученические-стили\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) e2e\teacher-flow.spec.ts:22:3 › Сценарий преподавателя: награды и защита от повторов › итоги урока: выбор уровня награды, начисление уроку и ДЗ, повторная выдача заблокирована 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.game-shell, .app-shell, .boss-page').first()
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.game-shell, .app-shell, .boss-page').first() with timeout 8000ms
+      - waiting for locator('.game-shell, .app-shell, .boss-page').first()
+
+
+       at helpers.ts:16
+
+      14 |   );
+      15 |   await page.goto(path);
+    > 16 |   await expect(page.locator(".game-shell, .app-shell, .boss-page").first()).toBeVisible();
+         |                                                                             ^
+      17 |   await page.waitForLoadState("networkidle");
+      18 | }
+      19 |
+        at openAs (D:\Tutor\e2e\helpers.ts:16:77)
+        at D:\Tutor\e2e\teacher-flow.spec.ts:23:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\teacher-flow-Сценарий-преп-e2a78-торная-выдача-заблокирована\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\rewrite-stage1\teacher-flow-Сценарий-преп-e2a78-торная-выдача-заблокирована\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\rewrite-stage1\teacher-flow-Сценарий-преп-e2a78-торная-выдача-заблокирована\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\rewrite-stage1\teacher-flow-Сценарий-преп-e2a78-торная-выдача-заблокирована\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    e2e\accessibility.spec.ts:31:1 › кабинет преподавателя и модалки не имеют нарушений WCAG A/AA ──
+    e2e\accessibility.spec.ts:47:1 › основные поля управления имеют явные доступные имена ──────────
+    e2e\performance.spec.ts:4:1 › analytics charts mount without invalid dimensions ────────────────
+    e2e\responsive.spec.ts:6:1 › teacher routes do not overflow the document on supported narrow viewports 
+    e2e\student-style.spec.ts:24:1 › teacher shell не получает ученические стили ───────────────────
+    e2e\teacher-flow.spec.ts:22:3 › Сценарий преподавателя: награды и защита от повторов › итоги урока: выбор уровня награды, начисление уроку и ДЗ, повторная выдача заблокирована 
+  10 passed (3.0m)

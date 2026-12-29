@@ -1,0 +1,14 @@
+bash.exe: warning: could not find /tmp, please create!
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/Tutor-rewrite-pilot[39m
+
+ [32m✓[39m src/test/migrationRehearsal.test.ts[2m > [22mрепетиция миграции v1 → v4[2m > [22mпереносит финансы, создаёт активные профили и переживает повторный запуск[32m 46[2mms[22m[39m
+ [32m✓[39m src/test/migrationRehearsal.test.ts[2m > [22mрепетиция миграции v2 → v4[2m > [22mсохраняет существующую оплату и её связь, не создавая вторую запись[32m 11[2mms[22m[39m
+ [32m✓[39m src/test/migrationRehearsal.test.ts[2m > [22mрепетиция миграции v3 → v4[2m > [22mдобавляет пустые attachments, сохраняя ревизии, тексты, профиль и награды[32m 13[2mms[22m[39m
+ [32m✓[39m src/test/migrationRehearsal.test.ts[2m > [22mрепетиция резервного копирования и восстановления[2m > [22mпроходит полный цикл по 19 таблицам, переживает сбой импорта и даёт повторить попытку[32m 67[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 10:55:34
+[2m   Duration [22m 1.16s[2m (transform 110ms, setup 51ms, import 415ms, tests 139ms, environment 445ms)[22m
+

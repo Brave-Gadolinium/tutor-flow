@@ -1,0 +1,80 @@
+bash.exe: warning: could not find /tmp, please create!
+
+Running 16 tests using 1 worker
+
+[1/16] e2e\accessibility.spec.ts:21:1 › ученические экраны не имеют нарушений WCAG A/AA
+[2/16] e2e\accessibility.spec.ts:31:1 › кабинет преподавателя и модалки не имеют нарушений WCAG A/AA
+  1) e2e\accessibility.spec.ts:31:1 › кабинет преподавателя и модалки не имеют нарушений WCAG A/AA ─
+
+    Error: Нарушения WCAG на экране «главная преподавателя»
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 21
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       ".panel-card:nth-child(1) > .stack-list > .list-row:nth-child(1) > div:nth-child(1) > .cluster > .success.tag",
+    +       ".list-row:nth-child(1) > .button-row > .danger-button",
+    +       ".panel-card:nth-child(1) > .stack-list > .list-row:nth-child(2) > div:nth-child(1) > .cluster > .warning.tag",
+    +       ".list-row:nth-child(2) > .button-row > .danger-button",
+    +       ".panel-card:nth-child(1) > .stack-list > .list-row:nth-child(3) > div:nth-child(1) > .cluster > .warning.tag",
+    +       ".list-row:nth-child(3) > .button-row > .danger-button",
+    +       ".panel-card:nth-child(1) > .stack-list > .list-row:nth-child(4) > div:nth-child(1) > .cluster > .warning.tag",
+    +       ".list-row:nth-child(4) > .button-row > .danger-button",
+    +       ".clickable.list-row:nth-child(1) > div > .cluster > .success.tag",
+    +       ".clickable.list-row:nth-child(2) > div > .cluster > .warning.tag",
+    +       ".clickable.list-row:nth-child(3) > div > .cluster > .warning.tag",
+    +       ".clickable.list-row:nth-child(4) > div > .cluster > .warning.tag",
+    +       ".clickable.list-row:nth-child(5) > div > .cluster > .warning.tag",
+    +     ],
+    +   },
+    + ]
+
+       8 |   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+       9 |   const summary = results.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n) => n.target.join(" ")) }));
+    > 10 |   expect(summary, `Нарушения WCAG на экране «${label}»`).toEqual([]);
+         |                                                          ^
+      11 | }
+      12 |
+      13 | const studentRoutes = [
+        at expectNoAxeViolations (D:\Tutor-rewrite-pilot\e2e\accessibility.spec.ts:10:58)
+        at D:\Tutor-rewrite-pilot\e2e\accessibility.spec.ts:39:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\accessibility-кабинет-преп-5469c-е-имеют-нарушений-WCAG-A-AA\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[3/16] e2e\accessibility.spec.ts:47:1 › основные поля управления имеют явные доступные имена
+[4/16] e2e\accessibility.spec.ts:57:1 › список достижений сохраняет иерархию заголовков
+[5/16] e2e\boss-flow.spec.ts:36:3 › Ледяной босс: доступ, попытки и награда › закрытый босс недоступен, после прохождения награда начисляется один раз
+[6/16] e2e\boss-flow.spec.ts:100:3 › Ледяной босс: доступ, попытки и награда › неудачная попытка расходует попытку, возвращает выбор и не начисляет награду
+[7/16] e2e\navigation.spec.ts:3:1 › unknown routes show a recoverable not-found page
+[8/16] e2e\performance.spec.ts:4:1 › analytics charts mount without invalid dimensions
+[9/16] e2e\responsive.spec.ts:6:1 › teacher routes do not overflow the document on supported narrow viewports
+[10/16] e2e\student-flow.spec.ts:5:3 › Сквозной сценарий ученика › профиль → карта → домашнее задание → персонаж и магазин
+[11/16] e2e\student-style.spec.ts:14:1 › ученические страницы используют единый shell и бренд
+[12/16] e2e\student-style.spec.ts:24:1 › teacher shell не получает ученические стили
+[13/16] e2e\student-style.spec.ts:30:1 › ученический shell сохраняет один и тот же сайдбар на всех маршрутах
+[14/16] e2e\student-style.spec.ts:55:1 › бренд и навигация ученика не исчезают на узком экране
+[15/16] e2e\teacher-flow.spec.ts:22:3 › Сценарий преподавателя: награды и защита от повторов › итоги урока: выбор уровня награды, начисление уроку и ДЗ, повторная выдача заблокирована
+[16/16] e2e\teacher-flow.spec.ts:84:3 › Сценарий преподавателя: награды и защита от повторов › обучающийся видит только своё расписание без кнопок начисления наград
+  1 failed
+    e2e\accessibility.spec.ts:31:1 › кабинет преподавателя и модалки не имеют нарушений WCAG A/AA ──
+  15 passed (1.5m)

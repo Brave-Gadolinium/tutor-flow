@@ -1,0 +1,7 @@
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 db:migrate
+> tsx backend/src/db/migrate.ts
+
+Applied 010_finance_participant_fk.sql
+Database migrations applied

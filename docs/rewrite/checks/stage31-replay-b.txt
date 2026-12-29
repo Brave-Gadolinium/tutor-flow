@@ -1,0 +1,1 @@
+ETL NORMALIZE REPLAY batch=0b03ed12-9064-47fa-86da-6f7e440ba03c implementedTables=2/19 stagedTables=19 studentsInserted=0 studentsReplayed=4 settingsInserted=0 settingsReplayed=1 pendingTables=17

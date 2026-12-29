@@ -1,0 +1,16 @@
+bash.exe: warning: could not find /tmp, please create!
+
+Running 10 tests using 1 worker
+
+  ok  1 [chromium] › e2e-rewrite\shell.spec.ts:6:1 › T04: оболочка преподавателя на 1440px — активный раздел, переходы, отсутствие переполнения и нарушений axe (4.8s)
+  ok  2 [chromium] › e2e-rewrite\shell.spec.ts:47:1 › T04: на 390px работает нижняя навигация и меню «Ещё» без переполнения (1.9s)
+  ok  3 [chromium] › e2e-rewrite\shell.spec.ts:89:1 › T04: на 768px планшет использует компактную оболочку без переполнения (895ms)
+  ok  4 [chromium] › e2e-rewrite\shell.spec.ts:110:1 › T04: демо-роль переключается между преподавателем и учеником без реальной авторизации (1.7s)
+  ok  5 [chromium] › e2e-rewrite\student-form.spec.ts:132:1 › F01: активный ученик сохраняется в Dexie, читается старой версией, переживает правку и перезагрузку (3.0s)
+  ok  6 [chromium] › e2e-rewrite\student-form.spec.ts:270:1 › F01: пустое имя отклоняется без записи; неактивный ученик сохраняется без профиля и находится поиском (2.1s)
+  ok  7 [chromium] › e2e-rewrite\student-form.spec.ts:327:1 › F01: демо-режим ученика не открывает преподавательскую форму (1.3s)
+  ok  8 [chromium] › e2e-rewrite\student-form.spec.ts:345:3 › F01: диалог «Тёплая бумага» без переполнения на 1440px (849ms)
+  ok  9 [chromium] › e2e-rewrite\student-form.spec.ts:345:3 › F01: диалог «Тёплая бумага» без переполнения на 768px (844ms)
+  ok 10 [chromium] › e2e-rewrite\student-form.spec.ts:345:3 › F01: диалог «Тёплая бумага» без переполнения на 390px (796ms)
+
+  10 passed (20.0s)

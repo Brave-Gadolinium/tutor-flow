@@ -1,0 +1,171 @@
+{
+  "ok": true,
+  "stage": 54,
+  "task": "T15.3/T16",
+  "scenario": "imported ETL homework attachments downloaded over HTTP by the invited owner student; ownership, roles, restart persistence, ETL replay",
+  "startedAt": "2026-12-29T10:09:54.888Z",
+  "durationMs": 189405,
+  "baseUrl": "http://127.0.0.1:3107",
+  "checks": 915,
+  "passes": 11,
+  "secretsLogged": false,
+  "secretsChecked": 22,
+  "database": {
+    "engine": "PostgreSQL",
+    "name": "tutor_flow_t16_student_download",
+    "freshSynthetic": true,
+    "snapshot": "test-data/synthetic-backup-v4-files.json",
+    "migrationsApplied": true
+  },
+  "etl": {
+    "stage": "ETL STAGE APPLIED batch=ab83addc-3fca-4bb4-93e5-da4820b691ea rows=104 tables=19 status=staged_with_warnings warnings=2 newRows=104 payloadBytes=36150",
+    "normalize": "ETL NORMALIZE APPLIED batch=ab83addc-3fca-4bb4-93e5-da4820b691ea implementedTables=19/19 stagedTables=19 studentsInserted=4 studentsReplayed=0 settingsInserted=1 settingsReplayed=0 coursesInserted=1 coursesReplayed=0 nodesInserted=7 nodesReplayed=0 assignmentsInserted=4 assignmentsReplayed=0 progressInserted=4 progressReplayed=0 rewardsInserted=8 rewardsReplayed=0 unlocksInserted=4 unlocksReplayed=0 itemsInserted=20 itemsReplayed=0 inventoryInserted=5 inventoryReplayed=0 attemptsInserted=1 attemptsReplayed=0 levelEventsInserted=1 levelEventsReplayed=0 legacyAchievementsInserted=7 legacyAchievementsReplayed=0 seriesInserted=1 seriesReplayed=0 overridesInserted=11 overridesReplayed=0 chargesInserted=7 chargesReplayed=7 paymentsInserted=7 paymentsReplayed=0 homeworkAssignmentsInserted=5 homeworkAssignmentsReplayed=0 homeworkSubmissionsInserted=6 homeworkSubmissionsReplayed=0 attendanceInserted=7 attendanceReplayed=0 profileGameUpdated=4 profileGameReplayed=0 pendingTables=0 normalizedStaleLevels=2",
+    "files": "ETL HOMEWORK FILES APPLIED batch=ab83addc-3fca-4bb4-93e5-da4820b691ea submissions=6 filesInserted=6 filesReplayed=0 filesOnDiskCreated=6",
+    "replay": {
+      "stage": "ETL STAGE REPLAY batch=ab83addc-3fca-4bb4-93e5-da4820b691ea rows=104 status=staged_with_warnings newRows=0",
+      "normalize": "ETL NORMALIZE REPLAY batch=ab83addc-3fca-4bb4-93e5-da4820b691ea implementedTables=19/19 stagedTables=19 studentsInserted=0 studentsReplayed=4 settingsInserted=0 settingsReplayed=1 coursesInserted=0 coursesReplayed=1 nodesInserted=0 nodesReplayed=7 assignmentsInserted=0 assignmentsReplayed=4 progressInserted=0 progressReplayed=4 rewardsInserted=0 rewardsReplayed=8 unlocksInserted=0 unlocksReplayed=4 itemsInserted=0 itemsReplayed=20 inventoryInserted=0 inventoryReplayed=5 attemptsInserted=0 attemptsReplayed=1 levelEventsInserted=0 levelEventsReplayed=1 legacyAchievementsInserted=0 legacyAchievementsReplayed=7 seriesInserted=0 seriesReplayed=1 overridesInserted=0 overridesReplayed=11 chargesInserted=0 chargesReplayed=14 paymentsInserted=0 paymentsReplayed=7 homeworkAssignmentsInserted=0 homeworkAssignmentsReplayed=5 homeworkSubmissionsInserted=0 homeworkSubmissionsReplayed=6 attendanceInserted=0 attendanceReplayed=7 profileGameUpdated=0 profileGameReplayed=4 pendingTables=0 normalizedStaleLevels=2",
+      "files": "ETL HOMEWORK FILES REPLAY batch=ab83addc-3fca-4bb4-93e5-da4820b691ea submissions=6 filesInserted=0 filesReplayed=6 filesOnDiskCreated=0"
+    }
+  },
+  "accounts": {
+    "teacherOwner": true,
+    "foreignTeacher": true,
+    "ownerStudentLinked": true,
+    "foreignStudentLinked": true,
+    "linkedProfiles": 2,
+    "invitationRows": 2,
+    "publicSelfRegistrationDisabled": true
+  },
+  "ownership": {
+    "ownerStudentId": "570df36c-6ca8-4874-837c-d1e8db02df39",
+    "foreignStudentId": "08b05c6c-d24a-4163-a70b-dad86a2a2067",
+    "assignmentId": "41747c21-7e4d-44a6-9e80-c57c515bb786",
+    "importedAssignmentsForOwner": 5,
+    "importedAssignmentsForForeign": 0,
+    "attachments": [
+      {
+        "id": "e4102501-214b-41ca-9fd4-f2073887e8d4",
+        "revision": 1,
+        "position": 0,
+        "name": "rev1-решение.txt",
+        "mimeType": "text/plain",
+        "sizeBytes": 45,
+        "sha256": "e5ca1a47edd051af6c9bad3f1561e066d8c3ea127d047b3c48ec58c354f93019",
+        "ownerStudent200": true,
+        "ownerTeacher200": true,
+        "afterRestart200": true,
+        "afterReplay200": true
+      },
+      {
+        "id": "3d86ad72-e089-4918-9899-e0feb14f5783",
+        "revision": 2,
+        "position": 0,
+        "name": "table.csv",
+        "mimeType": "text/csv",
+        "sizeBytes": 8,
+        "sha256": "492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470",
+        "ownerStudent200": true,
+        "ownerTeacher200": true,
+        "afterRestart200": true,
+        "afterReplay200": true
+      },
+      {
+        "id": "53def05c-f5a2-4f70-8084-df5f8598bd52",
+        "revision": 2,
+        "position": 1,
+        "name": "схема.png",
+        "mimeType": "image/png",
+        "sizeBytes": 12,
+        "sha256": "1b56b50ac4e976f488f128cabdcdffb2fc9331d6974bb9968131a415d14ade24",
+        "ownerStudent200": true,
+        "ownerTeacher200": true,
+        "afterRestart200": true,
+        "afterReplay200": true
+      },
+      {
+        "id": "6b3fd79f-752a-447e-b820-f56d7f61f187",
+        "revision": 3,
+        "position": 0,
+        "name": "table.csv",
+        "mimeType": "text/csv",
+        "sizeBytes": 8,
+        "sha256": "492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470",
+        "ownerStudent200": true,
+        "ownerTeacher200": true,
+        "afterRestart200": true,
+        "afterReplay200": true
+      },
+      {
+        "id": "a37e84ee-420b-44d2-a45d-532458353bf0",
+        "revision": 3,
+        "position": 1,
+        "name": "схема.png",
+        "mimeType": "image/png",
+        "sizeBytes": 12,
+        "sha256": "1b56b50ac4e976f488f128cabdcdffb2fc9331d6974bb9968131a415d14ade24",
+        "ownerStudent200": true,
+        "ownerTeacher200": true,
+        "afterRestart200": true,
+        "afterReplay200": true
+      },
+      {
+        "id": "4035216a-f529-421e-8343-5dcbad42c6fc",
+        "revision": 3,
+        "position": 2,
+        "name": "answer.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 26,
+        "sha256": "43d226fc8105f9b62e6fb8a4eb17a15c57ca63c3c25acf36fca3041c19a15635",
+        "ownerStudent200": true,
+        "ownerTeacher200": true,
+        "afterRestart200": true,
+        "afterReplay200": true
+      }
+    ],
+    "ownerFiles": 6
+  },
+  "security": {
+    "anonymous401": 16,
+    "foreignStudent404": 7,
+    "foreignTeacher404": 7,
+    "ownerStudentOnTeacherApi403": 8,
+    "foreignStudentOnTeacherNamespace403": 8,
+    "foreignTeacherOnStudentDownload404": 6,
+    "teacherOnStudentNamespace403": 2,
+    "foreignTeacherInvite404": 1,
+    "ownerStudentOnFinance403": 3,
+    "invalidAttachmentId404": 3,
+    "methodNotAllowed405": 2,
+    "inviteReuse400": 1
+  },
+  "invariants": {
+    "dbAttachmentRows": 6,
+    "dbSubmissionRows": 6,
+    "dbAssignmentRows": 5,
+    "diskFiles": 6,
+    "users": 4,
+    "linkedProfiles": 2,
+    "tokenHashesOnly": true,
+    "rowsUnchangedAfterReplay": true,
+    "diskFilesUnchangedAfterReplay": true,
+    "denialBodiesLeakNothing": true
+  },
+  "notes": [
+    "No product/backend code changes were required for imported-student download: existing invitation/accept-invite linking and getAttachment(student) ownership already serve the ETL snapshot correctly.",
+    "Test-tooling fix in scripts/legacy-etl-normalize.mjs: the empty-attachment-table guard is now applied only when this normalize run actually inserts submissions (insertedSubmissions>0). Files are imported by a separate step after normalize, so the previous unconditional guard made a second 'normalize --apply' fail on an already-imported target; replay is now idempotent.",
+    "Observed (not changed): a teacher hitting /api/v1/me/homework/attachments/<id>/download is resolved by getAttachment's teacher branch, so the owner teacher gets 200 for their own attachment and a foreign teacher gets 404; no cross-teacher data is exposed. Student list/detail endpoints on /me/homework still return 403 for teachers."
+  ],
+  "milestones": [
+    "DB: свежая синтетическая БД создана и мигрирована",
+    "ETL: synthetic snapshot staged, normalized (19/19) и 6 вложений перенесены в хранилище",
+    "HTTP: импортированные ученики получили аккаунты только через приглашение и одноразовый accept-invite",
+    "HTTP: ученик-владелец видит 5 импортированных ДЗ и 6 вложений в 3 ревизиях (имена, MIME, размеры, SHA-256)",
+    "HTTP: ученик-владелец скачал все 6 вложений импортированного ДЗ (байты, SHA-256, MIME, attachment, nosniff, no-store)",
+    "HTTP: преподаватель-владелец по-прежнему скачивает те же 6 файлов (teacher download не сломан)",
+    "HTTP: ownership/role-матрица — аноним 401, чужой ученик 404, чужой преподаватель 404, teacher-namespace для ученика 403, повтор приглашения 400",
+    "DB: 6 вложений согласованы с ревизиями, владельцем и файлами на диске; аккаунты/приглашения корректны",
+    "RESTART: после рестарта backend старые сессии и повторный вход отдают все 6 файлов байт-в-байт",
+    "REPLAY: повторный запуск stage/normalize/files идемпотентен, БД/файлы не изменились, скачивание работает",
+    "SECRETS: пароли, токены приглашений и cookie отсутствуют в логе и отчёте"
+  ]
+}

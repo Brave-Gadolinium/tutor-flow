@@ -1,0 +1,10 @@
+courses|2
+nodes|14
+assignments|8
+progress|8
+map|42
+staged|204
+2|2
+boss|2
+lesson|8
+practice|4

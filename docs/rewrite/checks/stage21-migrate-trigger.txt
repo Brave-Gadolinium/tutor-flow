@@ -1,0 +1,4 @@
+NOTICE:  trigger "student_achievements_no_delete" for relation "student_achievements" does not exist, skipping
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER

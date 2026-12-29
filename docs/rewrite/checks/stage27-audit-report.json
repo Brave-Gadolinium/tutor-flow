@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": 22,
+  "events": 5,
+  "appendOnly": true,
+  "secretLeak": false,
+  "limitValidation": true
+}

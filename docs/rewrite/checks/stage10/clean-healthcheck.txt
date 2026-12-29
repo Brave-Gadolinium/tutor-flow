@@ -1,0 +1,12 @@
+bash.exe: warning: could not find /tmp, please create!
+bash.exe: warning: could not find /tmp, please create!
+
+> tutor-planner@0.1.0 healthcheck:rewrite
+> node scripts/healthcheck-rewrite.mjs
+
+Проверяю http://127.0.0.1:5182/students ...
+  [OK] HTTP 200, новая оболочка и синтетический демо-набор загружены
+  [OK] синтетический ученик создан через новый диалог
+  [OK] после reload запись и один учебный профиль на месте; Dexie v4 (native IndexedDB v40), хранилищ 19
+  [OK] ошибок консоли и pageerror нет
+HEALTHCHECK OK: http://127.0.0.1:5182/

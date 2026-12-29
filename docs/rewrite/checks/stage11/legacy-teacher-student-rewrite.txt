@@ -1,0 +1,68 @@
+bash.exe: warning: could not find /tmp, please create!
+
+Running 3 tests using 1 worker
+
+[1/3] e2e\student-flow.spec.ts:5:3 › Сквозной сценарий ученика › профиль → карта → домашнее задание → персонаж и магазин
+  1) e2e\student-flow.spec.ts:5:3 › Сквозной сценарий ученика › профиль → карта → домашнее задание → персонаж и магазин 
+
+    Error: page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5182/src/shared/db/appDb.ts
+
+      74 |     await expect(page.locator(".hw-submit")).toBeDisabled();
+      75 |     await expect(page.locator(".hw-submit")).toContainText("Отправлено на проверку");
+    > 76 |     const storedAttachment = await page.evaluate(async () => {
+         |                                         ^
+      77 |       const { db } = await import("/src/shared/db/appDb.ts");
+      78 |       const submitted = await db.homeworkAssignments
+      79 |         .where("studentId")
+        at D:\Tutor-rewrite-pilot\e2e\student-flow.spec.ts:76:41
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\student-flow-Сквозной-сцен-882df-адание-→-персонаж-и-магазин\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\student-flow-Сквозной-сцен-882df-адание-→-персонаж-и-магазин\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\student-flow-Сквозной-сцен-882df-адание-→-персонаж-и-магазин\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\student-flow-Сквозной-сцен-882df-адание-→-персонаж-и-магазин\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/3] e2e\teacher-flow.spec.ts:22:3 › Сценарий преподавателя: награды и защита от повторов › итоги урока: выбор уровня награды, начисление уроку и ДЗ, повторная выдача заблокирована
+  2) e2e\teacher-flow.spec.ts:22:3 › Сценарий преподавателя: награды и защита от повторов › итоги урока: выбор уровня награды, начисление уроку и ДЗ, повторная выдача заблокирована 
+
+    Error: page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5182/src/shared/db/appDb.ts
+
+      3 |
+      4 | async function learningSnapshot(page: import("@playwright/test").Page) {
+    > 5 |   return page.evaluate(async () => {
+        |               ^
+      6 |     const { db } = await import("/src/shared/db/appDb.ts");
+      7 |     const profile = await db.studentProfiles.where("studentId").equals("showcase-artem").first();
+      8 |     const txs = await db.rewardTransactions.where("studentId").equals("showcase-artem").toArray();
+        at learningSnapshot (D:\Tutor-rewrite-pilot\e2e\teacher-flow.spec.ts:5:15)
+        at D:\Tutor-rewrite-pilot\e2e\teacher-flow.spec.ts:28:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\teacher-flow-Сценарий-преп-e2a78-торная-выдача-заблокирована\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\teacher-flow-Сценарий-преп-e2a78-торная-выдача-заблокирована\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\teacher-flow-Сценарий-преп-e2a78-торная-выдача-заблокирована\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\teacher-flow-Сценарий-преп-e2a78-торная-выдача-заблокирована\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[3/3] e2e\teacher-flow.spec.ts:84:3 › Сценарий преподавателя: награды и защита от повторов › обучающийся видит только своё расписание без кнопок начисления наград
+  2 failed
+    e2e\student-flow.spec.ts:5:3 › Сквозной сценарий ученика › профиль → карта → домашнее задание → персонаж и магазин 
+    e2e\teacher-flow.spec.ts:22:3 › Сценарий преподавателя: награды и защита от повторов › итоги урока: выбор уровня награды, начисление уроку и ДЗ, повторная выдача заблокирована 
+  1 passed (9.6s)

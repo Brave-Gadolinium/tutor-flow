@@ -1,0 +1,1 @@
+LEGACY ETL PREFLIGHT OK status=requires_reconciliation tables=19 rows=102 errors=0 warnings=2 sha256=0c38b744f079e483ee568bc082c2022ed178f5ef571dcc7f6d1058ed1ba2ad96 writes=0

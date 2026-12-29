@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "passes": 7,
+  "checks": 64,
+  "axe": 8,
+  "overflow": 8,
+  "screenshots": 4,
+  "secretsLogged": false
+}

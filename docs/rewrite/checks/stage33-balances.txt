@@ -1,0 +1,7 @@
+showcase-artem|2430|7480
+showcase-eva|540|420
+showcase-maxim|780|850
+showcase-sofia|1260|3420
+owner_mismatch|0
+author_provenance|16
+unlock_owner_mismatch|0

@@ -1,0 +1,5 @@
+Markdown files checked: 15
+Local links checked: 444; broken: 0
+Trailing whitespace lines: 0
+Missing IDs in PARITY/TASKS: F=none, C in TASKS=none
+STATE.md lines: 15

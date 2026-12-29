@@ -1,0 +1,3 @@
+PERSIST ***@example.test 20 banner-and-browser 24h
+PERSIST ***@example.test 25 browser 24h
+STAGE19 PERSISTENCE PASS after backend restart: teacher A (browser-saved 20/banner-and-browser/24h) and teacher B (25/browser/24h) survived restart
