@@ -53,7 +53,7 @@ function Brand({ caption }: { caption: string }) {
   );
 }
 
-function AuthLayout({
+export function AuthLayout({
   eyebrow,
   title,
   description,
