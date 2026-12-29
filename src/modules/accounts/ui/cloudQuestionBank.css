@@ -1,0 +1,793 @@
+/* Личный банк вопросов преподавателя (этап 58). Токены --tf-* из shared/design/tokens.css. */
+
+.tf-bank,
+.tf-qbpick {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--tf-ink);
+  font-family: var(--tf-font-body);
+}
+.tf-bank *,
+.tf-bank *::before,
+.tf-bank *::after,
+.tf-qbpick *,
+.tf-qbpick *::before,
+.tf-qbpick *::after {
+  box-sizing: border-box;
+}
+
+/* ── Страница банка ───────────────────────────────────────────────────────────────────── */
+.tf-bank .tf-page-title {
+  overflow-wrap: anywhere;
+}
+.tf-bank-head {
+  margin-bottom: 14px;
+}
+.tf-bank-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: 16px;
+  align-items: start;
+}
+.tf-bank-layout > .tf-card {
+  min-width: 0;
+  margin-bottom: 0;
+}
+.tf-bank-cardhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+}
+.tf-bank-cardhead .tf-section-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.tf-bank-hint {
+  margin: 4px 0 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tf-bank-label {
+  display: block;
+  margin: 0 0 5px;
+  padding: 0;
+  font-size: var(--tf-fs-sm);
+  font-weight: 650;
+  color: var(--tf-ink);
+}
+.tf-bank-rev {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border: 1px solid var(--tf-line-strong);
+  border-radius: var(--tf-radius-pill);
+  background: var(--tf-surface-2);
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.tf-bank-rev.is-new {
+  border-style: dashed;
+  white-space: normal;
+}
+
+/* Поиск */
+.tf-bank-search {
+  margin-top: 12px;
+}
+.tf-bank-searchrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.tf-bank-search__input {
+  flex: 1 1 220px;
+  min-width: 0;
+  width: auto;
+}
+.tf-bank-status {
+  margin: 10px 0 8px;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  overflow-wrap: anywhere;
+}
+
+/* Состояния списка */
+.tf-bank-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+  border: 1px dashed var(--tf-line-strong);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-2);
+  font-size: var(--tf-fs-sm);
+  color: var(--tf-ink-2);
+  margin: 8px 0;
+}
+.tf-bank-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 18px 16px;
+  border: 1px dashed var(--tf-line-strong);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-2);
+  margin: 8px 0;
+}
+.tf-bank-empty__title {
+  margin: 0;
+  font-family: var(--tf-font-display);
+  font-size: var(--tf-fs-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.tf-bank-empty .tf-btn {
+  margin-top: 6px;
+}
+
+/* Список карточек */
+.tf-bank-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tf-bank-item {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--tf-line);
+  border-left: 4px solid var(--tf-line-strong);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+  overflow-wrap: anywhere;
+}
+.tf-bank-item.is-editing {
+  border-color: var(--tf-accent);
+  border-left-color: var(--tf-accent);
+  background: var(--tf-surface);
+  box-shadow: 0 0 0 1px var(--tf-accent-soft-strong);
+}
+.tf-bank-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.tf-bank-item__prompt {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--tf-font-display);
+  font-size: var(--tf-fs-lg);
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tf-bank-options {
+  list-style: none;
+  counter-reset: bankopt;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tf-bank-options > li {
+  counter-increment: bankopt;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 10px 6px 8px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.45;
+  min-width: 0;
+}
+.tf-bank-options > li::before {
+  content: counter(bankopt) ".";
+  flex: 0 0 auto;
+  min-width: 18px;
+  color: var(--tf-ink-2);
+  font-weight: 650;
+}
+.tf-bank-options > li.is-correct {
+  border-color: var(--tf-ok);
+  background: var(--tf-ok-bg);
+}
+.tf-bank-option__text {
+  flex: 1 1 140px;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tf-bank-correct {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  color: var(--tf-ok);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tf-bank-explain {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--tf-line-strong);
+  background: var(--tf-surface-2);
+  border-radius: 0 var(--tf-radius-sm) var(--tf-radius-sm) 0;
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tf-bank-explain strong {
+  font-weight: 700;
+}
+.tf-bank-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tf-bank-item__editing {
+  color: var(--tf-accent-text);
+  font-size: var(--tf-fs-xs);
+  font-weight: 650;
+}
+
+/* Форма */
+.tf-bank-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+.tf-bank-form .tf-alert {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+.tf-bank-field {
+  min-width: 0;
+}
+.tf-bank-textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  line-height: 1.5;
+  font-family: inherit;
+}
+.tf-bank-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tf-bank-formoptions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tf-bank-formoption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 8px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface-2);
+  min-width: 0;
+}
+.tf-bank-formoption.is-correct {
+  border-color: var(--tf-ok);
+  background: var(--tf-ok-bg);
+}
+.tf-bank-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 4px;
+  font-size: var(--tf-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tf-bank-radio input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--tf-accent);
+  cursor: pointer;
+}
+.tf-bank-radio input:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 2px;
+}
+.tf-bank-optioninput {
+  flex: 1 1 160px;
+  min-width: 0;
+  width: auto;
+}
+.tf-bank-formoption > .tf-btn {
+  flex: 0 0 auto;
+}
+.tf-bank-formoptions__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-top: 8px;
+}
+.tf-bank-formoptions__foot .tf-bank-hint {
+  margin: 0;
+}
+.tf-bank-formfoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tf-line);
+}
+.tf-bank-formfoot__note {
+  flex: 1 1 200px;
+  margin: 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tf-bank-formfoot__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tf-bank-conflict {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Сводка ошибок валидации */
+.tf-bank-errors {
+  padding: 10px 12px;
+  border: 1px solid var(--tf-danger);
+  border-left-width: 4px;
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-danger-bg);
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+  outline: none;
+}
+.tf-bank-errors:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 2px;
+}
+.tf-bank-errors__title {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+.tf-bank-errors ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tf-bank-errors li {
+  overflow-wrap: anywhere;
+}
+
+/* ── Встроенный выбор из банка в редакторе теории ────────────────────────────────────── */
+.tf-qbpick {
+  margin: 4px 0 14px;
+  padding: 14px;
+  border: 1px solid var(--tf-line-strong);
+  border-left: 4px solid var(--tf-accent);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-2);
+  box-shadow: var(--tf-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tf-qbpick .tf-alert {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+.tf-qbpick__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tf-qbpick__eyebrow {
+  margin: 0 0 2px;
+  color: var(--tf-accent-text);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tf-qbpick__title {
+  margin: 0;
+  font-family: var(--tf-font-display);
+  font-size: var(--tf-fs-lg);
+  line-height: 1.3;
+}
+.tf-qbpick__label {
+  display: block;
+  margin: 0 0 5px;
+  font-size: var(--tf-fs-sm);
+  font-weight: 650;
+}
+.tf-qbpick__searchrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tf-qbpick__input {
+  flex: 1 1 200px;
+  min-width: 0;
+  width: auto;
+}
+.tf-qbpick__status {
+  margin: 0;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-sm);
+  overflow-wrap: anywhere;
+}
+.tf-qbpick__loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px dashed var(--tf-line-strong);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+  font-size: var(--tf-fs-sm);
+  color: var(--tf-ink-2);
+}
+.tf-qbpick__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px;
+  border: 1px dashed var(--tf-line-strong);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+  color: var(--tf-ink-2);
+}
+.tf-qbpick__empty p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.tf-qbpick__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+.tf-qbpick__card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+  overflow-wrap: anywhere;
+}
+.tf-qbpick__cardhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.tf-qbpick__prompt {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--tf-font-display);
+  font-size: var(--tf-fs-md);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tf-qbpick__rev {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border: 1px solid var(--tf-line-strong);
+  border-radius: var(--tf-radius-pill);
+  background: var(--tf-surface-2);
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.tf-qbpick__options {
+  list-style: none;
+  counter-reset: pickopt;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tf-qbpick__options > li {
+  counter-increment: pickopt;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface-2);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.45;
+  min-width: 0;
+}
+.tf-qbpick__options > li::before {
+  content: counter(pickopt) ".";
+  flex: 0 0 auto;
+  min-width: 16px;
+  color: var(--tf-ink-2);
+  font-weight: 650;
+}
+.tf-qbpick__options > li.is-correct {
+  border-color: var(--tf-ok);
+  background: var(--tf-ok-bg);
+}
+.tf-qbpick__optiontext {
+  flex: 1 1 140px;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tf-qbpick__correct {
+  flex: 0 0 auto;
+  color: var(--tf-ok);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tf-qbpick__explain {
+  margin: 8px 0 0;
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+  color: var(--tf-ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tf-qbpick__explain strong {
+  color: var(--tf-ink);
+  font-weight: 700;
+}
+.tf-qbpick__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tf-qbpick__full {
+  color: var(--tf-warn);
+  font-size: var(--tf-fs-xs);
+  font-weight: 650;
+}
+
+/* ── Черновик вопроса из банка в редакторе теории ─────────────────────────────────────── */
+.tf-theory-ed-bankactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+.tf-theory-ed-bankpreview {
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--tf-accent);
+  border-left: 4px solid var(--tf-accent);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-accent-soft);
+  overflow-wrap: anywhere;
+}
+.tf-theory-ed-bankpreview__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  color: var(--tf-accent-text);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.tf-theory-ed-bankpreview__warn {
+  margin: 0 0 10px;
+  color: var(--tf-ink);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+}
+.tf-theory-ed-bankpreview__label {
+  margin: 10px 0 4px;
+  color: var(--tf-ink-2);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.tf-theory-ed-bankpreview__prompt {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+  font-family: var(--tf-font-display);
+  font-size: var(--tf-fs-md);
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.tf-theory-ed-bankpreview__options {
+  list-style: none;
+  counter-reset: edbankopt;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tf-theory-ed-bankpreview__options > li {
+  counter-increment: edbankopt;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.45;
+  min-width: 0;
+}
+.tf-theory-ed-bankpreview__options > li::before {
+  content: counter(edbankopt) ".";
+  flex: 0 0 auto;
+  min-width: 18px;
+  color: var(--tf-ink-2);
+  font-weight: 650;
+}
+.tf-theory-ed-bankpreview__options > li.is-correct {
+  border-color: var(--tf-ok);
+  background: var(--tf-ok-bg);
+}
+.tf-theory-ed-bankpreview__optiontext {
+  flex: 1 1 140px;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tf-theory-ed-bankpreview__correct {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  color: var(--tf-ok);
+  font-size: var(--tf-fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tf-theory-ed-bankpreview__explain {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+  font-size: var(--tf-fs-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.tf-theory-ed-bankpreview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+@media (max-width: 560px) {
+  .tf-theory-ed-bankactions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .tf-theory-ed-bankpreview {
+    padding: 10px;
+  }
+  .tf-theory-ed-bankpreview__actions .tf-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (max-width: 1100px) {
+  .tf-bank-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .tf-bank-layout {
+    gap: 12px;
+  }
+  .tf-bank-searchrow .tf-btn {
+    flex: 1 1 120px;
+    justify-content: center;
+  }
+  .tf-bank-search__input {
+    flex-basis: 100%;
+  }
+  .tf-bank-formoption {
+    padding: 8px 6px;
+  }
+  .tf-bank-formfoot__actions {
+    width: 100%;
+  }
+  .tf-bank-formfoot__actions .tf-btn {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
+  .tf-qbpick {
+    padding: 12px 10px;
+  }
+  .tf-qbpick__searchrow .tf-btn {
+    flex: 1 1 110px;
+    justify-content: center;
+  }
+  .tf-qbpick__input {
+    flex-basis: 100%;
+  }
+}
