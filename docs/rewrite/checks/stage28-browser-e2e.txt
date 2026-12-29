@@ -1,3 +1,0 @@
-PASS 1
-PASS 2
-STAGE28 AUDIT BROWSER PASSED passes=2 checks=16 axe=4 overflow=4 screenshots=2 secretsLogged=false

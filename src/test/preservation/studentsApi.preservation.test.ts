@@ -65,6 +65,7 @@ const teacherA: AuthUser = { id: "teacher-a", role: "teacher" };
 const teacherB: AuthUser = { id: "teacher-b", role: "teacher" };
 const studentUser: AuthUser = { id: "student-a", role: "student" };
 const admin: AuthUser = { id: "admin-1", role: "admin" };
+const studentUuid = "11111111-1111-4111-8111-111111111111";
 
 describe("F27/C07: контракт students API с подменённым pool", () => {
   it("отклоняет отсутствие сессии, ученика и создание ученика администратором до запроса к БД", async () => {
@@ -120,8 +121,10 @@ describe("F27/C07: контракт students API с подменённым pool"
     expect(queries).toHaveLength(2);
     expect(queries[0].text).toContain("teacher_id = $1");
     expect(queries[0].params).toEqual([teacherA.id]);
-    expect(queries[1].text).toContain("teacher_id = $3");
-    expect(queries[1].params).toEqual([10, 0, teacherA.id]);
+    // T06: параметры поиска и активности идут первыми, затем teacher_id и только потом LIMIT/OFFSET.
+    expect(queries[1].text).toContain("teacher_id = $1");
+    expect(queries[1].text).toContain("LIMIT $2 OFFSET $3");
+    expect(queries[1].params).toEqual([teacherA.id, 10, 0]);
     expect(raw.statusCode).toBe(200);
     expect(raw.getHeader("content-type")).toContain("application/json");
     expect(raw.getHeader("cache-control")).toBe("no-store");
@@ -138,7 +141,7 @@ describe("F27/C07: контракт students API с подменённым pool"
 
     await expect(
       handleStudentRequest(
-        makeRequest("GET", "/api/v1/students/student-a"),
+        makeRequest("GET", `/api/v1/students/${studentUuid}`),
         response,
         pool,
         teacherB,
@@ -148,29 +151,38 @@ describe("F27/C07: контракт students API с подменённым pool"
 
     expect(queries).toHaveLength(1);
     expect(queries[0].text).toContain("WHERE id = $1 AND teacher_id = $2");
-    expect(queries[0].params).toEqual(["student-a", teacherB.id]);
+    expect(queries[0].params).toEqual([studentUuid, teacherB.id]);
     expect(raw.payload).toBe("");
   });
 
   it("даёт администратору чтение без ownership-фильтра, но проверяет и нормализует POST преподавателя", async () => {
     const adminRow = { id: "student-a", name: "Синтетический ученик A", is_active: true };
-    const adminPool = makePool([[adminRow]]);
+    const adminPool = makePool([[adminRow], []]);
     const adminResponse = makeResponse();
 
     await expect(
       handleStudentRequest(
-        makeRequest("GET", "/api/v1/students/student-a"),
+        makeRequest("GET", `/api/v1/students/${studentUuid}`),
         adminResponse.response,
         adminPool.pool,
         admin,
         "req-admin-get",
       ),
     ).resolves.toBe(true);
-    expect(adminPool.queries).toHaveLength(1);
+    // T06: карточка читает профиль, затем занятия из нового серверного расписания:
+    // явные занятия, шаблоны серий и список переопределённых экземпляров. Плоской таблицы lessons здесь больше нет.
+    expect(adminPool.queries).toHaveLength(4);
     expect(adminPool.queries[0].text).not.toContain("teacher_id");
-    expect(adminPool.queries[0].params).toEqual(["student-a"]);
+    expect(adminPool.queries[0].params).toEqual([studentUuid]);
+    expect(adminPool.queries[1].text).toContain("o.teacher_id = $1");
+    expect(adminPool.queries[1].text).not.toContain("student_id = $1");
+    expect(adminPool.queries[1].params.slice(0, 1)).toEqual([admin.id]);
+    expect(adminPool.queries[2].text).toContain("FROM lesson_series WHERE teacher_id = $1");
+    expect(adminPool.queries[2].params).toEqual([admin.id]);
+    expect(adminPool.queries[3].text).toContain("schedule_occurrences WHERE teacher_id = $1 AND series_id IS NOT NULL");
+    expect(adminPool.queries[3].params).toEqual([admin.id]);
     expect(adminResponse.raw.statusCode).toBe(200);
-    expect(JSON.parse(adminResponse.raw.payload)).toEqual({ student: adminRow });
+    expect(JSON.parse(adminResponse.raw.payload)).toEqual({ student: adminRow, lessons: [] });
 
     const invalidPool = makePool([]);
     await expect(
@@ -189,6 +201,7 @@ describe("F27/C07: контракт students API с подменённым pool"
       name: "Иван Синтетический",
       contacts: "",
       notes: "",
+      default_hourly_rate: 1500,
       is_active: true,
     };
     const createPool = makePool([[createdRow]]);
@@ -212,6 +225,7 @@ describe("F27/C07: контракт students API с подменённым pool"
       "Иван Синтетический",
       "",
       "",
+      1500,
     ]);
     expect(createResponse.raw.statusCode).toBe(201);
     expect(JSON.parse(createResponse.raw.payload)).toEqual({ student: createdRow });

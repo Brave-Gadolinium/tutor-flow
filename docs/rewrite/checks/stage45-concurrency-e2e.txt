@@ -1,1 +1,0 @@
-STAGE45 CONCURRENCY PASSED assertions=32 rewardRequests=6 awardsTotalRows=1 purchaseFits=item_badge_star submitRequests=5 submissions=1 reviewRequests=4 homeworkRewardRows=1 note=local-synthetic-not-SLA

@@ -1,6 +1,0 @@
-items|40|20|30|1500
-inventory|10|6|30|90
-catalog_price_mismatch|0
-equipped_slot_dupes|0
-teachers_items|edd926c0-5d76-4475-9eb1-6425a8e088af|20
-teachers_items|395671ed-6936-49fb-b9d1-d94d4c4f8ed2|20

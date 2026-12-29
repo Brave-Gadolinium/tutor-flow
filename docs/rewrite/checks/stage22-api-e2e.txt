@@ -1,2 +1,0 @@
-PASS Подготовка: преподаватели A/B, связанный и чужой ученики, назначенный курс
-STAGE22 HOMEWORK API PASSED assertions=102; assignment=d57c52dd-d515-496a-8296-fb28bc5ebb34; attachment=50f6e3e7-b017-4016-aa50-918db391f704; revision=3

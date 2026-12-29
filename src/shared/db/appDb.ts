@@ -22,7 +22,7 @@ import type { AppSettings } from "../../entities/settings/model";
 import { defaultSettings } from "../../entities/settings/model";
 import type { Student } from "../../entities/student/model";
 
-class TutorPlannerDb extends Dexie {
+export class TutorPlannerDb extends Dexie {
   students!: Table<Student, string>;
   recurringLessons!: Table<RecurringLesson, string>;
   lessonOverrides!: Table<LessonOverride, string>;
@@ -43,8 +43,8 @@ class TutorPlannerDb extends Dexie {
   bossAttempts!: Table<BossAttempt, string>;
   levelUpEvents!: Table<LevelUpEvent, string>;
 
-  constructor() {
-    super("tutor-flow-db");
+  constructor(name = "tutor-flow-db") {
+    super(name);
 
     this.version(1).stores({
       students: "id, name, isActive, createdAt",
@@ -144,7 +144,12 @@ class TutorPlannerDb extends Dexie {
   }
 }
 
-export const db = new TutorPlannerDb();
+/** Отдельное имя БД нужно для изолированных тестов; рабочая схема остаётся прежней. */
+export function createTutorDb(name = "tutor-flow-db") {
+  return new TutorPlannerDb(name);
+}
+
+export const db = createTutorDb();
 
 export async function ensureAppSettings() {
   const existing = await db.settings.get("app");

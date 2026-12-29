@@ -1,1 +1,0 @@
-STAGE21 REWARDS INTEGRITY PASS assertions=10; appendOnlyLedger=true; protectedAchievements=true; attendanceFK=true

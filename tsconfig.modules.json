@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "jsx": "react-jsx",
+    "types": [
+      "vite/client"
+    ]
+  },
+  "include": [
+    "src/test/setup.ts",
+    "src/main.tsx",
+    "src/shared/kernel/result.ts",
+    "src/shared/design/**/*.ts",
+    "src/shared/design/**/*.tsx",
+    "src/modules/students/domain/**/*.ts",
+    "src/modules/students/application/**/*.ts",
+    "src/modules/students/adapters/**/*.ts",
+    "src/modules/students/ui/**/*.ts",
+    "src/modules/students/ui/**/*.tsx",
+    "src/app/config/rewriteFlags.ts",
+    "src/app/composition/studentUseCases.ts",
+    "src/app/layout/teacherNav.ts",
+    "src/app/layout/teacherNav.test.ts",
+    "src/app/layout/TeacherPaperShell.tsx",
+    "src/app/layout/TeacherPaperShell.test.tsx",
+    "src/app/layout/StudentPaperShell.tsx",
+    "src/app/composition/studentDirectory.ts",
+    "src/app/composition/studentProfile.ts",
+    "src/app/layout/AppShell.tsx"
+  ]
+}

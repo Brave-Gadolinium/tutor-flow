@@ -1,9 +1,0 @@
-bad_prereq_refs|0
-bad_progress_refs|0
-bad_assignment_owner|0
-courses_with_7_nodes|2
-progress_completed|6
-progress_in_progress|2
-boss_config_with_topics|2
-Математика. 7 класс|t|125
-Математика. 7 класс|t|125

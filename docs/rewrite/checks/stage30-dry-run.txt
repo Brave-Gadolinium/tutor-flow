@@ -1,1 +1,0 @@
-ETL STAGE DRY-RUN OK rows=102 tables=19 status=requires_reconciliation writes=0

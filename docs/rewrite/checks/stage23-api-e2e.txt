@@ -1,1 +1,0 @@
-STAGE23 BOSS SHOP API PASSED assertions=164; attempts=1; finalCoins=120; finalXp=115; inventory=3

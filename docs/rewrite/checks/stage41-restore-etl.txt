@@ -1,1 +1,0 @@
-SERVER RESTORE VERIFIED tables=42 rows=682 files=18 checksumsVerified=true

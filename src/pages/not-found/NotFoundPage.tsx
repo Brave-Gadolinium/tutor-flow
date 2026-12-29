@@ -14,9 +14,10 @@ export function NotFoundPage() {
             ? "Проверьте адрес или вернитесь на главный экран Tutor Flow."
             : "Попробуйте вернуться на главный экран и повторить действие."}
         </p>
-        <Link className="button" to="/">
-          На главную
-        </Link>
+        <div className="button-row">
+          {!isMissingRoute ? <button className="button" type="button" onClick={() => window.location.reload()}>Повторить</button> : null}
+          <Link className="button" to="/">На главную</Link>
+        </div>
       </div>
     </main>
   );

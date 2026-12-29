@@ -1,1 +1,0 @@
-SERVER BACKUP OK tables=36 rows=45 files=18 manifestSha256=d9432bf34b2e35230fec4b392399e041617d0d9bb960ac6bcd73ab54a00952d8

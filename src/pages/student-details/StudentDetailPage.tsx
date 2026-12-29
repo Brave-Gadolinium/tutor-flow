@@ -16,8 +16,14 @@ import { getStudentOccurrences } from "../../shared/services/scheduleService";
 import { EmptyState, PanelCard, StatusTag } from "../../shared/ui/components";
 import { useUiStore } from "../../app/stores/uiStore";
 import { defaultSettings } from "../../entities/settings/model";
+import { isRewriteShellEnabled } from "../../app/config/rewriteFlags";
+import { StudentDirectoryCardPage } from "../../modules/students/ui/StudentDirectoryPages";
 
 export function StudentDetailPage() {
+  return isRewriteShellEnabled() ? <StudentDirectoryCardPage /> : <LegacyStudentDetailPage />;
+}
+
+function LegacyStudentDetailPage() {
   const { studentId } = useParams();
   const student = useLiveQuery(
     async () => (studentId ? await db.students.get(studentId) : undefined),

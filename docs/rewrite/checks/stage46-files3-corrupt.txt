@@ -1,1 +1,0 @@
-ETL HOMEWORK FILES FAILED: вложение showcase-hw-algorithms-rev3#0: файл отсутствует в хранилище; автоматическое восстановление не выполняется

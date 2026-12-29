@@ -1,2 +1,0 @@
-bash.exe: warning: could not find /tmp, please create!
-Teacher account created: stage41.teacher.a@example.test (f34a27b9-d1cc-4acf-a105-76415dd74a92)

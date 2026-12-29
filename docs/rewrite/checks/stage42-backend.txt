@@ -1,6 +1,0 @@
-bash.exe: warning: could not find /tmp, please create!
-
-> tutor-planner@0.1.0 backend:start
-> tsx backend/src/server.ts
-
-Tutor Flow API listening on 3104

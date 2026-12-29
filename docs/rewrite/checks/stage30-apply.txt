@@ -1,1 +1,0 @@
-ETL STAGE APPLIED batch=ca97cc83-595a-4c62-9bf5-68a51856f794 rows=102 tables=19 status=staged_with_warnings warnings=2 newRows=102 payloadBytes=34388

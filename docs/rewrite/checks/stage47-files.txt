@@ -1,1 +1,0 @@
-ETL HOMEWORK FILES APPLIED batch=f5bd9f03-4566-42e6-a2db-625514225e4a submissions=6 filesInserted=6 filesReplayed=0 filesOnDiskCreated=6

@@ -4,13 +4,16 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../shared/db/appDb";
 import { ensureAppData } from "../../shared/db/bootstrap";
 import { ensureShowcaseSeed } from "../../shared/db/showcaseSeed";
-import { StudentShell } from "./GameShell";
+import { GameShell, StudentShell } from "./GameShell";
 import { resolveShellKind } from "./shellModel";
 import { formatDateOnly, formatDateTime } from "../../shared/lib/date";
 import { formatStudentCount } from "../../shared/lib/gameFormat";
 import { SidebarLink } from "../../shared/ui/components";
 import { ReminderProvider } from "../providers/ReminderProvider";
 import { useUiStore } from "../stores/uiStore";
+import { isRewriteShellEnabled, isRewriteStudentFormEnabled } from "../config/rewriteFlags";
+import { TeacherPaperShell } from "./TeacherPaperShell";
+import { StudentPaperShell } from "./StudentPaperShell";
 import { RewardToastStack } from "../../features/learning/RewardToast";
 import { defaultSettings } from "../../entities/settings/model";
 import {
@@ -33,6 +36,13 @@ const StudentFormModal = lazy(() =>
     default: module.StudentFormModal,
   })),
 );
+const RewriteStudentFormDialog = lazy(() =>
+  import("../../modules/students/ui/StudentFormDialog").then((module) => ({
+    default: module.StudentFormDialog,
+  })),
+);
+const rewriteStudentFormEnabled = isRewriteStudentFormEnabled();
+const rewriteShellEnabled = isRewriteShellEnabled();
 
 const pageMeta: Record<string, { title: string; subtitle: string }> = {
   "/": {
@@ -100,6 +110,18 @@ function resolvePageMeta(pathname: string): { title: string; subtitle: string } 
   };
 }
 
+
+function resolvePageSection(pathname: string): string {
+  if (pathname === "/") return "Рабочий стол";
+  if (pathname === "/calendar" || pathname === "/lessons") return "Расписание";
+  if (pathname === "/teacher/courses" || pathname.startsWith("/teacher/courses/")) return "Обучение";
+  if (pathname === "/analytics") return "Доходы";
+  if (pathname === "/settings") return "Сервис";
+  if (pathname.startsWith("/students") || pathname.startsWith("/teacher/students/")) return "Ученики";
+  if (pathname.startsWith("/student")) return "Обучение";
+  return "Tutor Flow";
+}
+
 export function AppShell() {
   const location = useLocation();
   const students = useLiveQuery(() => db.students.toArray(), []);
@@ -119,9 +141,15 @@ export function AppShell() {
   const openStudentModal = useUiStore((state) => state.openStudentModal);
   const openLessonModal = useUiStore((state) => state.openLessonModal);
   const openOccurrenceModal = useUiStore((state) => state.openOccurrenceModal);
+  const setLearningRole = useUiStore((state) => state.setLearningRole);
 
   useEffect(() => {
-    void ensureAppData().then(() => ensureShowcaseSeed());
+    // В новой базе showcase создаётся после стартового bootstrap, поэтому
+    // повторяем идемпотентный bootstrap: backfill оплат должен увидеть seed,
+    // иначе первый экран показывал бы «Оплачено 0» при уже оплаченных уроках.
+    void ensureAppData()
+      .then(() => ensureShowcaseSeed())
+      .then(() => ensureAppData());
   }, []);
 
   const resolvedSettings = settings ?? defaultSettings;
@@ -136,7 +164,23 @@ export function AppShell() {
 
   const shellKind = resolveShellKind(location.pathname, learningRole);
   if (shellKind === "student") {
+    if (rewriteShellEnabled && location.pathname === "/student") {
+      return <StudentPaperShell />;
+    }
     return <StudentShell />;
+  }
+
+  // Новый бумажный профиль F13 доступен и при демо-роли преподавателя:
+  // страница сама содержит переключатель демо-ученика, но не права доступа.
+  if (rewriteShellEnabled && location.pathname === "/student") {
+    return <StudentPaperShell />;
+  }
+
+  // `/lessons` преподавателя пока использует игровую тёмную оболочку: её
+  // контраст и сетка рассчитаны на неё. В бумажную оболочку маршрут попадёт
+  // вместе с переносом страницы уроков, отдельным модулем и проверками.
+  if (rewriteShellEnabled && location.pathname === "/lessons") {
+    return <GameShell />;
   }
 
   // Ученический демо-режим не должен открывать кабинет преподавателя.
@@ -150,6 +194,85 @@ export function AppShell() {
 
   const shouldRenderBannerStack =
     (!isStudentMode && pendingSelfEmploymentLessons.length > 0) || reminderBanners.length > 0;
+
+  const bannerStack = shouldRenderBannerStack ? (
+    <section className="banner-stack">
+              {!isStudentMode && pendingSelfEmploymentLessons.length ? (
+                <div className="banner banner-warning">
+                  <div style={{ flex: 1 }}>
+                    <strong>Не все проведенные уроки внесены в Самозанятость</strong>
+                    <div className="section-copy">
+                      Отметьте их галочкой в карточке урока.
+                    </div>
+                    <div className="banner-link-list">
+                      {pendingSelfEmploymentBannerState.visibleLessons.map(({ lesson, participantNames }) => (
+                        <button
+                          type="button"
+                          key={lesson.id}
+                          className="banner-link"
+                          onClick={() => openOccurrenceModal(lesson)}
+                        >
+                          <strong>{lesson.title}</strong>
+                          <span>
+                            {formatDateTime(lesson.startsAt, resolvedSettings.timeFormat)}
+                            {participantNames.length ? ` · ${participantNames.join(", ")}` : ""}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                    {pendingSelfEmploymentBannerState.hiddenCount ? (
+                      <div className="section-copy">
+                        И еще {pendingSelfEmploymentBannerState.hiddenCount}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+
+              {reminderBanners.map((banner) => (
+                <div className="banner" key={banner.id}>
+                  <div>
+                    <strong>{banner.title}</strong>
+                    <div className="section-copy">{banner.description}</div>
+                  </div>
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() => dismissReminderBanner(banner.id)}
+                  >
+                    Скрыть
+                  </button>
+                </div>
+              ))}
+            </section>
+  ) : null;
+
+  if (rewriteShellEnabled && !isStudentMode) {
+    return (
+      <>
+        <TeacherPaperShell
+          meta={meta}
+          section={resolvePageSection(location.pathname)}
+          role={learningRole}
+          onRoleChange={setLearningRole}
+          studentCount={students?.length ?? 0}
+          onNewStudent={() => openStudentModal()}
+          onNewLesson={() => openLessonModal({ defaultKind: "one-off" })}
+          hidePageActions={location.pathname.startsWith("/students/")}
+          banners={bannerStack}
+        >
+          <Outlet />
+        </TeacherPaperShell>
+        <ReminderProvider />
+        <Suspense fallback={null}>
+          {rewriteStudentFormEnabled ? <RewriteStudentFormDialog /> : <StudentFormModal />}
+          <LessonFormModal />
+          <LessonOccurrenceModal />
+        </Suspense>
+        <RewardToastStack />
+      </>
+    );
+  }
 
   return (
     <div className="page-shell" data-shell="teacher">
@@ -273,64 +396,14 @@ export function AppShell() {
             )}
           </section>
 
-          {shouldRenderBannerStack ? (
-            <section className="banner-stack">
-              {!isStudentMode && pendingSelfEmploymentLessons.length ? (
-                <div className="banner banner-warning">
-                  <div style={{ flex: 1 }}>
-                    <strong>Не все проведенные уроки внесены в Самозанятость</strong>
-                    <div className="section-copy">
-                      Отметьте их галочкой в карточке урока.
-                    </div>
-                    <div className="banner-link-list">
-                      {pendingSelfEmploymentBannerState.visibleLessons.map(({ lesson, participantNames }) => (
-                        <button
-                          type="button"
-                          key={lesson.id}
-                          className="banner-link"
-                          onClick={() => openOccurrenceModal(lesson)}
-                        >
-                          <strong>{lesson.title}</strong>
-                          <span>
-                            {formatDateTime(lesson.startsAt, resolvedSettings.timeFormat)}
-                            {participantNames.length ? ` · ${participantNames.join(", ")}` : ""}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                    {pendingSelfEmploymentBannerState.hiddenCount ? (
-                      <div className="section-copy">
-                        И еще {pendingSelfEmploymentBannerState.hiddenCount}
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-              ) : null}
-
-              {reminderBanners.map((banner) => (
-                <div className="banner" key={banner.id}>
-                  <div>
-                    <strong>{banner.title}</strong>
-                    <div className="section-copy">{banner.description}</div>
-                  </div>
-                  <button
-                    type="button"
-                    className="ghost-button"
-                    onClick={() => dismissReminderBanner(banner.id)}
-                  >
-                    Скрыть
-                  </button>
-                </div>
-              ))}
-            </section>
-          ) : null}
+          {bannerStack}
 
           <Outlet />
         </main>
       </div>
 
       <Suspense fallback={null}>
-        <StudentFormModal />
+        {rewriteStudentFormEnabled ? <RewriteStudentFormDialog /> : <StudentFormModal />}
         <LessonFormModal />
         <LessonOccurrenceModal />
       </Suspense>

@@ -1,6 +1,0 @@
-attempts|2|2|2
-levels|2|2|2
-bad_attempt_links|0
-bad_level_links|0
-map_total|120
-staged|204

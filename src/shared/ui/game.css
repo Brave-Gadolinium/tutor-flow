@@ -1046,6 +1046,7 @@ body:has(.game-shell) {
 }
 .reward-submit:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
 .reward-submit:disabled { filter: saturate(0.55) brightness(0.76); cursor: default; }
+.reward-availability-note { max-width: 34em; margin: 0.7em auto 0; text-align: center; font-size: 0.78em; line-height: 1.35; color: #ffe2ad; }
 .reward-submit__spark { position: absolute; top: 0.55em; font-style: normal; color: #ffe18a; text-shadow: 0 0 0.45em #ffd05a; }
 .reward-submit__spark--l { left: -1.7em; }
 .reward-submit__spark--r { right: -1.7em; }

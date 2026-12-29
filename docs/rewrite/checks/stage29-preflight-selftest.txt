@@ -1,1 +1,0 @@
-STAGE29 ETL PREFLIGHT SELF-TEST PASS cases=17 tables=19 rows=102 writes=0

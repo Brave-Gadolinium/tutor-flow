@@ -1,7 +1,0 @@
-bash.exe: warning: could not find /tmp, please create!
-
-> tutor-planner@0.1.0 db:migrate
-> tsx backend/src/db/migrate.ts
-
-Applied 018_etl_id_map.sql
-Database migrations applied

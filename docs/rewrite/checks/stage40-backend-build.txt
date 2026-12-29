@@ -1,4 +1,0 @@
-
-> tutor-planner@0.1.0 backend:build
-> tsc -p backend/tsconfig.json
-

@@ -1,2 +1,0 @@
-ERROR:  ETL staging is append-only
-สฮอาลสัา:  PL/pgSQL function etl_staging_append_only() line 3 at RAISE
