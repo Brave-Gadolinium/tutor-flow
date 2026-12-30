@@ -242,3 +242,28 @@
 .tf-student-adventure .tf-shop-cards { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); align-items: start; }
 .tf-student-adventure input[type="file"] { color: var(--tf-ad-ink); font: inherit; font-size: 13px; }
 .tf-student-adventure input[type="file"]::file-selector-button { margin-right: 10px; padding: 6px 12px; border: 2px solid var(--tf-ad-ink); border-radius: 9px; background: var(--tf-ad-yellow); color: var(--tf-ad-ink); font: inherit; font-weight: 800; cursor: pointer; }
+/* Слои образа: фон, спрайт, рамка, значок и аксессуар рисуются отдельными элементами. */
+.tf-adventure-avatar-art { display: inline-grid; grid-template-areas: "art"; place-items: end center; padding: 2px; box-sizing: border-box; overflow: visible; }
+.tf-adventure-avatar-art__sprite { grid-area: art; position: relative; z-index: 2; display: inline-flex; align-items: flex-end; justify-content: center; }
+.tf-adventure-avatar-layer--background { position: absolute; inset: 0; z-index: 0; border-radius: 8px; background: linear-gradient(180deg, #8fdcff 0%, #c8f1ff 52%, #7ccc6a 52%, #3f9d68 100%); }
+.tf-adventure-avatar-layer--background::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background-image: radial-gradient(circle, #fffde5 1.2px, transparent 1.6px), radial-gradient(circle, #fffde5 1px, transparent 1.5px); background-size: 19px 17px, 23px 21px; background-position: 4px 5px, 11px 9px; opacity: .7; }
+.tf-adventure-avatar-layer--background[data-code*="night"], .tf-adventure-avatar-layer--background[data-code*="star"] { background: linear-gradient(180deg, #1f2352 0%, #3d3f88 60%, #5b4b9a 100%); }
+.tf-adventure-avatar-layer--background[data-code*="sun"]::before, .tf-adventure-avatar-layer--background[data-code*="gold"]::before { opacity: .9; }
+.tf-adventure-avatar-layer--frame { position: absolute; inset: 0; z-index: 3; border: 3px solid var(--tf-avatar-frame, #ffd344); border-radius: 9px; box-shadow: 0 0 0 1.5px #221f31; pointer-events: none; --tf-avatar-frame: #ffd344; }
+.tf-adventure-avatar-layer--frame[data-code*="silver"] { --tf-avatar-frame: #d7e0f0; }
+.tf-adventure-avatar-layer--frame[data-code*="amethyst"], .tf-adventure-avatar-layer--frame[data-code*="purple"] { --tf-avatar-frame: #b58cff; }
+.tf-adventure-avatar-layer--frame[data-code*="emerald"], .tf-adventure-avatar-layer--frame[data-code*="green"] { --tf-avatar-frame: #6fe08a; }
+.tf-adventure-avatar-layer--frame i { position: absolute; width: 7px; height: 7px; background: var(--tf-avatar-frame); border: 1.5px solid #221f31; border-radius: 2px; }
+.tf-adventure-avatar-layer--frame i:nth-child(1) { top: -4px; left: -4px; }
+.tf-adventure-avatar-layer--frame i:nth-child(2) { top: -4px; right: -4px; }
+.tf-adventure-avatar-layer--frame i:nth-child(3) { bottom: -4px; left: -4px; }
+.tf-adventure-avatar-layer--frame i:nth-child(4) { bottom: -4px; right: -4px; }
+.tf-student-adventure .tf-shop-hero__avatar { width: 116px; height: 116px; flex: 0 0 116px; display: grid; place-items: center; border-radius: 20px; border: 2px solid var(--tf-ad-ink); background: #fffef9; box-shadow: 3px 4px 0 var(--tf-ad-ink); font-size: inherit; }
+.tf-student-adventure .tf-shop-hero__avatar .tf-adventure-avatar-art { width: 100%; height: 100%; padding: 8px; border: 0; border-radius: 16px; background: transparent; box-shadow: none; }
+.tf-student-adventure .tf-shop-hero__avatar .tf-adventure-pixel { width: 76px; height: 76px; }
+.tf-student-adventure .tf-shop-hero__avatar .tf-adventure-avatar-art__fox { width: 34px; height: 34px; margin-left: -12px; }
+.tf-student-adventure .tf-shop-layers { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.tf-student-adventure .tf-shop-layers li { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 9px; border: 1.5px solid var(--tf-ad-ink); border-radius: 9px; background: rgba(255,254,249,.85); }
+.tf-student-adventure .tf-shop-layers li small { color: #6a5f86; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.tf-student-adventure .tf-shop-layers li strong { color: var(--tf-ad-ink); font-size: 12px; font-weight: 800; }
+.tf-student-adventure .tf-shop-layers li.is-preview { background: var(--tf-ad-yellow); box-shadow: 2px 2px 0 var(--tf-ad-ink); }

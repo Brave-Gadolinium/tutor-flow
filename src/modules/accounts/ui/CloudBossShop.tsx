@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { Alert, Button, Card, Spinner, StateMessage } from "../../../shared/design";
 import { cloudApi, cloudErrorMessage, type CloudBossList, type CloudBossResult, type CloudInventoryEntry, type CloudMyBoss, type CloudMyShop, type CloudRewardBalance, type CloudShopItem, type CloudShopSlot, type CloudStudent } from "../api/client";
 import { CloudGate, useCloudSession } from "./CloudWorkspace";
-import { StudentPixelArt } from "./StudentPixelArt";
+import { StudentAvatarArt, StudentPixelArt } from "./StudentPixelArt";
 import "./cloudBossShop.css";
 
 const uid = () => crypto.randomUUID();
@@ -154,9 +154,16 @@ function TeacherBossShop() {
 function Hero({ shop, preview }: { shop: CloudMyShop; preview: CloudShopItem | null }) {
   const get = (slot: CloudShopSlot) => preview?.slot === slot ? preview : shop.equipped.find(e => e.item.slot === slot)?.item;
   const avatar = get("avatar"), frame = get("frame"), background = get("background"), badge = get("badge"), accessory = get("accessory");
+  const composed: CloudInventoryEntry[] = preview
+    ? [...shop.equipped.filter(entry => entry.item.slot !== preview.slot), { item: preview, equipped: false, purchasedAt: "", pricePaidCoins: 0 }]
+    : shop.equipped;
+  const layers = ([["avatar", avatar], ["background", background], ["frame", frame], ["badge", badge], ["accessory", accessory]] as const).filter(entry => entry[1]);
   return <div className={`tf-shop-hero${background ? " has-background" : ""}`} data-testid="hero-card">
-    <div className={`tf-shop-hero__avatar tf-adventure-hero-preview${frame ? " has-frame" : ""}`}><StudentPixelArt name={avatar?.code === "avatar_fox" ? "fox" : "hero"} />{badge && <span className="tf-adventure-hero-preview__badge" aria-hidden="true">{badge.title.slice(0, 1)}</span>}{accessory && <span className="tf-adventure-hero-preview__accessory" aria-hidden="true">{accessory.title.slice(0, 1)}</span>}</div>
-    <div><h2>Мой персонаж</h2>{preview && <p><strong>Примерка: {preview.title}.</strong> Покупка и экипировка пока не выполнены.</p>}<p>{avatar ? `Аватар: ${avatar.title}. ` : ""}{background ? `Фон: ${background.title}. ` : ""}{frame ? `Рамка: ${frame.title}. ` : ""}{badge ? `Значок: ${badge.title}. ` : ""}{accessory ? `Аксессуар: ${accessory.title}.` : ""}{!shop.equipped.length ? "Выбери предмет в каталоге, чтобы примерить его." : ""}</p></div>
+    <div className="tf-shop-hero__avatar" data-testid="hero-avatar"><StudentAvatarArt equipped={composed} /></div>
+    <div><h2>Мой персонаж</h2>{preview && <p><strong>Примерка: {preview.title}.</strong> Покупка и экипировка пока не выполнены.</p>}
+      <ul className="tf-shop-layers" aria-label="Слои образа">{layers.map(([slot, entry]) => <li key={slot} data-slot={slot} className={preview?.slot === slot ? "is-preview" : undefined}><small>{slotName[slot]}</small><strong>{entry!.title}</strong></li>)}</ul>
+      {!layers.length && <p>Выбери предмет в каталоге, чтобы примерить его.</p>}
+    </div>
   </div>;
 }
 function StudentBossShop() {

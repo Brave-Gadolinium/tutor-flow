@@ -112,9 +112,13 @@ export function StudentAvatarArt({ equipped, companion = false }: { equipped: Cl
   const item = (slot: CloudShopSlot) => equipped.find((entry) => entry.item.slot === slot)?.item;
   const avatar = item("avatar"), frame = item("frame"), background = item("background"), badge = item("badge"), accessory = item("accessory");
   return <span className={`tf-adventure-avatar-art${background ? " has-background" : ""}${frame ? " has-frame" : ""}`} aria-hidden="true">
-    <StudentPixelArt name={avatar?.code === "avatar_fox" ? "fox" : "hero"} />
-    {companion && avatar?.code !== "avatar_fox" && <StudentPixelArt name="fox" className="tf-adventure-avatar-art__fox" />}
-    {badge && <span className="tf-adventure-avatar-art__badge">{badge.title.slice(0, 1)}</span>}
-    {accessory && <span className="tf-adventure-avatar-art__accessory">{accessory.title.slice(0, 1)}</span>}
+    {background && <span className="tf-adventure-avatar-layer tf-adventure-avatar-layer--background" data-layer="background" data-code={background.code} />}
+    <span className="tf-adventure-avatar-art__sprite" data-layer="sprite">
+      <StudentPixelArt name={avatar?.code === "avatar_fox" ? "fox" : "hero"} />
+      {companion && avatar?.code !== "avatar_fox" && <StudentPixelArt name="fox" className="tf-adventure-avatar-art__fox" />}
+    </span>
+    {frame && <span className="tf-adventure-avatar-layer tf-adventure-avatar-layer--frame" data-layer="frame" data-code={frame.code}><i /><i /><i /><i /></span>}
+    {badge && <span className="tf-adventure-avatar-art__badge tf-adventure-avatar-layer" data-layer="badge" data-code={badge.code}>{badge.title.slice(0, 1)}</span>}
+    {accessory && <span className="tf-adventure-avatar-art__accessory tf-adventure-avatar-layer" data-layer="accessory" data-code={accessory.code}>{accessory.title.slice(0, 1)}</span>}
   </span>;
 }

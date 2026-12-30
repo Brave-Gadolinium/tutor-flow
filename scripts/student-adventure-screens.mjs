@@ -11,6 +11,8 @@ const balance = { coins: 350, xp: 1240, level: 7, xpIntoLevel: 40, xpForNextLeve
 const hero = { key: "avatar_hero", code: "hero", title: "Странник", description: "Стартовый плащ героя.", slot: "avatar", priceCoins: 0, isActive: true, icon: "С", revision: 1, updatedAt: "2026-12-01T10:00:00.000Z" };
 const frame = { key: "frame_gold", code: "frame_gold", title: "Золотая рамка", description: "Сияет как солнце над островом.", slot: "frame", priceCoins: 100, isActive: true, icon: "З", revision: 1, updatedAt: "2026-12-01T10:00:00.000Z" };
 const badge = { key: "badge_fox", code: "badge_fox", title: "Значок лиса", description: "Рыжий спутник всегда рядом.", slot: "badge", priceCoins: 60, isActive: true, icon: "Л", revision: 1, updatedAt: "2026-12-01T10:00:00.000Z" };
+const background = { key: "background_sky", code: "background_sky", title: "Небесный остров", description: "Облака и солнце за спиной героя.", slot: "background", priceCoins: 120, isActive: true, icon: "Ф", revision: 1, updatedAt: "2026-12-01T10:00:00.000Z" };
+const accessory = { key: "accessory_wings", code: "accessory_wings", title: "Крылья ветра", description: "Лёгкие крылья из перьев.", slot: "accessory", priceCoins: 80, isActive: true, icon: "К", revision: 1, updatedAt: "2026-12-01T10:00:00.000Z" };
 const assignment = { id: "hw-1", studentId: "student", courseNodeId: "variables", courseNodeTitle: "Переменные", title: "Ключи и переменные", description: "Посчитай ключи в рюкзаке и запиши ответ в переменную.", dueAt: "2027-01-05T15:00:00.000Z", status: "assigned", revision: 1, rewardRevision: 1, rewardTier: "standard", coinsAwarded: 0, xpAwarded: 0, teacherComment: "", submittedAt: null, reviewedAt: null, createdAt: "2026-12-28T10:00:00.000Z", updatedAt: "2026-12-28T10:00:00.000Z" };
 const rewards = {
   balance,
@@ -26,7 +28,7 @@ function shopState(ownedFrame = false) {
   const frameItem = ownedFrame ? { ...frame } : frame;
   const inventory = [{ item: hero, purchasedAt: "2026-12-01T10:00:00.000Z", equipped: true, pricePaidCoins: 0 }];
   if (ownedFrame) inventory.push({ item: frameItem, purchasedAt: "2026-12-30T10:30:00.000Z", equipped: true, pricePaidCoins: 100 });
-  return { balance: { ...balance, coins: ownedFrame ? 250 : 350 }, items: [frameItem, badge], inventory, equipped: [...inventory] };
+  return { balance: { ...balance, coins: ownedFrame ? 250 : 350 }, items: [frameItem, badge, background, accessory], inventory, equipped: [...inventory] };
 }
 
 async function fill(route, body, status = 200) {
@@ -134,8 +136,49 @@ async function checkPurchaseSurvivesReload() {
   return { purchase: "same key reused after reload, replayed handled, key cleared, coins 250" };
 }
 
+async function checkLayerPreview() {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const entries = [hero, frame, background, badge, accessory].map((item, index) => ({ item, purchasedAt: `2026-12-0${index + 1}T10:00:00.000Z`, equipped: true, pricePaidCoins: item.priceCoins }));
+  await page.route("**/api/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/v1/auth/me") return fill(route, { user: { id: "student", email: "student@example.test", role: "student", emailConfirmed: true } });
+    if (path === "/api/v1/me/learning") return fill(route, { profile: { studentId: "student", name: "Миша", email: "student@example.test" }, lessons: [] });
+    if (path === "/api/v1/me/rewards") return fill(route, rewards);
+    if (path === "/api/v1/me/homework") return fill(route, { assignments: [] });
+    if (path === "/api/v1/me/schedule") return fill(route, { occurrences: [] });
+    if (path === "/api/v1/me/courses") return fill(route, { current: null });
+    if (path === "/api/v1/me/boss") return fill(route, { course: { id: "course", title: "Основы Python" }, bosses: [] });
+    if (path === "/api/v1/me/shop") return fill(route, { balance, items: [frame, background, badge, accessory], inventory: entries, equipped: entries });
+    return fill(route, {});
+  });
+  await page.goto(`${base}/app/student/shop?view=inventory`);
+  await page.getByRole("heading", { name: "Инвентарь", level: 1 }).waitFor();
+  const avatar = page.getByTestId("hero-avatar");
+  await avatar.locator('[data-layer="frame"]').waitFor();
+  const layers = await avatar.locator("[data-layer]").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-layer")));
+  if (JSON.stringify(layers) !== JSON.stringify(["background", "sprite", "frame", "badge", "accessory"])) throw new Error(`Unexpected avatar layers: ${JSON.stringify(layers)}`);
+  const frameColor = await avatar.locator('[data-layer="frame"]').evaluate((node) => getComputedStyle(node).borderColor);
+  if (frameColor !== "rgb(255, 211, 68)") throw new Error(`Frame layer is not painted gold: ${frameColor}`);
+  const backgroundImage = await avatar.locator('[data-layer="background"]').evaluate((node) => getComputedStyle(node).backgroundImage);
+  if (!backgroundImage.includes("linear-gradient")) throw new Error(`Background layer has no fill: ${backgroundImage}`);
+  const badges = await page.locator(".tf-shop-layers li").count();
+  if (badges !== 5) throw new Error(`Layer legend does not list all five slots: ${badges}`);
+  await page.screenshot({ path: resolve(shots, "shop-layers-1440.png"), fullPage: true });
+  await page.getByTestId("shop-item-badge_fox").getByRole("button", { name: "Примерить" }).click();
+  await page.locator('.tf-shop-layers li.is-preview[data-slot="badge"]').waitFor();
+  await page.getByText("Примерка: Значок лиса.", { exact: false }).waitFor();
+  const stillFive = await avatar.locator("[data-layer]").count();
+  if (stillFive !== 5) throw new Error(`Preview replaced more than one layer: ${stillFive}`);
+  if (errors.length) throw new Error(errors.join("\n"));
+  await context.close();
+  return { layerPreview: "background + sprite + frame + badge + accessory painted; preview swaps one slot and is highlighted" };
+}
+
 try {
-  const results = [await checkScreens(1440, 1000), await checkScreens(390, 844), await checkPurchaseSurvivesReload()];
+  const results = [await checkScreens(1440, 1000), await checkScreens(390, 844), await checkPurchaseSurvivesReload(), await checkLayerPreview()];
   console.log(JSON.stringify(results));
 } finally {
   await browser.close();
