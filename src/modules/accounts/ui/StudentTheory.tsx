@@ -152,8 +152,11 @@ export function StudentTheory({
   const [sectionNotice, setSectionNotice] = useState<string | null>(null);
   const [resumedNote, setResumedNote] = useState<string | null>(null);
   const [finished, setFinished] = useState<FinishedResult | null>(null);
+  const [stage, setStage] = useState<"study" | "test">("study");
+  const [sectionIndex, setSectionIndex] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<{ blockId: string; ok: boolean; text: string } | null>(null);
+  const lessonRef = useRef<HTMLElement>(null);
   const mountedRef = useRef(true);
   const busyRef = useRef(false);
   const markingRef = useRef(false);
@@ -181,6 +184,7 @@ export function StudentTheory({
       setHidden(false);
       setLoadError(null);
       if (t.activeAttempt) {
+        setStage("test");
         setCurrentIndex(Math.min(t.activeAttempt.answers.length, Math.max(0, t.activeAttempt.questions.length - 1)));
       }
     } catch (e) {
@@ -194,6 +198,11 @@ export function StudentTheory({
   }, [courseId, nodeId]);
 
   useEffect(() => {
+    const box = lessonRef.current?.closest(".tf-adventure-dialog__body");
+    if (box instanceof HTMLElement) box.scrollTop = 0;
+  }, [stage, sectionIndex]);
+
+  useEffect(() => {
     mountedRef.current = true;
     setLoading(true);
     setTheory(null);
@@ -201,6 +210,8 @@ export function StudentTheory({
     setLoadError(null);
     setHistory([]);
     setFinished(null);
+    setStage("study");
+    setSectionIndex(0);
     setSelectedOption(null);
     setCurrentIndex(0);
     setTestError(null);
@@ -231,6 +242,7 @@ export function StudentTheory({
       const r = await cloudApi.startTheoryAttempt(courseId, nodeId);
       if (!mountedRef.current) return;
       setTheory((t) => (t ? { ...t, activeAttempt: r.attempt } : t));
+      setStage("test");
       setCurrentIndex(Math.min(r.attempt.answers.length, Math.max(0, r.attempt.questions.length - 1)));
       if (r.resumed) setResumedNote(`Восстановлена незавершённая попытка №${r.attempt.attemptNumber}. Можно продолжить с того же места.`);
       void fetchHistory();
@@ -425,6 +437,11 @@ export function StudentTheory({
   const readOnly = !material.isPublished;
   const estimateMinutes = Math.max(2, Math.ceil(material.questionCount * 0.75));
   const historyTitleId = `${uid}-history-title`;
+  const totalSections = content.sections.length;
+  const safeSectionIndex = Math.max(0, Math.min(sectionIndex, totalSections - 1));
+  const activeSection = content.sections[safeSectionIndex];
+  const activeSectionState = activeSection ? progress.sections.find((s) => s.id === activeSection.id) : undefined;
+  const activeStudied = Boolean(activeSectionState?.studied);
 
   const goTo = (index: number) => {
     if (busyRef.current || !attempt) return;
@@ -435,7 +452,7 @@ export function StudentTheory({
   };
 
   return (
-    <section className="tf-theory" aria-labelledby={titleId} data-testid="student-theory">
+    <section ref={lessonRef} className="tf-theory" aria-labelledby={titleId} data-testid="student-theory">
       <div className="tf-theory__head">
         <div className="tf-theory__heading">
           <p className="tf-theory__eyebrow">Теория и мини-тест</p>
@@ -466,22 +483,25 @@ export function StudentTheory({
       {sectionError ? <Alert tone="danger" title="Отметка не сохранена">{sectionError}</Alert> : null}
       {sectionNotice ? <Alert tone="success" title="Прогресс сохранён">{sectionNotice}</Alert> : null}
 
-      <div className="tf-theory__sections">
-        {content.sections.map((section, sectionIndex) => {
-          const sectionState = progress.sections.find((s) => s.id === section.id);
-          const studied = Boolean(sectionState?.studied);
-          const sectionTitleId = `${uid}-section-${sectionIndex}`;
-          return (
-            <section key={section.id} className={`tf-theory-section${studied ? " is-studied" : ""}`} aria-labelledby={sectionTitleId}>
+      <ol className="tf-theory-steps" aria-label="Этапы урока">
+        <li className={stage === "study" ? "is-current" : "is-done"}><span aria-hidden="true">{stage === "study" ? "1" : "✓"}</span>Теория</li>
+        <li className={stage === "test" ? (finished ? "is-done" : "is-current") : ""}><span aria-hidden="true">2</span>Мини-тест</li>
+        <li className={stage === "test" && finished ? "is-current" : ""}><span aria-hidden="true">3</span>Итог</li>
+      </ol>
+
+      {stage === "study" ? (
+        <div className="tf-theory__screen" data-testid="theory-screen-study">
+          {activeSection ? (
+            <section key={activeSection.id} className={`tf-theory-section${activeStudied ? " is-studied" : ""}`} aria-labelledby={`${uid}-section-${safeSectionIndex}`}>
               <div className="tf-theory-section__head">
-                <h5 id={sectionTitleId} className="tf-theory-section__title">
-                  <span className="tf-theory-section__num" aria-hidden="true">{sectionIndex + 1}</span>
-                  <span>{section.title}</span>
+                <h5 id={`${uid}-section-${safeSectionIndex}`} className="tf-theory-section__title">
+                  <span className="tf-theory-section__num" aria-hidden="true">{safeSectionIndex + 1}</span>
+                  <span>{activeSection.title}</span>
                 </h5>
-                <span className={`tf-theory-section__state${studied ? " is-studied" : ""}`}>{studied ? "Изучен" : "Не изучен"}</span>
+                <span className={`tf-theory-section__state${activeStudied ? " is-studied" : ""}`}>{activeStudied ? "Изучен" : "Не изучен"}</span>
               </div>
               <div className="tf-theory-section__blocks">
-                {section.blockIds.map((blockId) => {
+                {activeSection.blockIds.map((blockId) => {
                   const block = blocksById.get(blockId);
                   if (!block) return null;
                   return (
@@ -496,28 +516,38 @@ export function StudentTheory({
                 })}
               </div>
               <div className="tf-theory-section__foot">
-                {studied ? (
+                {activeStudied ? (
                   <p className="tf-theory-section__done">
-                    <span aria-hidden="true">✓</span> Отмечен как изученный{sectionState?.studiedAt ? ` · ${fmtTheoryTime(sectionState.studiedAt)}` : ""}
+                    <span aria-hidden="true">✓</span> Отмечен как изученный{activeSectionState?.studiedAt ? ` · ${fmtTheoryTime(activeSectionState.studiedAt)}` : ""}
                   </p>
                 ) : (
                   <Button
                     size="sm"
                     variant="secondary"
                     disabled={markingId !== null}
-                    loading={markingId === section.id}
-                    aria-label={`Отметить раздел «${section.title}» изученным`}
-                    onClick={() => void markSection(section.id)}
+                    loading={markingId === activeSection.id}
+                    aria-label={`Отметить раздел «${activeSection.title}» изученным`}
+                    onClick={() => void markSection(activeSection.id)}
                   >
                     Отметить раздел изученным
                   </Button>
                 )}
               </div>
             </section>
-          );
-        })}
-      </div>
-
+          ) : (
+            <p className="tf-theory__muted">В материале пока нет разделов — можно переходить к мини-тесту.</p>
+          )}
+          <nav className="tf-theory-nav" aria-label="Навигация по разделам">
+            <Button variant="secondary" disabled={safeSectionIndex === 0} onClick={() => setSectionIndex((i) => Math.max(0, i - 1))}>← Назад</Button>
+            <span className="tf-theory-nav__counter">Раздел {safeSectionIndex + 1} из {totalSections || 1}</span>
+            {safeSectionIndex < totalSections - 1 ? (
+              <Button variant="primary" onClick={() => setSectionIndex((i) => i + 1)}>Следующий раздел →</Button>
+            ) : (
+              <Button variant="primary" onClick={() => setStage("test")}>К мини-тесту →</Button>
+            )}
+          </nav>
+        </div>
+      ) : (<>
       {attempt && currentQuestion ? (
         <section className="tf-theory-test" aria-label={`Мини-тест, попытка №${attempt.attemptNumber}`} data-testid="theory-test">
           <div className="tf-theory-test__head">
@@ -688,11 +718,15 @@ export function StudentTheory({
               <Button variant="primary" loading={busy === "start"} disabled={busy !== null} onClick={() => void startAttempt()}>
                 {test.passed || test.attemptsCount > 0 ? "Пройти ещё раз" : "Начать мини-тест"}
               </Button>
+              <Button variant="ghost" disabled={busy !== null} onClick={() => { setStage("study"); setSectionIndex(Math.max(0, totalSections - 1)); }}>← К теории</Button>
             </div>
           )}
         </section>
       )}
 
+      </>)}
+
+      {stage === "test" ? (
       <section className="tf-theory-history" aria-labelledby={historyTitleId} data-testid="theory-history">
         <div className="tf-theory-history__head">
           <h5 id={historyTitleId} className="tf-theory-history__title">История моих попыток{history.length ? ` · ${history.length}` : ""}</h5>
@@ -741,6 +775,7 @@ export function StudentTheory({
           </ol>
         ) : null}
       </section>
+      ) : null}
     </section>
   );
 }

@@ -267,3 +267,49 @@
 .tf-student-adventure .tf-shop-layers li small { color: #6a5f86; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .tf-student-adventure .tf-shop-layers li strong { color: var(--tf-ad-ink); font-size: 12px; font-weight: 800; }
 .tf-student-adventure .tf-shop-layers li.is-preview { background: var(--tf-ad-yellow); box-shadow: 2px 2px 0 var(--tf-ad-ink); }
+/* Урок как последовательность экранов: теория → мини-тест → итог. */
+.tf-student-adventure .tf-adventure-dialog .tf-theory { color: var(--tf-ad-ink); }
+.tf-student-adventure .tf-adventure-dialog .tf-theory__eyebrow { margin: 0 0 2px; color: #6b4bd6; font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory__title { margin: 0; color: var(--tf-ad-ink); font-size: 26px; font-weight: 850; letter-spacing: -.02em; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-status { border: 2px solid var(--tf-ad-ink); border-radius: 999px; background: #efe9ff; padding: 4px 11px; color: var(--tf-ad-ink); font-size: 12px; font-weight: 800; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-progress { border: 2px solid var(--tf-ad-ink); border-radius: 14px; background: #f1ecff; box-shadow: 2px 3px 0 var(--tf-ad-ink); padding: 11px 14px; color: var(--tf-ad-ink); }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-progress__head { color: var(--tf-ad-ink); font-weight: 800; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-progress__head strong { color: var(--tf-ad-ink); font-weight: 850; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-progress__track { height: 10px; border: 1.5px solid var(--tf-ad-ink); border-radius: 999px; background: #fffef9; overflow: hidden; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-progress__fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #64d35a, #ffd84a); }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-progress__hint { color: #564c70; }
+.tf-adventure-dialog .tf-theory-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; padding: 0; list-style: none; }
+.tf-adventure-dialog .tf-theory-steps li { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 6px; border: 2px solid var(--tf-ad-ink); border-radius: 999px; background: #fffef9; color: #564c70; font-size: 12px; font-weight: 800; box-shadow: 2px 2px 0 var(--tf-ad-ink); }
+.tf-adventure-dialog .tf-theory-steps li > span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #ebe6f5; color: var(--tf-ad-ink); font-size: 11px; font-weight: 900; }
+.tf-adventure-dialog .tf-theory-steps li.is-current { background: var(--tf-ad-yellow); color: var(--tf-ad-ink); }
+.tf-adventure-dialog .tf-theory-steps li.is-current > span { background: var(--tf-ad-ink); color: var(--tf-ad-yellow); }
+.tf-adventure-dialog .tf-theory-steps li.is-done { background: #dff3d7; color: var(--tf-ad-ink); }
+.tf-adventure-dialog .tf-theory-steps li.is-done > span { background: #2f8f5b; color: #fff; }
+.tf-adventure-dialog .tf-theory-steps li:not(.is-current):not(.is-done) { opacity: .62; box-shadow: none; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-section { border: 2px solid var(--tf-ad-ink); border-radius: 16px; background: #fffef9; box-shadow: 3px 4px 0 var(--tf-ad-ink); padding: 14px; margin: 0; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-section__title { display: flex; align-items: center; gap: 9px; color: var(--tf-ad-ink); font-size: 18px; font-weight: 850; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-section__num { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--tf-ad-ink); border-radius: 8px; background: var(--tf-ad-yellow); color: var(--tf-ad-ink); font-size: 13px; font-weight: 900; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-section__state { border: 1.5px solid var(--tf-ad-ink); border-radius: 999px; background: #f1ecff; padding: 3px 9px; color: var(--tf-ad-ink); font-size: 11px; font-weight: 800; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-section__state.is-studied { background: #dff3d7; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-section__done { color: #1f6b45; font-weight: 800; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-section__blocks { margin: 10px 0 12px; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-block { color: var(--tf-ad-ink); }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-code__bar { background: #241f36; color: #fffef9; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-code__copy { border: 1.5px solid #fffef9; border-radius: 8px; background: transparent; color: #fffef9; font-weight: 700; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-nav__counter { color: #564c70; font-size: 13px; font-weight: 800; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-nav .tf-btn:first-child { margin-right: auto; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory .tf-btn { border: 2px solid var(--tf-ad-ink); border-radius: 12px; font-weight: 800; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory .tf-btn--primary { background: var(--tf-ad-yellow); color: var(--tf-ad-ink); box-shadow: 2px 3px 0 var(--tf-ad-ink); }
+.tf-student-adventure .tf-adventure-dialog .tf-theory .tf-btn--secondary, .tf-student-adventure .tf-adventure-dialog .tf-theory .tf-btn--ghost { background: #fffef9; color: var(--tf-ad-ink); }
+.tf-student-adventure .tf-adventure-dialog .tf-theory .tf-btn:disabled { opacity: .5; box-shadow: none; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-test, .tf-student-adventure .tf-adventure-dialog .tf-theory-result { border: 2px solid var(--tf-ad-ink); border-radius: 16px; background: #fffef9; box-shadow: 3px 4px 0 var(--tf-ad-ink); padding: 14px; color: var(--tf-ad-ink); }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-test__title, .tf-student-adventure .tf-adventure-dialog .tf-theory-result__title { color: var(--tf-ad-ink); font-size: 18px; font-weight: 850; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-test__rule { color: #564c70; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-test__counter { border: 1.5px solid var(--tf-ad-ink); border-radius: 999px; background: #f1ecff; padding: 3px 10px; color: var(--tf-ad-ink); font-weight: 800; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-pill.is-success { background: #dff3d7; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-pill.is-warning { background: #fff0c2; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-result__note { color: #564c70; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-history { border: 2px solid var(--tf-ad-ink); border-radius: 16px; background: #fffef9; box-shadow: 3px 4px 0 var(--tf-ad-ink); padding: 14px; margin-top: 14px; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory-history__title { color: var(--tf-ad-ink); font-weight: 850; }
+.tf-student-adventure .tf-adventure-dialog .tf-theory__muted { color: #6a5f86; }

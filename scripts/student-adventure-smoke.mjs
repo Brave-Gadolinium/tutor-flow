@@ -98,6 +98,8 @@ async function check(width, height) {
   await page.getByRole("dialog").getByText("for n in range(3):").waitFor();
   if (width === 1440 || width === 390) await page.screenshot({ path: resolve(shots, `theory-${width}.png`), fullPage: true });
   if (width === 1440) {
+    await page.getByRole("dialog").getByRole("button", { name: /К мини-тесту/ }).click();
+    await page.getByRole("dialog").getByTestId("theory-intro").waitFor();
     await page.getByRole("dialog").getByRole("button", { name: "Начать мини-тест" }).click();
     await page.getByRole("dialog").getByRole("radio", { name: "Три" }).check();
     await page.screenshot({ path: resolve(shots, "test-1440.png"), fullPage: true });
