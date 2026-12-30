@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useLocation } from "react-router-dom";
 import { Alert, Button, Card, Spinner, StateMessage } from "../../../shared/design";
 import { cloudApi, cloudErrorMessage, type CloudBossList, type CloudBossResult, type CloudInventoryEntry, type CloudMyBoss, type CloudMyShop, type CloudRewardBalance, type CloudShopItem, type CloudShopSlot, type CloudStudent } from "../api/client";
 import { CloudGate } from "./CloudWorkspace";
+import { StudentPixelArt } from "./StudentPixelArt";
 import "./cloudBossShop.css";
 
 const uid = () => crypto.randomUUID();
@@ -128,56 +130,65 @@ function TeacherBossShop() {
   </div>;
 }
 
-function Hero({ shop }: { shop: CloudMyShop }) {
-  const get = (slot: CloudShopSlot) => shop.equipped.find(e => e.item.slot === slot);
+function Hero({ shop, preview }: { shop: CloudMyShop; preview: CloudShopItem | null }) {
+  const get = (slot: CloudShopSlot) => preview?.slot === slot ? preview : shop.equipped.find(e => e.item.slot === slot)?.item;
   const avatar = get("avatar"), frame = get("frame"), background = get("background"), badge = get("badge"), accessory = get("accessory");
   return <div className={`tf-shop-hero${background ? " has-background" : ""}`} data-testid="hero-card">
-    <div className="tf-shop-hero__avatar"><span aria-hidden="true">{avatar?.item.icon ?? "🙂"}</span>{frame && <i aria-hidden="true">{frame.item.icon}</i>}</div>
-    <div><h2>Мой персонаж</h2><p>{avatar ? `Аватар: ${avatar.item.title}. ` : ""}{background ? `Фон: ${background.item.title}. ` : ""}{frame ? `Рамка: ${frame.item.title}. ` : ""}{badge ? `Значок: ${badge.item.title}. ` : ""}{accessory ? `Аксессуар: ${accessory.item.title}.` : ""}{!shop.equipped.length ? "Купите косметику, чтобы нарядить героя." : ""}</p></div>
+    <div className={`tf-shop-hero__avatar tf-adventure-hero-preview${frame ? " has-frame" : ""}`}><StudentPixelArt name={avatar?.code === "avatar_fox" ? "fox" : "hero"} />{badge && <span className="tf-adventure-hero-preview__badge" aria-hidden="true">{badge.title.slice(0, 1)}</span>}{accessory && <span className="tf-adventure-hero-preview__accessory" aria-hidden="true">{accessory.title.slice(0, 1)}</span>}</div>
+    <div><h2>Мой персонаж</h2>{preview && <p><strong>Примерка: {preview.title}.</strong> Покупка и экипировка пока не выполнены.</p>}<p>{avatar ? `Аватар: ${avatar.title}. ` : ""}{background ? `Фон: ${background.title}. ` : ""}{frame ? `Рамка: ${frame.title}. ` : ""}{badge ? `Значок: ${badge.title}. ` : ""}{accessory ? `Аксессуар: ${accessory.title}.` : ""}{!shop.equipped.length ? "Выбери предмет в каталоге, чтобы примерить его." : ""}</p></div>
   </div>;
 }
 function StudentBossShop() {
+  const location = useLocation();
   const [shop, setShop] = useState<CloudMyShop | null>(null);
   const [bosses, setBosses] = useState<{ course: { id: string; title: string } | null; bosses: CloudMyBoss[]; note?: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null); const [error, setError] = useState<string | null>(null); const [notice, setNotice] = useState<string | null>(null);
+  const [preview, setPreview] = useState<CloudShopItem | null>(null);
+  const pendingKeys = useRef<Record<string, string>>({});
+  const busyRef = useRef(false);
   const load = useCallback(async () => {
-    setError(null);
-    try { const [s, b] = await Promise.all([cloudApi.myShop(), cloudApi.myBosses()]); setShop(s); setBosses(b); }
-    catch (e) { setError(cloudErrorMessage(e, "Не удалось загрузить магазин и контрольные")); }
+    const [shopResult, bossResult] = await Promise.allSettled([cloudApi.myShop(), cloudApi.myBosses()]);
+    if (shopResult.status === "fulfilled") setShop(shopResult.value);
+    if (bossResult.status === "fulfilled") setBosses(bossResult.value);
+    setError(shopResult.status === "rejected" ? cloudErrorMessage(shopResult.reason, "Не удалось загрузить инвентарь") : bossResult.status === "rejected" ? cloudErrorMessage(bossResult.reason, "Не удалось загрузить контрольные") : null);
   }, []);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (!bosses || !location.hash) return; try { const id = decodeURIComponent(location.hash.slice(1)); if (id.startsWith("boss-")) document.getElementById(id)?.scrollIntoView({ block: "start" }); } catch { /* Некорректный фрагмент ссылки не должен закрывать инвентарь. */ } }, [bosses, location.hash]);
   const buy = async (item: CloudShopItem) => {
-    if (busy) return; setBusy(`buy-${item.key}`); setError(null); setNotice(null);
-    try { const r = await cloudApi.purchaseShopItem(item.key, uid()); setShop({ ...shop!, balance: r.balance }); setNotice(r.entry.equipped ? `Покупка подтверждена: «${item.title}» уже надет на героя. Списано ${r.entry.pricePaidCoins} монет.` : `Покупка подтверждена: «${item.title}» в инвентаре. Слот занят — новый предмет можно надеть кнопкой «Экипировать». Списано ${r.entry.pricePaidCoins} монет.`); await load(); }
-    catch (e) { setError(cloudErrorMessage(e, "Покупка не подтверждена. Проверьте баланс и обновите магазин перед повтором.")); await load(); }
-    finally { setBusy(null); }
+    if (busyRef.current || !shop || !item.isActive || shop.inventory.some(entry => entry.item.key === item.key)) return;
+    if (!window.confirm(`Купить «${item.title}» за ${item.priceCoins} монет? После покупки останется ${Math.max(0, shop.balance.coins - item.priceCoins)}.`)) return;
+    busyRef.current = true; setBusy(`buy-${item.key}`); setError(null); setNotice(null);
+    const key = pendingKeys.current[item.key] ?? uid(); pendingKeys.current[item.key] = key;
+    try { const r = await cloudApi.purchaseShopItem(item.key, key); delete pendingKeys.current[item.key]; setShop({ ...shop, balance: r.balance }); setNotice(r.entry.equipped ? `Покупка подтверждена: «${item.title}» надет на героя.` : `Покупка подтверждена: «${item.title}» в инвентаре. Его можно надеть отдельно.`); await load(); window.dispatchEvent(new Event("tf-student-data-changed")); }
+    catch (e) { const latest = await cloudApi.myShop().catch(() => null); if (latest) { setShop(latest); if (latest.inventory.some(entry => entry.item.key === item.key)) { delete pendingKeys.current[item.key]; setNotice(`«${item.title}» уже в коллекции.`); } else setError(cloudErrorMessage(e, "Покупка не подтверждена. Повтори попытку после проверки баланса.")); } else setError("Не удалось проверить покупку. Повтори попытку позже."); }
+    finally { busyRef.current = false; setBusy(null); }
   };
   const toggle = async (entry: CloudInventoryEntry, next: boolean) => {
-    if (busy) return; setBusy(`equip-${entry.item.key}`); setError(null); setNotice(null);
-    try { const r = await cloudApi.setShopEquipped(entry.item.key, next); setNotice(next ? `«${entry.item.title}» экипирован${entry.item.slot === "avatar" || entry.item.slot === "frame" || entry.item.slot === "background" ? "" : ""}. В одном слоте остаётся только одна вещь.` : `«${entry.item.title}» снят; слот свободен.`); setShop({ ...shop!, inventory: r.inventory, equipped: r.equipped }); }
+    if (busyRef.current) return; busyRef.current = true; setBusy(`equip-${entry.item.key}`); setError(null); setNotice(null);
+    try { const r = await cloudApi.setShopEquipped(entry.item.key, next); setNotice(next ? `«${entry.item.title}» надет. В одном слоте остаётся только одна вещь.` : `«${entry.item.title}» снят; слот свободен.`); setShop({ ...shop!, inventory: r.inventory, equipped: r.equipped }); window.dispatchEvent(new Event("tf-student-data-changed")); }
     catch (e) { setError(cloudErrorMessage(e, "Не удалось изменить экипировку. Обновите магазин.")); }
-    finally { setBusy(null); }
+    finally { busyRef.current = false; setBusy(null); }
   };
   if (!shop && !error) return <div className="tf-shell-content tf-shop"><Spinner /></div>;
-  if (!shop) return <div className="tf-shell-content tf-shop"><Head eyebrow="Мой герой" title="Магазин и боссы" lead="Игровые покупки за монеты и результаты контрольных." />{error && <Alert tone="danger" title="Не удалось загрузить">{error}</Alert>}</div>;
+  if (!shop) return <div className="tf-shell-content tf-shop"><Head eyebrow="Мой герой" title="Инвентарь" lead="Игровые покупки за монеты и результаты контрольных." />{error && <Alert tone="danger" title="Не удалось загрузить">{error}</Alert>}<Button onClick={() => void load()}>Повторить</Button></div>;
   const inv = (key: string) => shop.inventory.find(e => e.item.key === key);
   return <div className="tf-shell-content tf-shop">
-    <Head eyebrow="Мой герой" title="Магазин и боссы" lead="Трать заработанные игровые монеты на косметику и следи за попытками контрольных. Это не рубли и не оплата занятий." />
+    <Head eyebrow="Мой герой" title="Инвентарь" lead="Примеряй предметы, выбирай экипировку и смотри результаты контрольных." />
     {error && <Alert tone="danger" title="Не удалось выполнить">{error}</Alert>}
     {notice && <Alert tone="success" title="Сохранено на сервере">{notice}</Alert>}
-    <Card><div className="tf-shop-title"><h2>Мой игровой баланс</h2><Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void load()}>Обновить</Button></div><Coins b={shop.balance} /><Hero shop={shop} /></Card>
+    <Card><div className="tf-shop-title"><h2>Мой игровой баланс</h2><Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void load()}>Обновить</Button></div><Coins b={shop.balance} /><Hero shop={shop} preview={preview} />{preview && <Button size="sm" variant="ghost" onClick={() => setPreview(null)}>Отменить примерку</Button>}</Card>
     <Card><h2>Мои вещи</h2>{shop.inventory.length === 0 ? <p className="tf-shop-note">Инвентарь пуст. Выберите предмет в каталоге ниже.</p> : <div className="tf-shop-cards">{shop.inventory.map(entry => <article key={entry.item.key} className="tf-shop-item" data-testid={`inventory-${entry.item.key}`}>
       <div className="tf-shop-item__title"><span aria-hidden="true">{entry.item.icon}</span><div><h3>{entry.item.title}</h3><small>{slotName[entry.item.slot]} · куплено за {entry.pricePaidCoins} монет {fmt(entry.purchasedAt)}</small></div>{entry.equipped && <span className="tf-shop-badge is-completed">Надето</span>}{!entry.item.isActive && <span className="tf-shop-badge is-locked">Снято с продажи</span>}</div>
       <div className="tf-shop-actions">{entry.equipped ? <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void toggle(entry, false)}>{`Снять «${entry.item.title}»`}</Button> : <Button size="sm" disabled={!!busy} onClick={() => void toggle(entry, true)}>{`Экипировать «${entry.item.title}»`}</Button>}</div>
     </article>)}</div>}</Card>
     <Card><h2>Каталог косметики</h2>{shop.items.length === 0 ? <StateMessage title="Витрина пуста" description="Преподаватель пока не выставил предметы на продажу." /> : <div className="tf-shop-cards">{shop.items.map(item => { const owned = inv(item.key); return <article key={item.key} className="tf-shop-item" data-testid={`shop-item-${item.key}`}>
-      <div className="tf-shop-item__title"><span aria-hidden="true">{item.icon}</span><div><h3>{item.title}</h3><small>{slotName[item.slot]} · {item.priceCoins === 0 ? "бесплатно" : `${item.priceCoins} монет`}</small></div></div><p className="tf-shop-note">{item.description}</p>
-      <div className="tf-shop-actions">{owned ? <span className="tf-shop-note">{owned.equipped ? "Уже надето" : "Уже в инвентаре"}</span> : <Button size="sm" disabled={!!busy || shop.balance.coins < item.priceCoins} title={shop.balance.coins < item.priceCoins ? "Недостаточно монет" : undefined} onClick={() => void buy(item)}>{busy === `buy-${item.key}` ? "Покупаем…" : `Купить «${item.title}»`}</Button>}</div>
+      <div className="tf-shop-item__title"><span className="tf-adventure-item-glyph" aria-hidden="true">{slotName[item.slot].slice(0, 1)}</span><div><h3>{item.title}</h3><small>{slotName[item.slot]} · {item.priceCoins === 0 ? "бесплатно" : `${item.priceCoins} монет`}</small></div></div><p className="tf-shop-note">{item.description}</p>
+      <div className="tf-shop-actions"><Button size="sm" variant="secondary" disabled={!!busy} onClick={() => setPreview(item)}>Примерить</Button>{owned ? <span className="tf-shop-note">{owned.equipped ? "Надето" : "В коллекции"}</span> : <Button size="sm" disabled={!!busy || shop.balance.coins < item.priceCoins || !item.isActive} title={shop.balance.coins < item.priceCoins ? "Недостаточно монет" : undefined} onClick={() => void buy(item)}>{busy === `buy-${item.key}` ? "Покупаем…" : shop.balance.coins < item.priceCoins ? "Не хватает монет" : `Купить «${item.title}»`}</Button>}</div>
     </article>; })}</div>}</Card>
     <Card><h2>Контрольные-боссы</h2>{!bosses?.course && <StateMessage title="Курс пока не назначен" description={bosses?.note ?? "Когда преподаватель назначит курс, здесь появятся боссы."} />}{bosses?.course && <>
       <p className="tf-shop-note">Курс «{bosses.course.title}». Победу и бонус фиксирует преподаватель; вы видите статус узла, лимит и историю попыток. Награды за победу и достижения начисляются только за победу.</p>
-      {bosses.bosses.length === 0 ? <p className="tf-shop-note">В курсе пока нет контрольных.</p> : <div className="tf-shop-cards">{bosses.bosses.map(b => <article key={b.nodeId} className="tf-shop-boss" data-testid={`my-boss-${b.nodeId}`}>
-        <div className="tf-shop-boss__head"><div><h3>{b.title}</h3><span className={`tf-shop-badge is-${b.status}`}>{statusName[b.status]}</span></div><small className="tf-shop-note">Попыток: {b.attemptsUsed}{b.attemptsRemaining === null ? " · без лимита" : ` · осталось ${b.attemptsRemaining}`}</small></div>
+      {bosses.bosses.length === 0 ? <p className="tf-shop-note">В курсе пока нет контрольных.</p> : <div className="tf-shop-cards">{bosses.bosses.map(b => <article id={`boss-${b.nodeId}`} key={b.nodeId} className="tf-shop-boss" data-testid={`my-boss-${b.nodeId}`}>
+        <div className="tf-shop-boss__head"><StudentPixelArt name="dragon" /><div><h3>{b.title}</h3><span className={`tf-shop-badge is-${b.status}`}>{statusName[b.status]}</span></div><small className="tf-shop-note">Попыток: {b.attemptsUsed}{b.attemptsRemaining === null ? " · без лимита" : ` · осталось ${b.attemptsRemaining}`}</small></div>
         {b.attempts.length === 0 ? <p className="tf-shop-note">Попыток ещё не было.</p> : <ol className="tf-shop-attempts">{b.attempts.map((a, i) => <li key={i}>{resultName[a.result]}</li>)}</ol>}
       </article>)}</div>}
     </>}</Card>

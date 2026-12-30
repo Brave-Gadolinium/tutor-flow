@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Alert, Button, Card, StateMessage } from "../../../shared/design";
-import { cloudApi, cloudErrorMessage, type CloudHomeworkAssignment, type CloudHomeworkDetail, type CloudHomeworkStatus, type CloudHomeworkSubmission, type CloudStudent } from "../api/client";
+import { ApiError, cloudApi, cloudErrorMessage, type CloudHomeworkAssignment, type CloudHomeworkDetail, type CloudHomeworkStatus, type CloudHomeworkSubmission, type CloudStudent } from "../api/client";
 import { CloudGate } from "./CloudWorkspace";
 import { ShowMoreButton, useVisibleItems } from "./ShowMore";
 import "./cloudHomework.css";
@@ -67,20 +67,25 @@ function TeacherBody() {
 function StudentBody() {
   const [items, setItems] = useState<CloudHomeworkAssignment[]>([]); const [detail, setDetail] = useState<CloudHomeworkDetail | null>(null); const [loading, setLoading] = useState(true);
   const [text, setText] = useState(""); const [url, setUrl] = useState(""); const [files, setFiles] = useState<File[]>([]); const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null); const [notice, setNotice] = useState<string | null>(null);
+  const [conflict, setConflict] = useState(false);
+  const dirty = Boolean(text.trim() || url.trim() || files.length);
+  useEffect(() => { if (!dirty) return; const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); }; window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn); }, [dirty]);
   const loadList = useCallback(async () => { setLoading(true); try { const r = await cloudApi.myHomework(); setItems(r.assignments); } catch (e) { setError(cloudErrorMessage(e, "Не удалось загрузить задания")); } finally { setLoading(false); } }, []);
   useEffect(() => { void loadList(); }, [loadList]);
-  const open = async (id: string) => { setError(null); setNotice(null); try { setDetail(await cloudApi.myHomeworkDetail(id)); setText(""); setUrl(""); setFiles([]); } catch (e) { setError(cloudErrorMessage(e, "Не удалось открыть задание")); } };
+  const open = async (id: string) => { if (detail && dirty && !window.confirm("Ответ ещё не отправлен. Открыть задание заново?")) return; setError(null); setNotice(null); try { setDetail(await cloudApi.myHomeworkDetail(id)); setText(""); setUrl(""); setFiles([]); setConflict(false); } catch (e) { setError(cloudErrorMessage(e, "Не удалось открыть задание")); } };
   const visibleItems = useVisibleItems(items, 10);
   const toBase64 = (file: File) => new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onerror = () => reject(new Error("Не удалось прочитать файл")); reader.onload = () => resolve(String(reader.result).split(",")[1] ?? ""); reader.readAsDataURL(file); });
-  const submit = (e: FormEvent) => { e.preventDefault(); if (!detail) return; const current = detail.assignment; if (busy) return; setBusy(true); setError(null); setNotice(null); void (async () => {
+  const submit = (e: FormEvent) => { e.preventDefault(); if (!detail || conflict) return; const current = detail.assignment; if (busy) return; setBusy(true); setError(null); setNotice(null); void (async () => {
     try {
       if (files.length > 3) throw new Error("Можно прикрепить не больше 3 файлов");
       if (files.some(f => f.size > 5 * 1024 * 1024)) throw new Error("Каждый файл должен быть не больше 5 МБ");
       if (!text.trim() && !url.trim() && files.length === 0) throw new Error("Добавьте текст ответа или ссылку либо прикрепите файл");
+      if (url.trim() && !/^https?:\/\/[^\s]+$/i.test(url.trim())) throw new Error("Ссылка должна начинаться с http:// или https://");
+      if (files.some(f => !/\.(png|jpe?g|webp|gif|pdf|txt|csv|docx|xlsx)$/i.test(f.name))) throw new Error("Этот формат файла не поддерживается");
       const attachments = await Promise.all(files.map(async f => ({ name: f.name, mimeType: f.type || "application/octet-stream", dataBase64: await toBase64(f), size: f.size })));
       const r = await cloudApi.submitHomework(current.id, { submissionText: text, submissionUrl: url, expectedRevision: current.revision, attachments: attachments.map(({ size: _size, ...a }) => a) }, key());
       setDetail(r); setText(""); setUrl(""); setFiles([]); setNotice(`Ревизия ${r.assignment.revision} отправлена на проверку`); await loadList();
-    } catch (err) { setError(err instanceof Error && !String((err as { name?: string }).name).includes("Api") ? err.message : cloudErrorMessage(err, "Отправка не подтверждена сервером. Обновите задание и проверьте, сохранилась ли ревизия")); } finally { setBusy(false); }
+    } catch (err) { if (err instanceof ApiError && err.status === 409) { try { setDetail(await cloudApi.myHomeworkDetail(current.id)); setConflict(true); setError("Задание изменилось. Проверь новые условия и реши, отправлять ли подготовленный ответ. Текст и файлы сохранены в этом окне."); } catch { setError("Задание изменилось, но не удалось загрузить новую версию. Повтори попытку позже."); } } else setError(err instanceof Error && !(err instanceof ApiError) ? err.message : cloudErrorMessage(err, "Отправка не подтверждена сервером. Обновите задание и проверьте, сохранилась ли ревизия")); } finally { setBusy(false); }
   })(); };
   return <div className="tf-shell-content tf-homework"><Head eyebrow="Моя учёба" title="Домашние задания" lead="Читай задание преподавателя, прикрепляй решение и следи за проверкой. Каждая отправка сохраняет отдельную ревизию."/>
     {error && <Alert tone="danger" title="Действие не выполнено">{error}</Alert>}{notice && <Alert tone="success" title="Отправлено на сервер">{notice}</Alert>}
@@ -91,7 +96,8 @@ function StudentBody() {
         <div><label htmlFor="hw-url">Ссылка на работу (http или https)</label><input id="hw-url" className="tf-input" type="url" maxLength={2000} value={url} onChange={e => setUrl(e.target.value)} placeholder="https://…"/></div>
         <div><label htmlFor="hw-files">Файлы: до 3, каждый до 5 МБ</label><input id="hw-files" className="tf-input" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/csv,.docx,.xlsx" onChange={e => setFiles(Array.from(e.target.files ?? []))}/><small className="tf-hw-muted">PNG, JPEG, WebP, GIF, PDF, TXT, CSV, DOCX или XLSX. Тип и содержимое проверяются сервером.</small></div>
         {files.length > 0 && <ul className="tf-hw-files">{files.map((f, i) => <li key={`${f.name}-${i}`}><span>{f.name}</span><small>{bytes(f.size)}</small></li>)}</ul>}
-        <Button type="submit" disabled={busy}>{busy ? "Отправляем…" : "Отправить ревизию"}</Button>
+        {conflict && <Button type="button" variant="secondary" onClick={() => { setConflict(false); setError(null); }}>Проверил изменения, отправить ответ</Button>}
+        <Button type="submit" disabled={busy || conflict}>{busy ? "Отправляем…" : "Отправить ревизию"}</Button>
         <p className="tf-hw-muted">Если связь оборвётся, ответ не считается сохранённым, пока сервер не подтвердит новую ревизию.</p>
       </form>}
       {detail.assignment.status === "reviewed" && <p className="tf-hw-muted">Работа проверена. Если преподаватель вернёт её на доработку, появится возможность отправить новую ревизию.</p>}

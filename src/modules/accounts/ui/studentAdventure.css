@@ -1,0 +1,79 @@
+.tf-adventure-course { max-width: 1200px; margin: 0 auto; }
+.tf-adventure-course__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin: 0 0 18px; }
+.tf-adventure-kicker { margin: 0 0 4px; color: #6449a0; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .07em; }
+.tf-adventure-course__head h1 { margin: 0; font-size: clamp(30px, 4vw, 54px); line-height: 1.12; letter-spacing: -.05em; }
+.tf-adventure-course__head p:last-child { margin: 8px 0 0; font-size: 18px; font-weight: 750; }
+.tf-adventure-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+.tf-adventure-tabs button, .tf-adventure-summary button, .tf-adventure-dialog__foot button {
+  min-height: 44px; padding: 7px 17px; border: 2px solid var(--tf-ad-ink); border-radius: 12px;
+  background: var(--tf-ad-paper); color: var(--tf-ad-ink); font: inherit; font-weight: 800; cursor: pointer;
+}
+.tf-adventure-tabs button[aria-pressed="true"], .tf-adventure-summary button { background: var(--tf-ad-yellow); box-shadow: 3px 3px 0 var(--tf-ad-ink); }
+.tf-adventure-map { position: relative; overflow: hidden; min-height: 470px; border: 2px solid var(--tf-ad-ink); border-radius: 24px; background: #35c7df; box-shadow: 5px 6px 0 var(--tf-ad-ink); }
+.tf-adventure-map__viewport { height: min(57vw, 495px); min-height: 460px; overflow: hidden; touch-action: none; cursor: grab; }
+.tf-adventure-map__viewport:active { cursor: grabbing; }
+.tf-adventure-map__world { position: relative; transform-origin: 0 0; }
+.tf-adventure-map__canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.tf-adventure-point { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; min-width: 114px; min-height: 108px; padding: 0; transform: translate(-50%, -50%); border: 0; background: transparent; color: var(--tf-ad-ink); font: inherit; cursor: pointer; }
+.tf-adventure-point__building { position: relative; display: block; width: 52px; height: 42px; margin: 0 0 3px; border: 3px solid #2e2840; background: #ffe0aa; box-shadow: inset -8px 0 #e7aa81; }
+.tf-adventure-point__building::before { content: ""; position: absolute; bottom: 100%; left: -9px; width: 63px; height: 18px; border: 3px solid #2e2840; background: #e85c6f; clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+.tf-adventure-point__building span { position: absolute; left: 18px; bottom: 0; width: 12px; height: 19px; border: 2px solid #2e2840; border-bottom: 0; background: #684772; }
+.tf-adventure-point.is-practice .tf-adventure-point__building { background: #a9e3b2; }
+.tf-adventure-point.is-checkpoint .tf-adventure-point__building { height: 55px; width: 37px; background: #c1d9ec; }
+.tf-adventure-point.is-boss .tf-adventure-point__building { width: 67px; height: 57px; background: #9c79ff; }
+.tf-adventure-point.is-locked .tf-adventure-point__building { filter: grayscale(1); opacity: .8; }
+.tf-adventure-point__mark { display: grid; place-items: center; width: 39px; height: 39px; margin-top: -19px; z-index: 1; border: 3px solid #221f31; border-radius: 50%; background: #b3b0c1; box-shadow: 2px 3px 0 #221f31; font-size: 20px; font-weight: 900; }
+.tf-adventure-point.is-available .tf-adventure-point__mark, .tf-adventure-point.is-in_progress .tf-adventure-point__mark { background: var(--tf-ad-yellow); }
+.tf-adventure-point.is-completed .tf-adventure-point__mark { background: #50e797; }
+.tf-adventure-point__title { max-width: 152px; padding: 3px 7px; border: 2px solid #221f31; border-radius: 9px; background: #fffef9; box-shadow: 2px 3px 0 #221f31; font-size: 13px; font-weight: 850; line-height: 1.2; overflow-wrap: anywhere; }
+.tf-adventure-point.is-in_progress .tf-adventure-point__title { background: var(--tf-ad-yellow); }
+.tf-adventure-hero { position: absolute; z-index: 3; display: flex; align-items: flex-end; gap: 0; pointer-events: none; transform: translate(-50%, -132%); }
+.tf-adventure-hero .tf-adventure-avatar-art { min-width: 90px; min-height: 72px; }
+.tf-adventure-hero .tf-adventure-pixel:first-child { width: 72px; height: 72px; }
+.tf-adventure-hero .tf-adventure-avatar-art__fox { width: 31px; height: 31px; margin-left: -10px; }
+.tf-adventure-map__controls { position: absolute; z-index: 5; right: 12px; bottom: 12px; display: flex; align-items: center; border: 2px solid #221f31; border-radius: 11px; background: #fffef9; box-shadow: 3px 4px 0 #221f31; }
+.tf-adventure-map__controls button { min-width: 44px; min-height: 44px; padding: 4px 8px; border: 0; background: transparent; color: #221f31; font: inherit; font-weight: 850; cursor: pointer; }
+.tf-adventure-map__controls button:disabled { opacity: .4; cursor: default; }
+.tf-adventure-map--loading { display: flex; align-items: center; justify-content: center; gap: 15px; color: #221f31; }
+.tf-adventure-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; padding: 22px; }
+.tf-adventure-summary > div { display: grid; align-content: start; gap: 9px; }
+.tf-adventure-summary span { color: #5a4b69; font-size: 14px; font-weight: 750; }
+.tf-adventure-summary strong { font-size: clamp(20px, 2vw, 28px); overflow-wrap: anywhere; }
+.tf-adventure-summary progress, .tf-adventure-skills progress { width: 100%; height: 18px; accent-color: #9c79ff; }
+.tf-adventure-summary button { justify-self: start; }
+.tf-adventure-home-extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 1200px; margin: 24px auto; }
+.tf-adventure-home-extra section { padding: 22px; }
+.tf-adventure-home-extra h2 { margin: 0 0 8px; font-size: 22px; }
+.tf-adventure-home-extra p { margin: 0 0 12px; }
+.tf-adventure-home-extra a, .tf-adventure-empty a { color: #422889; font-weight: 800; }
+.tf-adventure-empty { padding: 28px; text-align: center; }
+.tf-adventure-empty .tf-adventure-pixel { width: 74px; height: 74px; }
+.tf-adventure-skills, .tf-adventure-list { padding: 18px; border: 2px solid #221f31; border-radius: 22px; background: #fffef9; }
+.tf-adventure-skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 12px; margin-top: 20px; }
+.tf-adventure-skill-grid button { display: grid; gap: 6px; min-height: 100px; padding: 14px; border: 2px solid #221f31; border-radius: 14px; background: #fffef9; color: #221f31; font: inherit; text-align: left; cursor: pointer; }
+.tf-adventure-skill-grid button strong { overflow-wrap: anywhere; }
+.tf-adventure-skill-grid button span { color: #51369a; font-weight: 800; }
+.tf-adventure-skill-grid button small { overflow-wrap: anywhere; }
+.tf-adventure-dialog { width: min(760px, calc(100vw - 28px)); max-height: min(850px, calc(100dvh - 28px)); padding: 0; border: 2px solid #221f31; border-radius: 22px; background: #fffef9; color: #221f31; box-shadow: 7px 8px 0 #221f31; }
+.tf-adventure-dialog::backdrop { background: rgb(34 31 49 / .62); }
+.tf-adventure-dialog__head { position: sticky; z-index: 1; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 2px solid #221f31; background: #fffef9; }
+.tf-adventure-dialog__head h2 { margin: 0; font-size: clamp(23px, 3vw, 32px); }
+.tf-adventure-dialog__head button { flex: 0 0 44px; height: 44px; border: 2px solid #221f31; border-radius: 10px; background: #fffef9; font-size: 28px; cursor: pointer; }
+.tf-adventure-dialog__body { padding: 20px 22px; overflow: auto; max-height: min(620px, calc(100dvh - 170px)); }
+.tf-adventure-dialog__body .tf-lesson-list { margin: 0 0 20px; padding: 0; }
+.tf-adventure-dialog .tf-lesson-card { border: 0; box-shadow: none; background: transparent; overflow: visible; }
+.tf-adventure-dialog .tf-lesson-card__heading, .tf-adventure-dialog .tf-lesson-card__description, .tf-adventure-dialog .tf-lesson-card__actions { display: none; }
+.tf-adventure-dialog .tf-lesson-card__inner { padding: 14px 0 0; overflow: visible; }
+.tf-adventure-dialog .tf-theory { --tf-font-display: "Adventure Manrope", sans-serif; --tf-font-body: "Adventure Manrope", sans-serif; font-family: "Adventure Manrope", sans-serif; }
+.tf-adventure-dialog .tf-theory :is(h4,h5,h6) { font-family: "Adventure Manrope", sans-serif; }
+.tf-adventure-dialog .tf-btn--primary { border: 2px solid #221f31; background: #ffda50; color: #221f31; box-shadow: 3px 4px 0 #221f31; }
+.tf-adventure-dialog__foot { position: sticky; bottom: 0; padding: 12px 22px; border-top: 2px solid #221f31; background: #fffef9; }
+
+@media (max-width: 600px) {
+  .tf-adventure-course__head h1 { font-size: 30px; }
+  .tf-adventure-course__head p:last-child { font-size: 15px; }
+  .tf-adventure-map__viewport { height: min(62dvh, 500px); min-height: 395px; }
+  .tf-adventure-summary, .tf-adventure-home-extra { grid-template-columns: 1fr; }
+  .tf-adventure-dialog { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; box-shadow: none; }
+  .tf-adventure-dialog__body { max-height: calc(100dvh - 160px); }
+}

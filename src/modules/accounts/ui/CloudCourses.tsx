@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Alert, Button, Card, Spinner, StateMessage } from "../../../shared/design";
+import { Alert, Button, Card, Spinner } from "../../../shared/design";
 import { cloudApi, cloudErrorMessage, type CloudCourse, type CloudCourseNode, type CloudNodeKind, type CloudNodeStatus, type CloudStudent, type CloudStudentCourseView } from "../api/client";
 import { CloudGate } from "./CloudWorkspace";
-import { StudentLessonAccordion } from "./StudentLessonAccordion";
+import { StudentAdventureCourse } from "./StudentAdventureCourse";
 import { TheoryEditorDialog } from "./TheoryEditorDialog";
 import "./cloudCourses.css";
 
@@ -48,17 +48,5 @@ function TeacherCourses(){
     {theoryNode&&selected?<TheoryEditorDialog key={theoryNode.id} courseId={selected.id} node={theoryNode} onClose={()=>setTheoryNode(null)} onSaved={m=>{ setTheoryNodes(prev=>({...prev,[theoryNode.id]:{published:m.isPublished,revision:m.revision}})); setNotice(m.isPublished?`Теория для узла «${theoryNode.title}» сохранена и опубликована`:`Теория для узла «${theoryNode.title}» сохранена как черновик`); }} />:null}
   </div>;
 }
-function StudentView({view}:{view:CloudStudentCourseView}){
-  const [local,setLocal]=useState(view); const [busy,setBusy]=useState<string|null>(null); const [error,setError]=useState<string|null>(null); useEffect(()=>setLocal(view),[view]);
-  const start=async(nodeId:string)=>{if(busy)return;setBusy(nodeId);setError(null);try{const r=await cloudApi.startCourseNode(local.course.id,nodeId);setLocal(v=>({...v,nodes:v.nodes.map(n=>n.id===nodeId?{...n,...r.node}:n)}));}catch(e){setError(cloudErrorMessage(e,"Не удалось начать узел"));}finally{setBusy(null);}};
-  const refresh=async()=>{try{const r=await cloudApi.myCourses(); if(r.current) setLocal(prev=>r.current&&r.current.course.id===prev.course.id?r.current:prev);}catch{/* тихо: узел уже показал ошибку или устаревший статус */}};
-  return <div className="tf-student-course">{error?<Alert tone="danger" title="Узел не открыт">{error}</Alert>:null}<div className="tf-course-head"><div><p className="tf-eyebrow">МОЙ КУРС</p><h2 className="tf-section-title">{local.course.title}</h2></div><Badge tone="info">Пройдено {local.completedCount} из {local.total}</Badge></div><p>{local.course.description}</p><p className="tf-course-note">Уровень для доступа к узлам: {local.level}. Узлы открываются по предшественникам. Отметка «в процессе» не начисляет монеты или XP; завершение урока подтверждает преподаватель.</p><StudentLessonAccordion nodes={local.nodes} onStart={id=>void start(id)} busy={busy} onCourseRefresh={refresh} />{!local.nodes.length?<p>В курсе пока нет узлов.</p>:null}</div>;
-}
-function StudentCourses(){
-  const [view,setView]=useState<CloudStudentCourseView|null>(null); const [loading,setLoading]=useState(true); const [error,setError]=useState<string|null>(null);
-  const load=useCallback(async()=>{setLoading(true);setError(null);try{const r=await cloudApi.myCourses();setView(r.current);}catch(e){setError(cloudErrorMessage(e,"Не удалось загрузить курс"));}finally{setLoading(false);}} ,[]);
-  useEffect(()=>{void load();},[load]);
-  return <div className="tf-courses"><PageHead eyebrow="УЧЕБА" title="Мой курс" lead="Назначенный преподавателем маршрут и доступные следующие шаги."/>{error?<Alert tone="danger" title="Курс недоступен">{error}</Alert>:null}<Button variant="secondary" onClick={()=>void load()} disabled={loading}>Обновить курс</Button>{loading?<div className="tf-courses-state"><><Spinner/><span>Загружаем курс…</span></></div>:view?<Card><StudentView view={view}/></Card>:<StateMessage icon="courses" title="Курс пока не назначен" description="Когда преподаватель назначит учебный маршрут, его узлы появятся здесь."/>}</div>;
-}
 export function CloudCoursesTeacherPage(){return <CloudGate role="teacher"><TeacherCourses/></CloudGate>;}
-export function CloudCoursesStudentPage(){return <CloudGate role="student"><StudentCourses/></CloudGate>;}
+export function CloudCoursesStudentPage(){return <CloudGate role="student"><StudentAdventureCourse/></CloudGate>;}

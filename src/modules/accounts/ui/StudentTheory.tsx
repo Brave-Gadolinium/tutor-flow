@@ -267,6 +267,7 @@ export function StudentTheory({
       if (r.result && r.result.finished) {
         setTheory((t) => (t ? { ...t, activeAttempt: null } : t));
         setFinished(r.result);
+        if (r.result.reward.granted) window.dispatchEvent(new Event("tf-student-data-changed"));
         setSelectedOption(null);
         // Итог уже получен от сервера; перечитываем теорию и историю для актуального статуса.
         void (async () => {

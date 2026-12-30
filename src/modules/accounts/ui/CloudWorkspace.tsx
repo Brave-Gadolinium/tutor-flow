@@ -1,5 +1,7 @@
 import {
   createContext,
+  lazy,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -26,10 +28,15 @@ import { CloudScheduleWorkspace, StudentSchedulePanel } from "./CloudSchedule";
 import { CloudFinancePanel } from "./CloudFinance";
 import { CloudReminderCenter } from "./CloudSettings";
 import { ShowMoreButton, useVisibleItems } from "./ShowMore";
+import { StudentAdventureHeader } from "./StudentAdventureHeader";
+import { StudentAvatarArt } from "./StudentPixelArt";
+import { useStudentAppearance } from "./useStudentAppearance";
 import "./cloudDirectory.css";
 import "./cloudWorkspace.css";
+import "./studentAdventureShell.css";
 
 type BadgeTone = "neutral" | "success" | "warning" | "danger" | "info";
+const StudentAdventureCourse = lazy(() => import("./StudentAdventureCourse").then((module) => ({ default: module.StudentAdventureCourse })));
 
 export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {
   return <span className={`tf-badge tf-badge--${tone}`}>{children}</span>;
@@ -277,23 +284,23 @@ export function CloudShell({
   const analyticsActive = location.pathname.startsWith("/app/teacher/analytics");
   const coursesActive = location.pathname.startsWith("/app/teacher/courses");
   return (
-    <div className="tf-app tf-shell tf-cloud" data-direction="paper" data-testid="cloud-shell">
+    <div className={`tf-app tf-shell tf-cloud${isTeacher ? "" : " tf-student-adventure"}`} data-direction="paper" data-testid="cloud-shell">
       <a className="tf-skip-link" href="#cloud-main">Перейти к содержимому</a>
       <aside className="tf-cloud-sidebar" aria-label="Навигация аккаунта">
         <Link to={home} className="tf-cloud-brand-link">
           <Brand caption={isTeacher ? "Кабинет преподавателя" : "Кабинет ученика"} />
         </Link>
-        <div className="tf-workspace-card">
+        {isTeacher && <div className="tf-workspace-card">
           <p className="tf-workspace-card__kicker">Серверный аккаунт</p>
           <p className="tf-workspace-card__title">{isTeacher ? "Преподаватель" : "Ученик"}</p>
           <p className="tf-workspace-card__hint">Общие данные · вход подтверждён</p>
-        </div>
+        </div>}
         <nav className="tf-nav" aria-label="Разделы">
-          <Link to={home} className="tf-nav-item" aria-current={!isTeacher || studentsActive ? "page" : undefined}>
+          <Link to={home} className="tf-nav-item" aria-current={isTeacher ? (studentsActive ? "page" : undefined) : (location.pathname === "/app/student" && !["profile", "schedule"].includes(new URLSearchParams(location.search).get("view") ?? "") ? "page" : undefined)}>
             <span className="tf-nav-item__icon"><Icon name={isTeacher ? "students" : "today"} size={19} /></span>
             <span className="tf-nav-item__text">
-              <span className="tf-nav-item__label">{isTeacher ? "Мои ученики" : "Мой профиль"}</span>
-              <span className="tf-nav-item__hint">{isTeacher ? "доступ и карточки" : "учёба и расписание"}</span>
+              <span className="tf-nav-item__label">{isTeacher ? "Мои ученики" : "Карта мира"}</span>
+              {isTeacher && <span className="tf-nav-item__hint">доступ и карточки</span>}
             </span>
           </Link>
           {isTeacher ? (
@@ -343,27 +350,25 @@ export function CloudShell({
               <span className="tf-nav-item__label">Босс и магазин</span>
             </Link></>
           ) : (<>
-            <Link to="/app/student/courses" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/student/courses") ? "page" : undefined}>
+            <Link to="/app/student/courses?view=skills" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/student/courses") && new URLSearchParams(location.search).get("view") === "skills" ? "page" : undefined}>
               <span className="tf-nav-item__icon"><Icon name="courses" size={19} /></span>
               <span className="tf-nav-item__text">
-                <span className="tf-nav-item__label">Мой курс</span>
-                <span className="tf-nav-item__hint">узлы и прогресс</span>
+                <span className="tf-nav-item__label">Навыки</span>
               </span>
             </Link>
             <Link to="/app/student/homework" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/student/homework") ? "page" : undefined}>
               <span className="tf-nav-item__icon" aria-hidden="true"><Icon name="courses" /></span>
-              <span className="tf-nav-item__label">Мои задания</span>
+              <span className="tf-nav-item__label">Задания</span>
+            </Link>
+            <Link to="/app/student/shop?view=inventory" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/student/shop") ? "page" : undefined}>
+              <span className="tf-nav-item__icon"><Icon name="courses" size={19} /></span>
+              <span className="tf-nav-item__text">
+                <span className="tf-nav-item__label">Инвентарь</span>
+              </span>
             </Link>
             <Link to="/app/student/rewards" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/student/rewards") ? "page" : undefined}>
               <span className="tf-nav-item__icon"><Icon name="courses" size={19} /></span>
-              <span className="tf-nav-item__text">
-                <span className="tf-nav-item__label">Мои награды</span>
-                <span className="tf-nav-item__hint">монеты, опыт, достижения</span>
-              </span>
-            </Link>
-            <Link to="/app/student/shop" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/student/shop") ? "page" : undefined}>
-              <span className="tf-nav-item__icon" aria-hidden="true"><Icon name="courses" /></span>
-              <span className="tf-nav-item__label">Магазин и боссы</span>
+              <span className="tf-nav-item__label">Достижения</span>
             </Link></>
           )}
           <Link to="/app/settings" className="tf-nav-item" aria-current={location.pathname === "/app/settings" ? "page" : undefined}>
@@ -381,17 +386,10 @@ export function CloudShell({
       </aside>
       <div className="tf-workspace">
         <CloudReminderCenter user={user} />
-        <header className="tf-cloud-mobile">
-          <Link to={home} className="tf-cloud-brand-link"><Brand caption="Сервер" /></Link>
-          <Button variant="secondary" size="sm" onClick={() => void onLogout()}>Выйти</Button>
-        </header>
-        <header className="tf-cloud-topbar" aria-label="Текущий аккаунт и дата">
-          <span className="tf-date">{formatDateOnly(new Date())}</span>
-          <div className="tf-cloud-topbar__account">
-            <span className="tf-cloud-email">{user.email}</span>
-            <Button variant="secondary" size="sm" onClick={() => void onLogout()}>Выйти</Button>
-          </div>
-        </header>
+        {isTeacher ? <>
+          <header className="tf-cloud-mobile"><Link to={home} className="tf-cloud-brand-link"><Brand caption="Сервер" /></Link><Button variant="secondary" size="sm" onClick={() => void onLogout()}>Выйти</Button></header>
+          <header className="tf-cloud-topbar" aria-label="Текущий аккаунт и дата"><span className="tf-date">{formatDateOnly(new Date())}</span><div className="tf-cloud-topbar__account"><span className="tf-cloud-email">{user.email}</span><Button variant="secondary" size="sm" onClick={() => void onLogout()}>Выйти</Button></div></header>
+        </> : <header className="tf-adventure-topbar" aria-label="Профиль и игровой прогресс"><StudentAdventureHeader /></header>}
         <main id="cloud-main" className="tf-main tf-cloud-main" tabIndex={-1}>{children}</main>
       </div>
     </div>
@@ -1240,6 +1238,7 @@ function CloudTeacherWorkspace() {
 
 function CloudStudentWorkspace() {
   const { unauthorized } = useCloud();
+  const equipped = useStudentAppearance();
   const [data, setData] = useState<{ profile: { studentId: string; name: string; email: string }; lessons: CloudLesson[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -1302,7 +1301,7 @@ function CloudStudentWorkspace() {
           <>
             <Card className="tf-cloud-student-profile">
               <div className="tf-cloud-student-hero__identity">
-                <span className="tf-avatar tf-cloud-avatar-large" aria-hidden="true">{initials(data.profile.name)}</span>
+                <StudentAvatarArt equipped={equipped} />
                 <div>
                   <p className="tf-page-eyebrow">Ученик Tutor Flow</p>
                   <h2 className="tf-cloud-profile-name">{data.profile.name}</h2>
@@ -1345,10 +1344,24 @@ export function CloudTeacherPage() {
 }
 
 export function CloudStudentPage() {
+  return <CloudGate role="student"><CloudStudentLanding /></CloudGate>;
+}
+
+function CloudStudentLanding() {
+  const location = useLocation();
+  if (["profile", "schedule"].includes(new URLSearchParams(location.search).get("view") ?? "")) return <CloudStudentWorkspace />;
+  return <><Suspense fallback={<div className="tf-adventure-map tf-adventure-map--loading" role="status">Загружаем карту…</div>}><StudentAdventureCourse /></Suspense><StudentHomeExtras /></>;
+}
+
+function StudentHomeExtras() {
+  const [data, setData] = useState<Awaited<ReturnType<typeof cloudApi.myLearning>> | null>(null);
+  useEffect(() => { let alive = true; void cloudApi.myLearning().then((result) => { if (alive) setData(result); }).catch(() => undefined); return () => { alive = false; }; }, []);
+  const next = data?.lessons.filter((lesson) => lesson.status === "scheduled").sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
   return (
-    <CloudGate role="student">
-      <CloudStudentWorkspace />
-    </CloudGate>
+    <div className="tf-adventure-home-extra">
+      <section><h2>Ближайшее занятие</h2>{next ? <p>{next.title} · {formatDateTime(next.startsAt)} · {next.durationMin} мин</p> : <p>{data ? "Пока нет запланированных занятий" : "Загружаем расписание…"}</p>}<Link to="/app/student?view=schedule">Расписание</Link></section>
+      <section><h2>Твои задания</h2><p>Посмотри, что сейчас ждёт проверки или ответа.</p><Link to="/app/student/homework">Открыть задания</Link></section>
+    </div>
   );
 }
 
