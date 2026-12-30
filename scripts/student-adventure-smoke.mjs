@@ -26,6 +26,10 @@ const theory = {
   test: { requiredForProgression: false, isPublished: true, gating: false, passed: false, passedAt: null, attemptsCount: 0, bestScore: null, lastAttempt: null }, activeAttempt: null,
 };
 
+const scheduledLesson = { id: "lesson-1", title: "Практика циклов", startsAt: new Date(Date.now() + 86_400_000).toISOString(), durationMin: 45, status: "scheduled" };
+const sampleAchievement = { id: "ach-1", code: "first_step", title: "Первый шаг", description: "Первый пройденный урок.", iconId: "star", rewardCoins: 20, rewardXp: 10, unlockedAt: "2026-12-29T10:00:00.000Z" };
+const sampleAssignment = { id: "hw-1", studentId: "student", courseNodeId: "variables", courseNodeTitle: "Переменные", title: "Ключи и переменные", description: "Посчитай ключи.", dueAt: new Date(Date.now() + 2 * 86_400_000).toISOString(), status: "assigned", revision: 1, rewardRevision: 1, rewardTier: "standard", coinsAwarded: 0, xpAwarded: 0, teacherComment: "", submittedAt: null, reviewedAt: null, createdAt: "2026-12-28T10:00:00.000Z", updatedAt: "2026-12-28T10:00:00.000Z" };
+
 async function check(width, height) {
   nodes.find((node) => node.id === "functions").status = "available";
   balance.coins = 350; balance.xp = 1240;
@@ -39,10 +43,10 @@ async function check(width, height) {
     let response;
     if (path === "/api/v1/auth/me") response = { user: { id: "student", email: "student@example.test", role: "student", emailConfirmed: true } };
     else if (path === "/api/v1/me/courses") response = { current: { course, nodes, level: 7, completedCount: 1, total: nodes.length } };
-    else if (path === "/api/v1/me/learning") response = { profile: { studentId: "student", name: "Миша", email: "student@example.test" }, lessons: [] };
-    else if (path === "/api/v1/me/rewards") response = { balance, transactions: [], achievements: [] };
+    else if (path === "/api/v1/me/learning") response = { profile: { studentId: "student", name: "Миша", email: "student@example.test" }, lessons: [scheduledLesson] };
+    else if (path === "/api/v1/me/rewards") response = { balance, transactions: [], achievements: [sampleAchievement, { ...sampleAchievement, id: "ach-2", code: "second", title: "Мастер циклов", unlockedAt: null }] };
     else if (path === "/api/v1/me/schedule") response = { occurrences: [] };
-    else if (path === "/api/v1/me/homework") response = { assignments: [] };
+    else if (path === "/api/v1/me/homework") response = { assignments: [sampleAssignment] };
     else if (path === "/api/v1/me/boss") response = { course: { id: "course", title: course.title }, bosses: [] };
     else if (path === "/api/v1/me/shop") response = { balance, items: [], inventory: [], equipped: [] };
     else if (path.endsWith("/nodes/cycles/theory")) response = theory;
@@ -56,6 +60,12 @@ async function check(width, height) {
   await page.goto(`${base}/app/student`);
   await page.getByRole("heading", { name: "Карта мира" }).waitFor();
   await page.getByRole("button", { name: /Циклы.*Продолжить/ }).waitFor();
+  if (width === 1440 || width === 390) {
+    await page.getByText("Практика циклов").waitFor();
+    await page.getByText("Ключи и переменные").waitFor();
+    await page.locator(".tf-adventure-home-achievement").getByText("Первый шаг").waitFor();
+    await page.getByRole("link", { name: /Открыть задания · 1/ }).waitFor();
+  }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   if (overflow) throw new Error(`Horizontal overflow at ${width}px`);
   await page.screenshot({ path: resolve(shots, `map-${width}.png`), fullPage: true });

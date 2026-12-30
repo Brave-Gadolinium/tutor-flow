@@ -2,11 +2,32 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { useLocation } from "react-router-dom";
 import { Alert, Button, Card, Spinner, StateMessage } from "../../../shared/design";
 import { cloudApi, cloudErrorMessage, type CloudBossList, type CloudBossResult, type CloudInventoryEntry, type CloudMyBoss, type CloudMyShop, type CloudRewardBalance, type CloudShopItem, type CloudShopSlot, type CloudStudent } from "../api/client";
-import { CloudGate } from "./CloudWorkspace";
+import { CloudGate, useCloudSession } from "./CloudWorkspace";
 import { StudentPixelArt } from "./StudentPixelArt";
 import "./cloudBossShop.css";
 
 const uid = () => crypto.randomUUID();
+// Ключ покупки хранится в sessionStorage до подтверждения: после перезагрузки вкладки повтор уходит с тем же ключом.
+const PENDING_PURCHASE_PREFIX = "tf-student-pending-purchases:";
+type PendingPurchase = { key: string; priceCoins: number };
+function loadPendingPurchases(userId: string): Record<string, PendingPurchase> {
+  try {
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(PENDING_PURCHASE_PREFIX + userId) ?? "{}");
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const result: Record<string, PendingPurchase> = {};
+    for (const [itemKey, value] of Object.entries(parsed as Record<string, unknown>)) {
+      const entry = value as Partial<PendingPurchase> | null;
+      if (entry && typeof entry.key === "string" && entry.key.length > 0 && typeof entry.priceCoins === "number" && Number.isFinite(entry.priceCoins)) result[itemKey] = { key: entry.key, priceCoins: entry.priceCoins };
+    }
+    return result;
+  } catch { return {}; }
+}
+function savePendingPurchases(userId: string, pending: Record<string, PendingPurchase>) {
+  try {
+    if (Object.keys(pending).length === 0) sessionStorage.removeItem(PENDING_PURCHASE_PREFIX + userId);
+    else sessionStorage.setItem(PENDING_PURCHASE_PREFIX + userId, JSON.stringify(pending));
+  } catch { /* Хранилище недоступно: ключ останется в памяти до конца сессии вкладки. */ }
+}
 const fmt = (iso: string) => new Date(iso).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" });
 const slotName: Record<CloudShopSlot, string> = { avatar: "Аватар", frame: "Рамка", background: "Фон", badge: "Значок", accessory: "Аксессуар" };
 const statusName: Record<string, string> = { locked: "Закрыт", available: "Доступен", in_progress: "В процессе", completed: "Пройден" };
@@ -144,23 +165,34 @@ function StudentBossShop() {
   const [bosses, setBosses] = useState<{ course: { id: string; title: string } | null; bosses: CloudMyBoss[]; note?: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null); const [error, setError] = useState<string | null>(null); const [notice, setNotice] = useState<string | null>(null);
   const [preview, setPreview] = useState<CloudShopItem | null>(null);
-  const pendingKeys = useRef<Record<string, string>>({});
+  const { user } = useCloudSession();
+  const pendingKeys = useRef<Record<string, PendingPurchase>>(loadPendingPurchases(user.id));
+  useEffect(() => { pendingKeys.current = loadPendingPurchases(user.id); }, [user.id]);
   const busyRef = useRef(false);
   const load = useCallback(async () => {
     const [shopResult, bossResult] = await Promise.allSettled([cloudApi.myShop(), cloudApi.myBosses()]);
-    if (shopResult.status === "fulfilled") setShop(shopResult.value);
+    if (shopResult.status === "fulfilled") {
+      const next = shopResult.value;
+      const pending = pendingKeys.current;
+      let changed = false;
+      for (const itemKey of Object.keys(pending)) if (next.inventory.some((entry) => entry.item.key === itemKey)) { delete pending[itemKey]; changed = true; }
+      if (changed) savePendingPurchases(user.id, pending);
+      setShop(next);
+    }
     if (bossResult.status === "fulfilled") setBosses(bossResult.value);
     setError(shopResult.status === "rejected" ? cloudErrorMessage(shopResult.reason, "Не удалось загрузить инвентарь") : bossResult.status === "rejected" ? cloudErrorMessage(bossResult.reason, "Не удалось загрузить контрольные") : null);
-  }, []);
+  }, [user.id]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (!bosses || !location.hash) return; try { const id = decodeURIComponent(location.hash.slice(1)); if (id.startsWith("boss-")) document.getElementById(id)?.scrollIntoView({ block: "start" }); } catch { /* Некорректный фрагмент ссылки не должен закрывать инвентарь. */ } }, [bosses, location.hash]);
   const buy = async (item: CloudShopItem) => {
     if (busyRef.current || !shop || !item.isActive || shop.inventory.some(entry => entry.item.key === item.key)) return;
     if (!window.confirm(`Купить «${item.title}» за ${item.priceCoins} монет? После покупки останется ${Math.max(0, shop.balance.coins - item.priceCoins)}.`)) return;
     busyRef.current = true; setBusy(`buy-${item.key}`); setError(null); setNotice(null);
-    const key = pendingKeys.current[item.key] ?? uid(); pendingKeys.current[item.key] = key;
-    try { const r = await cloudApi.purchaseShopItem(item.key, key); delete pendingKeys.current[item.key]; setShop({ ...shop, balance: r.balance }); setNotice(r.entry.equipped ? `Покупка подтверждена: «${item.title}» надет на героя.` : `Покупка подтверждена: «${item.title}» в инвентаре. Его можно надеть отдельно.`); await load(); window.dispatchEvent(new Event("tf-student-data-changed")); }
-    catch (e) { const latest = await cloudApi.myShop().catch(() => null); if (latest) { setShop(latest); if (latest.inventory.some(entry => entry.item.key === item.key)) { delete pendingKeys.current[item.key]; setNotice(`«${item.title}» уже в коллекции.`); } else setError(cloudErrorMessage(e, "Покупка не подтверждена. Повтори попытку после проверки баланса.")); } else setError("Не удалось проверить покупку. Повтори попытку позже."); }
+    const stored = pendingKeys.current[item.key];
+    const key = stored && stored.priceCoins === item.priceCoins ? stored.key : uid();
+    pendingKeys.current[item.key] = { key, priceCoins: item.priceCoins }; savePendingPurchases(user.id, pendingKeys.current);
+    try { const r = await cloudApi.purchaseShopItem(item.key, key); delete pendingKeys.current[item.key]; savePendingPurchases(user.id, pendingKeys.current); setShop({ ...shop, balance: r.balance }); setNotice(r.replayed ? `Покупка уже подтверждена ранее: «${item.title}» ${r.entry.equipped ? "на герое" : "в инвентаре"}.` : r.entry.equipped ? `Покупка подтверждена: «${item.title}» надет на героя.` : `Покупка подтверждена: «${item.title}» в инвентаре. Его можно надеть отдельно.`); await load(); window.dispatchEvent(new Event("tf-student-data-changed")); }
+    catch (e) { const latest = await cloudApi.myShop().catch(() => null); if (latest) { setShop(latest); if (latest.inventory.some(entry => entry.item.key === item.key)) { delete pendingKeys.current[item.key]; savePendingPurchases(user.id, pendingKeys.current); setNotice(`«${item.title}» уже в коллекции.`); } else setError(cloudErrorMessage(e, "Покупка не подтверждена. Повтори попытку после проверки баланса.")); } else setError("Не удалось проверить покупку. Повтори попытку позже."); }
     finally { busyRef.current = false; setBusy(null); }
   };
   const toggle = async (entry: CloudInventoryEntry, next: boolean) => {

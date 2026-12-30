@@ -18,6 +18,7 @@ import {
   ApiError,
   cloudApi,
   cloudErrorMessage,
+  type CloudHomeworkAssignment,
   type CloudInvitation,
   type CloudLesson,
   type CloudStudent,
@@ -1353,14 +1354,63 @@ function CloudStudentLanding() {
   return <><Suspense fallback={<div className="tf-adventure-map tf-adventure-map--loading" role="status">Загружаем карту…</div>}><StudentAdventureCourse /></Suspense><StudentHomeExtras /></>;
 }
 
+type StudentHomeData = {
+  learning: Awaited<ReturnType<typeof cloudApi.myLearning>> | null;
+  homework: CloudHomeworkAssignment[] | null;
+  rewards: Awaited<ReturnType<typeof cloudApi.getMyRewards>> | null;
+};
+const homeHomeworkStatus: Record<CloudHomeworkAssignment["status"], string> = { assigned: "Назначено", submitted: "Сдано на проверку", reviewed: "Проверено", returned: "Возвращено на доработку" };
+
 function StudentHomeExtras() {
-  const [data, setData] = useState<Awaited<ReturnType<typeof cloudApi.myLearning>> | null>(null);
-  useEffect(() => { let alive = true; void cloudApi.myLearning().then((result) => { if (alive) setData(result); }).catch(() => undefined); return () => { alive = false; }; }, []);
-  const next = data?.lessons.filter((lesson) => lesson.status === "scheduled").sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+  const [data, setData] = useState<StudentHomeData | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const onChanged = () => setReloadToken((value) => value + 1);
+    window.addEventListener("tf-student-data-changed", onChanged);
+    void Promise.allSettled([cloudApi.myLearning(), cloudApi.myHomework(), cloudApi.getMyRewards()]).then(([learning, homework, rewards]) => {
+      if (!alive) return;
+      setData({
+        learning: learning.status === "fulfilled" ? learning.value : null,
+        homework: homework.status === "fulfilled" ? homework.value.assignments : null,
+        rewards: rewards.status === "fulfilled" ? rewards.value : null,
+      });
+      setFailed([learning, homework, rewards].some((result) => result.status === "rejected"));
+    });
+    return () => { alive = false; window.removeEventListener("tf-student-data-changed", onChanged); };
+  }, [reloadToken]);
+
+  const lessons = data?.learning?.lessons ?? [];
+  const next = lessons.filter((lesson) => lesson.status === "scheduled" && Date.parse(lesson.startsAt) >= Date.now() - 60_000).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
+  const futureLessons = lessons.filter((lesson) => lesson.status === "scheduled" && Date.parse(lesson.startsAt) >= Date.now() - 60_000);
+  const assignments = data?.homework ?? [];
+  const dueTime = (value: string | null) => value ? Date.parse(value) : Number.POSITIVE_INFINITY;
+  const waiting = assignments.filter((item) => item.status === "assigned" || item.status === "returned").sort((a, b) => dueTime(a.dueAt) - dueTime(b.dueAt) || Date.parse(a.updatedAt) - Date.parse(b.updatedAt))[0];
+  const submitted = assignments.filter((item) => item.status === "submitted").sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0];
+  const homework = waiting ?? submitted ?? [...assignments].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0];
+  const unlocked = (data?.rewards?.achievements ?? []).filter((item) => item.unlockedAt).sort((a, b) => Date.parse(b.unlockedAt!) - Date.parse(a.unlockedAt!));
+  const lockedCount = (data?.rewards?.achievements.length ?? 0) - unlocked.length;
+  const activeCount = assignments.filter((item) => item.status !== "reviewed").length;
+
   return (
-    <div className="tf-adventure-home-extra">
-      <section><h2>Ближайшее занятие</h2>{next ? <p>{next.title} · {formatDateTime(next.startsAt)} · {next.durationMin} мин</p> : <p>{data ? "Пока нет запланированных занятий" : "Загружаем расписание…"}</p>}<Link to="/app/student?view=schedule">Расписание</Link></section>
-      <section><h2>Твои задания</h2><p>Посмотри, что сейчас ждёт проверки или ответа.</p><Link to="/app/student/homework">Открыть задания</Link></section>
+    <div className="tf-adventure-home-extra tf-adventure-home-extra--rich" aria-label="События учёбы">
+      <section>
+        <h2><span className="tf-adventure-home-card__glyph" aria-hidden="true">✦</span>Ближайшее занятие</h2>
+        {next ? <><p className="tf-adventure-home-card__lead">{next.title}</p><p className="tf-adventure-home-card__meta">{formatDateTime(next.startsAt)} · {next.durationMin} мин</p>{futureLessons.length > 1 && <p className="tf-adventure-home-card__meta">Всего запланировано: {futureLessons.length}</p>}</> : <p className="tf-adventure-home-card__lead">{!data ? "Загружаем расписание…" : data.learning ? "Пока нет запланированных занятий" : "Расписание сейчас недоступно"}</p>}
+        <Link to="/app/student?view=schedule">Расписание</Link>
+      </section>
+      <section>
+        <h2><span className="tf-adventure-home-card__glyph" aria-hidden="true">✎</span>Твои задания</h2>
+        {homework ? <><div className="tf-adventure-home-card__row"><strong className="tf-adventure-home-card__lead">{homework.title}</strong><span className={`tf-adventure-home-chip is-${homework.status}`}>{homeHomeworkStatus[homework.status]}</span></div><p className="tf-adventure-home-card__meta">{homework.courseNodeTitle ? `Тема: ${homework.courseNodeTitle}. ` : ""}{homework.dueAt ? `Срок: ${formatDateTime(homework.dueAt)}` : "Без срока"}{activeCount > 1 ? ` · Ещё активных: ${activeCount - 1}` : ""}</p></> : <p className="tf-adventure-home-card__lead">{!data ? "Загружаем задания…" : data.homework === null ? "Задания сейчас недоступны" : "Заданий пока нет — загляни позже."}</p>}
+        <Link to="/app/student/homework">Открыть задания{activeCount > 0 ? ` · ${activeCount}` : ""}</Link>
+      </section>
+      <section>
+        <h2><span className="tf-adventure-home-card__glyph" aria-hidden="true">★</span>Последние достижения</h2>
+        {unlocked.length > 0 ? <div className="tf-adventure-home-achievements">{unlocked.slice(0, 2).map((item) => <div key={item.id} className="tf-adventure-home-achievement"><span className="tf-adventure-achievement-glyph" aria-hidden="true">{item.title.slice(0, 1)}</span><div><strong>{item.title}</strong><small>{item.unlockedAt ? formatDateTime(item.unlockedAt) : ""} · +{item.rewardCoins} монет, +{item.rewardXp} XP</small></div></div>)}</div> : <p className="tf-adventure-home-card__lead">{!data ? "Загружаем достижения…" : data.rewards === null ? "Достижения сейчас недоступны" : lockedCount > 0 ? "Пока нет открытых достижений. Первые ждут впереди!" : "Достижения появятся после первых побед."}</p>}
+        <Link to="/app/student/rewards">Все достижения{unlocked.length > 0 ? ` · ${unlocked.length}` : ""}</Link>
+      </section>
+      {failed && <p className="tf-adventure-home-extra__error" role="status">Часть данных не загрузилась. <button type="button" onClick={() => setReloadToken((value) => value + 1)}>Повторить</button></p>}
     </div>
   );
 }
