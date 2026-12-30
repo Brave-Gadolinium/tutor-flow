@@ -26,7 +26,7 @@ import { CloudScheduleWorkspace, StudentSchedulePanel } from "./CloudSchedule";
 import { CloudFinancePanel } from "./CloudFinance";
 import { CloudReminderCenter } from "./CloudSettings";
 import { ShowMoreButton, useVisibleItems } from "./ShowMore";
-import "../../students/ui/studentDirectory.css";
+import "./cloudDirectory.css";
 import "./cloudWorkspace.css";
 
 type BadgeTone = "neutral" | "success" | "warning" | "danger" | "info";
@@ -72,10 +72,7 @@ export function AuthLayout({
         <h1 className="tf-cloud-auth__title">{title}</h1>
         <p className="tf-cloud-auth__lead">{description}</p>
         {children}
-        <p className="tf-cloud-auth__foot">
-          Аккаунты и общие данные работают через сервер.{" "}
-          <Link to="/">Локальная демонстрация T01–T05</Link> остаётся отдельным режимом разработки.
-        </p>
+        <p className="tf-cloud-auth__foot">Аккаунты и общие данные работают через сервер.</p>
       </main>
     </div>
   );

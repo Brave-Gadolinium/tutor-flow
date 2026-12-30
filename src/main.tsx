@@ -3,8 +3,7 @@ import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
 import { router } from "./app/router";
 import { ErrorBoundary } from "./app/ErrorBoundary";
-import "./shared/ui/styles.css";
-import "./shared/ui/game.css";
+import "./shared/design/base.css";
 import "./shared/design/tokens.css";
 import "./shared/design/design.css";
 

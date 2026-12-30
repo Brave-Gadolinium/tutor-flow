@@ -15,7 +15,7 @@ export default defineConfig({
   server: { proxy: apiProxy },
   preview: { proxy: apiProxy },
   test: {
-    // E2E-сценарии запускаются отдельно через Playwright (npm run test:e2e).
+    // Браузерные сценарии запускаются отдельными node-скриптами против собранного приложения.
     include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
     globals: true,

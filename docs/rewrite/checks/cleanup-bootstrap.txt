@@ -1,0 +1,5 @@
+
+> tutor-planner@0.1.0 backend:bootstrap-teacher
+> tsx backend/src/cli/bootstrapTeacher.ts
+
+Teacher account created: cleanup.teacher@example.test (451a267c-183e-421c-85eb-8a1ef0289022)

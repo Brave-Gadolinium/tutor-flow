@@ -1,0 +1,30 @@
+[2026-12-30T06:09:38.512Z] STEP API-сетап: synthetic teacher/course/nodes/students
+[2026-12-30T06:09:39.095Z] PASS API-сетап: synthetic teacher/course/nodes/students (583 мс)
+[2026-12-30T06:09:39.149Z] STEP Учитель: вход, валидация, создание теории+3 вопросов, черновик, конфликт, публикация (UI)
+[2026-12-30T06:09:42.292Z] screenshot docs/rewrite/checks/stage58/chromium/shots/teacher-conflict-1440.png
+[2026-12-30T06:09:43.107Z] screenshot docs/rewrite/checks/stage58/chromium/shots/teacher-editor-1440.png
+[2026-12-30T06:09:44.335Z] PASS Учитель: вход, валидация, создание теории+3 вопросов, черновик, конфликт, публикация (UI) (5186 мс)
+[2026-12-30T06:09:44.385Z] STEP Ученик (390×844): теория, rich blocks, копирование кода, отметки разделов, reload, блокировка D
+[2026-12-30T06:09:45.894Z] student blocks probe: {"headings":["Как работает код в JavaScript"],"hasCodePre":["const answer: number = 2 + 2;\nconsole.log(answer);"],"preFont":"ui-monospace, \"Cascadia Code\", SFMono-Regular, Consolas, \"Liberation Mono\", monospace"}
+[2026-12-30T06:09:50.139Z]   серверная причина старта D до pass: NODE_LOCKED
+[2026-12-30T06:09:51.347Z] screenshot docs/rewrite/checks/stage58/chromium/shots/student-theory-390.png
+[2026-12-30T06:09:53.880Z]   навигация по вопросам после reload: [{"label":"Вопрос 1, отвечен","current":null,"disabled":false},{"label":"Вопрос 2, текущий","current":"step","disabled":false},{"label":"Вопрос 3, ещё недоступен","current":null,"disabled":true}]
+[2026-12-30T06:09:54.731Z] screenshot docs/rewrite/checks/stage58/chromium/shots/student-result-390.png
+[2026-12-30T06:09:59.528Z] PASS Ученик (390×844): теория, rich blocks, копирование кода, отметки разделов, reload, блокировка D (15143 мс)
+[2026-12-30T06:09:59.528Z] STEP API: gate-ученик — серверный гейт THEORY_TEST_REQUIRED до pass и разблокировка после pass
+[2026-12-30T06:09:59.650Z] PASS API: gate-ученик — серверный гейт THEORY_TEST_REQUIRED до pass и разблокировка после pass (122 мс)
+[2026-12-30T06:09:59.650Z] STEP Учитель UI: история попыток по ученикам — фильтр, ответы, баллы, время, награда
+[2026-12-30T06:10:00.479Z] screenshot docs/rewrite/checks/stage58/chromium/shots/teacher-history-1440.png
+[2026-12-30T06:10:00.511Z] PASS Учитель UI: история попыток по ученикам — фильтр, ответы, баллы, время, награда (861 мс)
+[2026-12-30T06:10:00.511Z] STEP API: награда ровно один раз (rewards API + ledger БД) и изоляция наград
+[2026-12-30T06:10:00.521Z] PASS API: награда ровно один раз (rewards API + ledger БД) и изоляция наград (10 мс)
+[2026-12-30T06:10:00.521Z] STEP Преподаватель подтверждает завершение L (API PUT progress); ученик: reload, D доступен, «Начать узел», старый UI без теории
+[2026-12-30T06:10:02.247Z] PASS Преподаватель подтверждает завершение L (API PUT progress); ученик: reload, D доступен, «Начать узел», старый UI без теории (1726 мс)
+[2026-12-30T06:10:02.248Z] STEP Сводка: утечки, консоль, скриншоты
+[2026-12-30T06:10:02.248Z]   teacher console errors: ["[teacher] Failed to load resource: the server responded with a status of 409 (Conflict)"]
+[2026-12-30T06:10:02.248Z]   student console errors: []
+[2026-12-30T06:10:02.248Z] PASS Сводка: утечки, консоль, скриншоты (0 мс)
+[2026-12-30T06:10:02.248Z] === FINAL REPORT ===
+[2026-12-30T06:10:02.248Z] PASS: шагов 8, проверок 397
+[2026-12-30T06:10:02.248Z] === FINAL REPORT === ok=true checks=397 steps=8 axe=[{"label":"редактор теории (диалог)","vp":"1440x1000","total":0,"serious":0,"ids":[]},{"label":"блок теории ученика (до теста)","vp":"390x844","total":0,"serious":0,"ids":[]},{"label":"блок теории ученика (после теста)","vp":"1440x1000","total":0,"serious":0,"ids":[]}] overflow=[{"label":"диалог редактора теории","vp":"1440x1000","ok":true},{"label":"страница курсов преподавателя","vp":"1440x1000","ok":true},{"label":"блок теории ученика","vp":"390x844","ok":true},{"label":"блок теории ученика","vp":"1440x1000","ok":true},{"label":"блок теории ученика","vp":"768x1024","ok":true},{"label":"блок теории ученика","vp":"320x720","ok":true},{"label":"вся страница ученика","vp":"320x720","ok":true},{"label":"вся страница ученика","vp":"768x1024","ok":true},{"label":"вся страница ученика","vp":"1440x1000","ok":true},{"label":"вся страница ученика после подтверждения (L открыт)","vp":"390x844","ok":true},{"label":"блок теории L после подтверждения","vp":"390x844","ok":true}]
+[2026-12-30T06:10:02.249Z] screenshots: ["docs/rewrite/checks/stage58/chromium/shots/teacher-editor-1440.png","docs/rewrite/checks/stage58/chromium/shots/student-theory-390.png","docs/rewrite/checks/stage58/chromium/shots/student-result-390.png"]

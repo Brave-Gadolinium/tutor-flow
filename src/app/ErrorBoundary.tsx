@@ -11,14 +11,16 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <main className="not-found-page" aria-labelledby="ui-error-title">
-        <div className="not-found-page__card">
-          <p className="tag">Ошибка интерфейса</p>
-          <h1 id="ui-error-title">Не удалось показать раздел</h1>
-          <p className="section-copy">Данные не отправлялись повторно. Попробуйте показать раздел заново; если ошибка останется, вернитесь на главный экран.</p>
-          <div className="button-row">
-            <button className="button" type="button" onClick={() => this.setState({ failed: false })}>Повторить</button>
-            <a className="ghost-button" href="/app/teacher">На главную</a>
+      <main className="tf-app" aria-labelledby="ui-error-title">
+        <div className="tf-card" style={{ maxWidth: 560, margin: "10vh auto", padding: 28 }}>
+          <p className="tf-page-eyebrow">Ошибка интерфейса</p>
+          <h1 id="ui-error-title" className="tf-page-title">Не удалось показать раздел</h1>
+          <p>Данные не отправлялись повторно. Попробуйте показать раздел заново или вернитесь ко входу.</p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+            <button className="tf-btn tf-btn--primary" type="button" onClick={() => this.setState({ failed: false })}>
+              Повторить
+            </button>
+            <a className="tf-btn tf-btn--secondary" href="/login">Ко входу</a>
           </div>
         </div>
       </main>

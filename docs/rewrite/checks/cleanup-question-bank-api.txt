@@ -1,0 +1,863 @@
+
+== Подготовка: свежая synthetic БД, миграции 001–024, bootstrap преподавателей, свой backend ==
+  synthetic DB: tutor_flow_bank (создана заново)
+  ok  применено 24 миграции (001–024)
+  ok  последняя применённая миграция — 024_question_bank.sql
+  ok  миграция 023 (теория) применена перед 024
+  ok  порт 3109 свободен до запуска собственного backend (чужие процессы не перехватываются)
+  ok  два преподавателя созданы через bootstrap CLI (секреты не печатаются)
+  ok  собственный backend поднялся на http://127.0.0.1:3109 (/healthz 200)
+  ok  вход преподавателя A → HTTP 200
+  ok  вход преподавателя B → HTTP 200
+  ok  сессионные cookie преподавателей получены
+  ok  id пользователя-преподавателя A получен из БД для прямых SQL-проверок
+  ok  создан курс «Stage57 курс 1 575a4ebc» → HTTP 201
+  ok  создан курс «Stage57 курс 2 575a4ebc» → HTTP 201
+  ok  создан курс «Stage57 курс B 575a4ebc» → HTTP 201
+  ok  создан узел «Курс 1 / урок 1» → HTTP 201
+  ok  создан узел «Курс 1 / урок 2» → HTTP 201
+  ok  создан узел «Курс 1 / урок 3» → HTTP 201
+  ok  создан узел «Курс 2 / урок 1» → HTTP 201
+  ok  создан узел «Курс 2 / урок 2» → HTTP 201
+  ok  создан узел «Курс 2 / урок 3» → HTTP 201
+  ok  создан узел «Курс B / урок 1» → HTTP 201
+  ok  курсы и узлы для материалов созданы
+  ok  создан ученик Ученик Банка → HTTP 201
+  ok  ученик Ученик Банка принял приглашение → HTTP 200
+  ok  ученик s1 преподавателя A создан и вошёл
+  ok  создан ученик Ученик Банка 2 → HTTP 201
+  ok  ученик Ученик Банка 2 принял приглашение → HTTP 200
+  ok  ученик s2 преподавателя A создан и вошёл (у студента может быть только один активный курс, поэтому курс 2 назначен s2)
+  ok  s2 — отдельный профиль ученика
+  ok  курс прочитан для назначения → HTTP 200
+  ok  s1 назначен курс 1 → HTTP 200
+  ok  курс прочитан для назначения → HTTP 200
+  ok  s2 назначен курс 2 → HTTP 200
+
+== A. Доступ к банку: аноним 401, ученик 403, только преподаватель ==
+  ok  аноним GET /question-bank → HTTP 401
+  ok  аноним GET /question-bank → код UNAUTHENTICATED
+  ok  аноним POST /question-bank → HTTP 401
+  ok  аноним POST /question-bank → код UNAUTHENTICATED
+  ok  аноним GET /question-bank/:id → HTTP 401
+  ok  аноним GET /question-bank/:id → код UNAUTHENTICATED
+  ok  аноним PUT /question-bank/:id → HTTP 401
+  ok  аноним PUT /question-bank/:id → код UNAUTHENTICATED
+  ok  ученик GET /question-bank → HTTP 403
+  ok  ученик GET /question-bank → код FORBIDDEN
+  ok  ученик GET /question-bank?query → HTTP 403
+  ok  ученик GET /question-bank?query → код FORBIDDEN
+  ok  ученик POST /question-bank → HTTP 403
+  ok  ученик POST /question-bank → код FORBIDDEN
+  ok  ученик GET /question-bank/:id → HTTP 403
+  ok  ученик GET /question-bank/:id → код FORBIDDEN
+  ok  ученик PUT /question-bank/:id → HTTP 403
+  ok  ученик PUT /question-bank/:id → код FORBIDDEN
+  ok  преподаватель A GET свежего банка → HTTP 200
+  ok  свежий банк пуст: {items: [], total: 0, query: ""}
+  ok  PUT на коллекцию банка → 405 → HTTP 405
+  ok  PUT на коллекцию банка → 405 → код METHOD_NOT_ALLOWED
+  ok  DELETE коллекции банка → 405 (удаление не реализовано) → HTTP 405
+  ok  DELETE коллекции банка → 405 (удаление не реализовано) → код METHOD_NOT_ALLOWED
+
+== B. Банк преподавателя A: создание, валидация, список, поиск, ревизии ==
+  ok  пустое тело → 400 → HTTP 400
+  ok  пустое тело → 400 → код VALIDATION_ERROR
+  ok  prompt из пробелов → 400 → HTTP 400
+  ok  prompt из пробелов → 400 → код VALIDATION_ERROR
+  ok  пустой prompt → 400 → HTTP 400
+  ok  пустой prompt → 400 → код VALIDATION_ERROR
+  ok  prompt 2001 символ → 400 → HTTP 400
+  ok  prompt 2001 символ → 400 → код VALIDATION_ERROR
+  ok  prompt 2001 (2000 + пробел) → 400 (лимит до trim) → HTTP 400
+  ok  prompt 2001 (2000 + пробел) → 400 (лимит до trim) → код VALIDATION_ERROR
+  ok  prompt с управляющим символом → 400 → HTTP 400
+  ok  prompt с управляющим символом → 400 → код VALIDATION_ERROR
+  ok  нет prompt → 400 → HTTP 400
+  ok  нет prompt → 400 → код VALIDATION_ERROR
+  ok  1 вариант → 400 → HTTP 400
+  ok  1 вариант → 400 → код VALIDATION_ERROR
+  ok  7 вариантов → 400 → HTTP 400
+  ok  7 вариантов → 400 → код VALIDATION_ERROR
+  ok  0 правильных → 400 → HTTP 400
+  ok  0 правильных → 400 → код VALIDATION_ERROR
+  ok  2 правильных → 400 → HTTP 400
+  ok  2 правильных → 400 → код VALIDATION_ERROR
+  ok  isCorrect:false у всех → 400 → HTTP 400
+  ok  isCorrect:false у всех → 400 → код VALIDATION_ERROR
+  ok  пустой текст варианта → 400 → HTTP 400
+  ok  пустой текст варианта → 400 → код VALIDATION_ERROR
+  ok  вариант из пробелов → 400 → HTTP 400
+  ok  вариант из пробелов → 400 → код VALIDATION_ERROR
+  ok  текст варианта 1001 символ → 400 → HTTP 400
+  ok  текст варианта 1001 символ → 400 → код VALIDATION_ERROR
+  ok  options не массив → 400 → HTTP 400
+  ok  options не массив → 400 → код VALIDATION_ERROR
+  ok  лишнее поле в варианте → 400 → HTTP 400
+  ok  лишнее поле в варианте → 400 → код VALIDATION_ERROR
+  ok  isCorrect строкой → 400 → HTTP 400
+  ok  isCorrect строкой → 400 → код VALIDATION_ERROR
+  ok  объяснение 5001 символ → 400 → HTTP 400
+  ok  объяснение 5001 символ → 400 → код VALIDATION_ERROR
+  ok  объяснение числом → 400 → HTTP 400
+  ok  объяснение числом → 400 → код VALIDATION_ERROR
+  ok  лишнее поле верхнего уровня → 400 → HTTP 400
+  ok  лишнее поле верхнего уровня → 400 → код VALIDATION_ERROR
+  ok  создание только с bankQuestionId → 400 → HTTP 400
+  ok  создание только с bankQuestionId → 400 → код VALIDATION_ERROR
+  ok  лишнее поле isCorrect → 400 → HTTP 400
+  ok  лишнее поле isCorrect → 400 → код VALIDATION_ERROR
+  ok  после всех отклонённых create банк A пуст
+  ok  POST q1 (текст с пробелами/CRLF нормализуется) → HTTP 201
+  ok  id вопроса в нижнем регистре UUID
+  ok  DTO вопроса банка: точный набор полей
+  ok  prompt: trim и CRLF→LF
+  ok  explanation: trim и CRLF→LF
+  ok  варианты q1: позиции 1..3, тексты нормализованы, isCorrect — boolean
+  ok  DTO варианта банка: {id, position, text, isCorrect}
+  ok  correctOptionId q1 = правильный вариант
+  ok  q1: position=1, revision=1
+  ok  q1: createdAt/updatedAt — ISO-строки
+  ok  в БД владелец q1 — преподаватель A (teacher_id = users.id)
+  ok  POST q2 → HTTP 201
+  ok  q2: position=2, revision=1
+  ok  q2: правильный вариант — второй
+  ok  q2: isCorrect ровно у одного варианта
+  ok  POST q3 → HTTP 201
+  ok  q3: position=3, revision=1
+  ok  у вопросов банка разные id
+  ok  GET списка банка A → HTTP 200
+  ok  list: total=3
+  ok  list без query: query=""
+  ok  list: порядок position ASC (q1, q2, q3)
+  ok  элемент списка deepEqual ответу create q1
+  ok  элемент списка deepEqual ответу create q2
+  ok  элемент списка deepEqual ответу create q3
+  ok  GET q1 по id → HTTP 200
+  ok  GET one: {question} = q1
+  ok  GET q1 по id в верхнем регистре → HTTP 200
+  ok  UUID в пути нормализуется к нижнему регистру
+  ok  GET несуществующего вопроса → 404 → HTTP 404
+  ok  GET несуществующего вопроса → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  GET с невалидным UUID → 404 → HTTP 404
+  ok  GET с невалидным UUID → 404 → код NOT_FOUND
+  ok  неизвестный подмаршрут банка → 404 → HTTP 404
+  ok  неизвестный подмаршрут банка → 404 → код NOT_FOUND
+  ok  PATCH вопроса банка → 405 → HTTP 405
+  ok  PATCH вопроса банка → 405 → код METHOD_NOT_ALLOWED
+  ok  DELETE вопроса банка → 405 (delete endpoint намеренно отсутствует) → HTTP 405
+  ok  DELETE вопроса банка → 405 (delete endpoint намеренно отсутствует) → код METHOD_NOT_ALLOWED
+  ok  после PATCH/DELETE q1 не изменился
+
+== B2. Поиск по банку A: регистронезависимо, по prompt/вариантам/explanation, пустой запрос — все ==
+  ok  пустой query — все вопросы → HTTP 200
+  ok  пустой query — все вопросы: найдены ожидаемые вопросы в порядке position
+  ok  пустой query — все вопросы: total=3
+  ok  пустой query — все вопросы: query в ответе = trim(запроса)
+  ok  query из пробелов — все вопросы → HTTP 200
+  ok  query из пробелов — все вопросы: найдены ожидаемые вопросы в порядке position
+  ok  query из пробелов — все вопросы: total=3
+  ok  query из пробелов — все вопросы: query в ответе = trim(запроса)
+  ok  поиск по prompt (нижний регистр) → HTTP 200
+  ok  поиск по prompt (нижний регистр): найдены ожидаемые вопросы в порядке position
+  ok  поиск по prompt (нижний регистр): total=1
+  ok  поиск по prompt (нижний регистр): query в ответе = trim(запроса)
+  ok  поиск по prompt (верхний регистр) → HTTP 200
+  ok  поиск по prompt (верхний регистр): найдены ожидаемые вопросы в порядке position
+  ok  поиск по prompt (верхний регистр): total=1
+  ok  поиск по prompt (верхний регистр): query в ответе = trim(запроса)
+  ok  поиск по prompt (смешанный регистр) → HTTP 200
+  ok  поиск по prompt (смешанный регистр): найдены ожидаемые вопросы в порядке position
+  ok  поиск по prompt (смешанный регистр): total=1
+  ok  поиск по prompt (смешанный регистр): query в ответе = trim(запроса)
+  ok  поиск по тексту варианта → HTTP 200
+  ok  поиск по тексту варианта: найдены ожидаемые вопросы в порядке position
+  ok  поиск по тексту варианта: total=1
+  ok  поиск по тексту варианта: query в ответе = trim(запроса)
+  ok  поиск по тексту варианта (верхний регистр) → HTTP 200
+  ok  поиск по тексту варианта (верхний регистр): найдены ожидаемые вопросы в порядке position
+  ok  поиск по тексту варианта (верхний регистр): total=1
+  ok  поиск по тексту варианта (верхний регистр): query в ответе = trim(запроса)
+  ok  поиск по explanation → HTTP 200
+  ok  поиск по explanation: найдены ожидаемые вопросы в порядке position
+  ok  поиск по explanation: total=1
+  ok  поиск по explanation: query в ответе = trim(запроса)
+  ok  поиск по prompt q3 (верхний регистр) → HTTP 200
+  ok  поиск по prompt q3 (верхний регистр): найдены ожидаемые вопросы в порядке position
+  ok  поиск по prompt q3 (верхний регистр): total=1
+  ok  поиск по prompt q3 (верхний регистр): query в ответе = trim(запроса)
+  ok  query обрезается по краям → HTTP 200
+  ok  query обрезается по краям: найдены ожидаемые вопросы в порядке position
+  ok  query обрезается по краям: total=1
+  ok  query обрезается по краям: query в ответе = trim(запроса)
+  ok  поиск по одной букве в нескольких вопросах: порядок position сохранён → HTTP 200
+  ok  поиск по одной букве в нескольких вопросах: порядок position сохранён: найдены ожидаемые вопросы в порядке position
+  ok  поиск по одной букве в нескольких вопросах: порядок position сохранён: total=3
+  ok  поиск по одной букве в нескольких вопросах: порядок position сохранён: query в ответе = trim(запроса)
+  ok  совпадение в варианте и explanation q3 даёт один результат (без дублей) → HTTP 200
+  ok  совпадение в варианте и explanation q3 даёт один результат (без дублей): найдены ожидаемые вопросы в порядке position
+  ok  совпадение в варианте и explanation q3 даёт один результат (без дублей): total=1
+  ok  совпадение в варианте и explanation q3 даёт один результат (без дублей): query в ответе = trim(запроса)
+  ok  символ % ищется буквально, не как шаблон: совпадает только q3, где в explanation есть «78 %» → HTTP 200
+  ok  символ % ищется буквально, не как шаблон: совпадает только q3, где в explanation есть «78 %»: найдены ожидаемые вопросы в порядке position
+  ok  символ % ищется буквально, не как шаблон: совпадает только q3, где в explanation есть «78 %»: total=1
+  ok  символ % ищется буквально, не как шаблон: совпадает только q3, где в explanation есть «78 %»: query в ответе = trim(запроса)
+  ok  символ _ (нет ни в одном вопросе) ищется буквально, не как шаблон → HTTP 200
+  ok  символ _ (нет ни в одном вопросе) ищется буквально, не как шаблон: найдены ожидаемые вопросы в порядке position
+  ok  символ _ (нет ни в одном вопросе) ищется буквально, не как шаблон: total=0
+  ok  символ _ (нет ни в одном вопросе) ищется буквально, не как шаблон: query в ответе = trim(запроса)
+  ok  SQL-подобная строка ищется буквально → HTTP 200
+  ok  SQL-подобная строка ищется буквально: найдены ожидаемые вопросы в порядке position
+  ok  SQL-подобная строка ищется буквально: total=0
+  ok  SQL-подобная строка ищется буквально: query в ответе = trim(запроса)
+  ok  нет совпадений → пустой список → HTTP 200
+  ok  нет совпадений → пустой список: найдены ожидаемые вопросы в порядке position
+  ok  нет совпадений → пустой список: total=0
+  ok  нет совпадений → пустой список: query в ответе = trim(запроса)
+  ok  query 201 символ → 400 → HTTP 400
+  ok  query 201 символ → 400 → код VALIDATION_ERROR
+  ok  query ровно 200 символов принимается → HTTP 200
+  ok  query ровно 200 символов принимается: найдены ожидаемые вопросы в порядке position
+  ok  query ровно 200 символов принимается: total=0
+  ok  query ровно 200 символов принимается: query в ответе = trim(запроса)
+  ok  декодированный query 201 символ (через URL) → 400
+  ok  неизвестный query-параметр игнорируется: 200 и все вопросы
+
+== B3. PUT вопроса банка: ревизии, VERSION_CONFLICT, валидность при обновлении ==
+  ok  PUT q1 без expectedRevision → 400 → HTTP 400
+  ok  PUT q1 без expectedRevision → 400 → код VALIDATION_ERROR
+  ok  PUT q1 с expectedRevision 0 → 400 → HTTP 400
+  ok  PUT q1 с expectedRevision 0 → 400 → код VALIDATION_ERROR
+  ok  PUT q1 с expectedRevision строкой → 400 → HTTP 400
+  ok  PUT q1 с expectedRevision строкой → 400 → код VALIDATION_ERROR
+  ok  PUT q1 с дробным expectedRevision → 400 → HTTP 400
+  ok  PUT q1 с дробным expectedRevision → 400 → код VALIDATION_ERROR
+  ok  PUT q1 только с expectedRevision (нет полей) → 400 → HTTP 400
+  ok  PUT q1 только с expectedRevision (нет полей) → 400 → код VALIDATION_ERROR
+  ok  PUT q1 с лишним полем → 400 → HTTP 400
+  ok  PUT q1 с лишним полем → 400 → код VALIDATION_ERROR
+  ok  PUT несуществующего вопроса → 404 → HTTP 404
+  ok  PUT несуществующего вопроса → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  PUT с невалидным UUID → 404 → HTTP 404
+  ok  PUT с невалидным UUID → 404 → код NOT_FOUND
+  ok  GET q1 после отклонённых PUT → HTTP 200
+  ok  отклонённые PUT не изменили q1 (revision 1)
+  ok  PUT q1 rev 1 → 2 (новый prompt, объяснение, варианты) → HTTP 200
+  ok  PUT q1: id не изменился
+  ok  PUT q1: revision=2
+  ok  PUT q1: position сохранён, prompt/explanation обновлены
+  ok  PUT q1: новые варианты, правильный — «Берлин» (тот же индекс, но новый id)
+  ok  PUT q1: у вариантов новые id (старые строки заменены)
+  ok  PUT q1: correctOptionId — новый id
+  ok  PUT q1: createdAt не изменился
+  ok  PUT q1: updatedAt не стал раньше
+  ok  GET q1 после обновления → HTTP 200
+  ok  GET q1 = q1v2 (revision 2)
+  ok  GET списка после обновления q1 → HTTP 200
+  ok  список отдаёт q1v2 первым
+  ok  повторный PUT q1 с устаревшим expectedRevision 1 → 409 → HTTP 409
+  ok  повторный PUT q1 с устаревшим expectedRevision 1 → 409 → код VERSION_CONFLICT
+  ok  VERSION_CONFLICT содержит сообщение
+  ok  после 409 q1 не изменился (revision 2)
+  ok  PUT q1 с актуальной ревизией, но 2 правильных → 400 → HTTP 400
+  ok  PUT q1 с актуальной ревизией, но 2 правильных → 400 → код VALIDATION_ERROR
+  ok  PUT q1 с актуальной ревизией, но 1 вариант → 400 → HTTP 400
+  ok  PUT q1 с актуальной ревизией, но 1 вариант → 400 → код VALIDATION_ERROR
+  ok  PUT q1 с актуальной ревизией, но пустым prompt → 400 → HTTP 400
+  ok  PUT q1 с актуальной ревизией, но пустым prompt → 400 → код VALIDATION_ERROR
+  ok  отклонённые PUT с expectedRevision 2 не изменили q1 и не изменили его ревизию
+  ok  PUT q3 с неверной ревизией 5 → 409 → HTTP 409
+  ok  PUT q3 с неверной ревизией 5 → 409 → код VERSION_CONFLICT
+  ok  после 409 q3 не изменился
+  ok  поиск видит новую версию q1 → HTTP 200
+  ok  поиск видит новую версию q1: найдены ожидаемые вопросы в порядке position
+  ok  поиск видит новую версию q1: total=1
+  ok  поиск видит новую версию q1: query в ответе = trim(запроса)
+  ok  поиск больше не находит старую версию q1 → HTTP 200
+  ok  поиск больше не находит старую версию q1: найдены ожидаемые вопросы в порядке position
+  ok  поиск больше не находит старую версию q1: total=0
+  ok  поиск больше не находит старую версию q1: query в ответе = trim(запроса)
+  ok  старый текст варианта q1 больше не находится → HTTP 200
+  ok  старый текст варианта q1 больше не находится: найдены ожидаемые вопросы в порядке position
+  ok  старый текст варианта q1 больше не находится: total=0
+  ok  старый текст варианта q1 больше не находится: query в ответе = trim(запроса)
+  ok  поиск по варианту q3 «Кислород» → HTTP 200
+  ok  поиск по варианту q3 «Кислород»: найдены ожидаемые вопросы в порядке position
+  ok  поиск по варианту q3 «Кислород»: total=1
+  ok  поиск по варианту q3 «Кислород»: query в ответе = trim(запроса)
+
+== C. Изоляция: преподаватель B не видит, не читает, не редактирует и не использует банк A ==
+  ok  GET банка преподавателем B → HTTP 200
+  ok  банк B пуст — вопросов A не видно
+  ok  поиск B по слову из банка A → HTTP 200
+  ok  поиск B не находит вопросы A
+  ok  B GET вопроса A → 404 → HTTP 404
+  ok  B GET вопроса A → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  B GET вопроса A (другой регистр) → 404 → HTTP 404
+  ok  B GET вопроса A (другой регистр) → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  B PUT вопроса A → 404 → HTTP 404
+  ok  B PUT вопроса A → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  после попытки B вопрос A не изменился
+  ok  банк A не изменился после попыток B
+  ok  подготовлен prompt ровно 2000 символов
+  ok  B POST qB1: граничные длины (prompt 2000, explanation 5000, вариант 1000, 6 вариантов) → HTTP 201
+  ok  qB1: position=1, revision=1, длины 2000/5000/1000, вариантов 6
+  ok  qB1: ровно один правильный (position 1)
+  ok  B POST qB2 → HTTP 201
+  ok  qB2: position=2 (собственная нумерация банка B), revision=1
+  ok  GET банка B после создания своих вопросов → HTTP 200
+  ok  B видит только свои вопросы [qB1, qB2]
+  ok  B: total=2
+  ok  B: поиск по своему prompt → HTTP 200
+  ok  B: поиск по своему prompt: найдены ожидаемые вопросы в порядке position
+  ok  B: поиск по своему prompt: total=1
+  ok  B: поиск по своему prompt: query в ответе = trim(запроса)
+  ok  B: поиск по своему длинному prompt → HTTP 200
+  ok  B: поиск по своему длинному prompt: найдены ожидаемые вопросы в порядке position
+  ok  B: поиск по своему длинному prompt: total=1
+  ok  B: поиск по своему длинному prompt: query в ответе = trim(запроса)
+  ok  B: поиск по словам банка A ничего не находит → HTTP 200
+  ok  B: поиск по словам банка A ничего не находит: найдены ожидаемые вопросы в порядке position
+  ok  B: поиск по словам банка A ничего не находит: total=0
+  ok  B: поиск по словам банка A ничего не находит: query в ответе = trim(запроса)
+  ok  B: поиск по варианту q3 из банка A ничего не находит → HTTP 200
+  ok  B: поиск по варианту q3 из банка A ничего не находит: найдены ожидаемые вопросы в порядке position
+  ok  B: поиск по варианту q3 из банка A ничего не находит: total=0
+  ok  B: поиск по варианту q3 из банка A ничего не находит: query в ответе = trim(запроса)
+  ok  GET банка A после создания вопросов B → HTTP 200
+  ok  A не видит вопросы B: только [q1, q2, q3]
+  ok  A: total=3
+  ok  A GET вопроса B → 404 → HTTP 404
+  ok  A GET вопроса B → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  A GET qB2 → 404 → HTTP 404
+  ok  A GET qB2 → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  A PUT вопроса B → 404 → HTTP 404
+  ok  A PUT вопроса B → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  после попытки A вопрос B не изменился
+  ok  A: поиск по словам банка B ничего не находит → HTTP 200
+  ok  A: поиск по словам банка B ничего не находит: найдены ожидаемые вопросы в порядке position
+  ok  A: поиск по словам банка B ничего не находит: total=0
+  ok  A: поиск по словам банка B ничего не находит: query в ответе = trim(запроса)
+  ok  A: поиск по длинному prompt B ничего не находит → HTTP 200
+  ok  A: поиск по длинному prompt B ничего не находит: найдены ожидаемые вопросы в порядке position
+  ok  A: поиск по длинному prompt B ничего не находит: total=0
+  ok  A: поиск по длинному prompt B ничего не находит: query в ответе = trim(запроса)
+
+== C2. Ограничения БД банка (024): 2–6 вариантов, ровно один правильный, непрерывные позиции, владелец ==
+  ok  прямой SQL: корректный вопрос банка (5 вариантов, 1 правильный) вставляется
+  ok  API видит вопрос, вставленный прямым SQL → HTTP 200
+  ok  RAW-вопрос: 5 вариантов, 1 правильный, revision 1
+  ok  прямое удаление RAW-вопроса из банка
+  ok  варианты RAW-вопроса удалены каскадом ON DELETE CASCADE
+  ok  удалённый RAW-вопрос → 404 → HTTP 404
+  ok  удалённый RAW-вопрос → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  после удаления RAW-вопроса в банке A снова 3 вопроса
+  ok  SQL: 0 вариантов у вопроса: БД отклонила (SQLSTATE 23514)
+  ok  SQL: только 1 вариант: БД отклонила (SQLSTATE 23514)
+  ok  SQL: 0 правильных вариантов: БД отклонила (SQLSTATE 23514)
+  ok  SQL: 2 правильных варианта: БД отклонила (SQLSTATE 23505)
+  ok  SQL: 7 вариантов (позиция 7 вне 1..6): БД отклонила (SQLSTATE 23514)
+  ok  SQL: разрыв в позициях вариантов (1 и 3): БД отклонила (SQLSTATE 23514)
+  ok  SQL: пустой текст варианта: БД отклонила (SQLSTATE 23514)
+  ok  SQL: пустой prompt вопроса: БД отклонила (SQLSTATE 23514)
+  ok  SQL: prompt длиннее 2000: БД отклонила (SQLSTATE 23514)
+  ok  SQL: текст варианта длиннее 1000: БД отклонила (SQLSTATE 23514)
+  ok  SQL: explanation длиннее 5000: БД отклонила (SQLSTATE 23514)
+  ok  SQL: два вопроса с одной position у одного преподавателя: БД отклонила (SQLSTATE 23505)
+  ok  SQL: вопрос банка без существующего владельца (FK users): БД отклонила (SQLSTATE 23503)
+  ok  после всех отклонённых SQL-вставок банк A не изменился: [q1, q2, q3]
+
+== D. Явное копирование из банка в материалы: PUT материала с {bankQuestionId} ==
+  ok  перед копированием: q1 rev 2, q2 rev 1, q3 rev 1
+  ok  PUT материала 1 курса 1: два вопроса из банка A (bankQuestionId) → HTTP 200
+  ok  материал 1: курс/узел/title/revision 1
+  ok  материал 1: questionCount=2, maxScore=2, passScore=2, порог 60
+  ok  материал 1: позиции вопросов 1..2 в порядке массива
+  ok  материал 1 / вопрос 1 (q1): собственный id вопроса материала (не id банка)
+  ok  материал 1 / вопрос 1 (q1): prompt скопирован из банка
+  ok  материал 1 / вопрос 1 (q1): explanation скопировано из банка
+  ok  материал 1 / вопрос 1 (q1): варианты (текст, порядок, правильность) совпадают с банком
+  ok  материал 1 / вопрос 1 (q1): correctOptionId указывает на собственный правильный вариант материала
+  ok  материал 1 / вопрос 1 (q1): id вариантов материала не совпадают с id вариантов банка
+  ok  материал 1 / вопрос 1 (q1): provenance copiedFromBankQuestionId = id исходного вопроса банка
+  ok  материал 1 / вопрос 1 (q1): provenance copiedFromBankRevision = 2 (ревизия банка на момент копирования)
+  ok  материал 1 / вопрос 1 (q1): набор полей вопроса материала
+  ok  материал 1 / вопрос 2 (q2): собственный id вопроса материала (не id банка)
+  ok  материал 1 / вопрос 2 (q2): prompt скопирован из банка
+  ok  материал 1 / вопрос 2 (q2): explanation скопировано из банка
+  ok  материал 1 / вопрос 2 (q2): варианты (текст, порядок, правильность) совпадают с банком
+  ok  материал 1 / вопрос 2 (q2): correctOptionId указывает на собственный правильный вариант материала
+  ok  материал 1 / вопрос 2 (q2): id вариантов материала не совпадают с id вариантов банка
+  ok  материал 1 / вопрос 2 (q2): provenance copiedFromBankQuestionId = id исходного вопроса банка
+  ok  материал 1 / вопрос 2 (q2): provenance copiedFromBankRevision = 1 (ревизия банка на момент копирования)
+  ok  материал 1 / вопрос 2 (q2): набор полей вопроса материала
+  ok  материал 1: собственные id вопросов, не равные id банка
+  ok  копирование в материал 1 не изменило банк (items/ревизии/updatedAt прежние)
+  ok  контроль: вопрос материала 1 принадлежит материалу преподавателя A
+  ok  PUT материала 2 курса 2: те же два вопроса из банка A → HTTP 200
+  ok  материал 2: другой курс (курс 2), revision 1, questionCount=2, passScore=2
+  ok  материал 2 / вопрос 1 (q1): собственный id вопроса материала (не id банка)
+  ok  материал 2 / вопрос 1 (q1): prompt скопирован из банка
+  ok  материал 2 / вопрос 1 (q1): explanation скопировано из банка
+  ok  материал 2 / вопрос 1 (q1): варианты (текст, порядок, правильность) совпадают с банком
+  ok  материал 2 / вопрос 1 (q1): correctOptionId указывает на собственный правильный вариант материала
+  ok  материал 2 / вопрос 1 (q1): id вариантов материала не совпадают с id вариантов банка
+  ok  материал 2 / вопрос 1 (q1): provenance copiedFromBankQuestionId = id исходного вопроса банка
+  ok  материал 2 / вопрос 1 (q1): provenance copiedFromBankRevision = 2 (ревизия банка на момент копирования)
+  ok  материал 2 / вопрос 1 (q1): набор полей вопроса материала
+  ok  материал 2 / вопрос 2 (q2): собственный id вопроса материала (не id банка)
+  ok  материал 2 / вопрос 2 (q2): prompt скопирован из банка
+  ok  материал 2 / вопрос 2 (q2): explanation скопировано из банка
+  ok  материал 2 / вопрос 2 (q2): варианты (текст, порядок, правильность) совпадают с банком
+  ok  материал 2 / вопрос 2 (q2): correctOptionId указывает на собственный правильный вариант материала
+  ok  материал 2 / вопрос 2 (q2): id вариантов материала не совпадают с id вариантов банка
+  ok  материал 2 / вопрос 2 (q2): provenance copiedFromBankQuestionId = id исходного вопроса банка
+  ok  материал 2 / вопрос 2 (q2): provenance copiedFromBankRevision = 1 (ревизия банка на момент копирования)
+  ok  материал 2 / вопрос 2 (q2): набор полей вопроса материала
+  ok  материал 2 — независимая копия: ни один id вопроса/варианта не совпадает с материалом 1 и банком
+  ok  копирование в материал 2 не изменило банк
+  ok  БД материала 1: собственные строки вопросов и вариантов + source_bank_question_id/source_bank_revision
+  ok  БД материала 2: собственные строки вопросов и вариантов + provenance
+  ok  БД материала 1: 6 строк вариантов (3+3) — варианты скопированы, а не переиспользованы
+  ok  БД материала 2: 6 строк вариантов (3+3), отдельные от материала 1
+
+== D2. Материалы 3–4: смесь bank + manual, количества вопросов 3 и 5, ручные вопросы без provenance ==
+  ok  PUT материала 3 курса 1: 5 вопросов вперемешку (bank q1, ручной, bank q2, ручные) → HTTP 200
+  ok  материал 3: revision 1, questionCount=5, maxScore=5, passScore=ceil(60*5/100)=3
+  ok  материал 3: позиции 1..5 по порядку массива
+  ok  материал 3 / вопрос 1 (bank q1): собственный id вопроса материала (не id банка)
+  ok  материал 3 / вопрос 1 (bank q1): prompt скопирован из банка
+  ok  материал 3 / вопрос 1 (bank q1): explanation скопировано из банка
+  ok  материал 3 / вопрос 1 (bank q1): варианты (текст, порядок, правильность) совпадают с банком
+  ok  материал 3 / вопрос 1 (bank q1): correctOptionId указывает на собственный правильный вариант материала
+  ok  материал 3 / вопрос 1 (bank q1): id вариантов материала не совпадают с id вариантов банка
+  ok  материал 3 / вопрос 1 (bank q1): provenance copiedFromBankQuestionId = id исходного вопроса банка
+  ok  материал 3 / вопрос 1 (bank q1): provenance copiedFromBankRevision = 2 (ревизия банка на момент копирования)
+  ok  материал 3 / вопрос 1 (bank q1): набор полей вопроса материала
+  ok  материал 3 / вопрос 2 (manual): ручной вопрос сохранён как самостоятельная копия (prompt/explanation/варианты)
+  ok  материал 3 / вопрос 2 (manual): correctOptionId — собственный вариант материала
+  ok  материал 3 / вопрос 2 (manual): provenance отсутствует (null/null) — вопрос не из банка
+  ok  материал 3 / вопрос 3 (bank q2): собственный id вопроса материала (не id банка)
+  ok  материал 3 / вопрос 3 (bank q2): prompt скопирован из банка
+  ok  материал 3 / вопрос 3 (bank q2): explanation скопировано из банка
+  ok  материал 3 / вопрос 3 (bank q2): варианты (текст, порядок, правильность) совпадают с банком
+  ok  материал 3 / вопрос 3 (bank q2): correctOptionId указывает на собственный правильный вариант материала
+  ok  материал 3 / вопрос 3 (bank q2): id вариантов материала не совпадают с id вариантов банка
+  ok  материал 3 / вопрос 3 (bank q2): provenance copiedFromBankQuestionId = id исходного вопроса банка
+  ok  материал 3 / вопрос 3 (bank q2): provenance copiedFromBankRevision = 1 (ревизия банка на момент копирования)
+  ok  материал 3 / вопрос 3 (bank q2): набор полей вопроса материала
+  ok  материал 3 / вопрос 4 (manual без explanation): ручной вопрос сохранён как самостоятельная копия (prompt/explanation/варианты)
+  ok  материал 3 / вопрос 4 (manual без explanation): correctOptionId — собственный вариант материала
+  ok  материал 3 / вопрос 4 (manual без explanation): provenance отсутствует (null/null) — вопрос не из банка
+  ok  материал 3 / вопрос 4: explanation по умолчанию пустой
+  ok  материал 3 / вопрос 5 (manual): ручной вопрос сохранён как самостоятельная копия (prompt/explanation/варианты)
+  ok  материал 3 / вопрос 5 (manual): correctOptionId — собственный вариант материала
+  ok  материал 3 / вопрос 5 (manual): provenance отсутствует (null/null) — вопрос не из банка
+  ok  материал 3: все id вопросов и вариантов уникальны
+  ok  материал 3: id не пересекаются с материалом 1 и банком
+  ok  PUT материала 4 курса 1: 3 вопроса (ручной, bank q1, ручной) → HTTP 200
+  ok  материал 4: revision 1, questionCount=3, maxScore=3, passScore=ceil(60*3/100)=2
+  ok  материал 4: позиции 1..3
+  ok  материал 4 / вопрос 1 (manual): ручной вопрос сохранён как самостоятельная копия (prompt/explanation/варианты)
+  ok  материал 4 / вопрос 1 (manual): correctOptionId — собственный вариант материала
+  ok  материал 4 / вопрос 1 (manual): provenance отсутствует (null/null) — вопрос не из банка
+  ok  материал 4 / вопрос 2 (bank q1): собственный id вопроса материала (не id банка)
+  ok  материал 4 / вопрос 2 (bank q1): prompt скопирован из банка
+  ok  материал 4 / вопрос 2 (bank q1): explanation скопировано из банка
+  ok  материал 4 / вопрос 2 (bank q1): варианты (текст, порядок, правильность) совпадают с банком
+  ok  материал 4 / вопрос 2 (bank q1): correctOptionId указывает на собственный правильный вариант материала
+  ok  материал 4 / вопрос 2 (bank q1): id вариантов материала не совпадают с id вариантов банка
+  ok  материал 4 / вопрос 2 (bank q1): provenance copiedFromBankQuestionId = id исходного вопроса банка
+  ok  материал 4 / вопрос 2 (bank q1): provenance copiedFromBankRevision = 2 (ревизия банка на момент копирования)
+  ok  материал 4 / вопрос 2 (bank q1): набор полей вопроса материала
+  ok  материал 4 / вопрос 3 (manual): ручной вопрос сохранён как самостоятельная копия (prompt/explanation/варианты)
+  ok  материал 4 / вопрос 3 (manual): correctOptionId — собственный вариант материала
+  ok  материал 4 / вопрос 3 (manual): provenance отсутствует (null/null) — вопрос не из банка
+  ok  после материалов 3–4 банк не изменился
+  ok  БД материала 3: 5 строк вопросов
+  ok  БД материала 3: provenance только у bank-копий (q1, null, q2, null, null)
+  ok  БД материала 4: 3 строки вопросов
+  ok  БД материала 4: provenance только у bank-копии (null, q1, null)
+  ok  материал 1 не изменился после PUT материалов 3–4
+
+== D3. Использование чужого/несуществующего/невалидного bankQuestionId в PUT материала отклоняется атомарно ==
+  ok  A использует вопрос из банка B в своём материале → 404 → HTTP 404
+  ok  A использует вопрос из банка B в своём материале → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  A использует второй вопрос банка B → 404 → HTTP 404
+  ok  A использует второй вопрос банка B → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  A использует несуществующий bankQuestionId → 404 → HTTP 404
+  ok  A использует несуществующий bankQuestionId → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  bankQuestionId не UUID → 400 → HTTP 400
+  ok  bankQuestionId не UUID → 400 → код VALIDATION_ERROR
+  ok  bankQuestionId числом → 400 → HTTP 400
+  ok  bankQuestionId числом → 400 → код VALIDATION_ERROR
+  ok  bankQuestionId вместе с полями вопроса (смешивание) → 400 → HTTP 400
+  ok  bankQuestionId вместе с полями вопроса (смешивание) → 400 → код VALIDATION_ERROR
+  ok  bankQuestionId + только prompt → 400 → HTTP 400
+  ok  bankQuestionId + только prompt → 400 → код VALIDATION_ERROR
+  ok  bankQuestionId + explanation → 400 → HTTP 400
+  ok  bankQuestionId + explanation → 400 → код VALIDATION_ERROR
+  ok  bankQuestionId + options → 400 → HTTP 400
+  ok  bankQuestionId + options → 400 → код VALIDATION_ERROR
+  ok  bankQuestionId + лишнее поле → 400 → HTTP 400
+  ok  bankQuestionId + лишнее поле → 400 → код VALIDATION_ERROR
+  ok  ожидаемые поля bank-ссылка с лишним полем expectedRevision внутри элемента → 400 → HTTP 400
+  ok  ожидаемые поля bank-ссылка с лишним полем expectedRevision внутри элемента → 400 → код VALIDATION_ERROR
+  ok  6 bank-ссылок в материале → 400 (1–5 вопросов) → HTTP 400
+  ok  6 bank-ссылок в материале → 400 (1–5 вопросов) → код VALIDATION_ERROR
+  ok  пустой questions → 400 → HTTP 400
+  ok  пустой questions → 400 → код VALIDATION_ERROR
+  ok  ручной вопрос с двумя правильными (валидатор 023) → 400 → HTTP 400
+  ok  ручной вопрос с двумя правильными (валидатор 023) → 400 → код VALIDATION_ERROR
+  ok  ручной вопрос с одним вариантом (валидатор 023) → 400 → HTTP 400
+  ok  ручной вопрос с одним вариантом (валидатор 023) → 400 → код VALIDATION_ERROR
+  ok  bank-ссылка + невалидный ручной вопрос → 400 → HTTP 400
+  ok  bank-ссылка + невалидный ручной вопрос → 400 → код VALIDATION_ERROR
+  ok  bank-ссылка, но blocks пуст → 400 → HTTP 400
+  ok  bank-ссылка, но blocks пуст → 400 → код VALIDATION_ERROR
+  ok  GET материала узла k3 после всех отклонённых PUT → HTTP 200
+  ok  ни один отклонённый PUT не создал материал в k3
+  ok  отклонённые PUT не изменили банк A
+  ok  B использует вопрос банка A в своём материале → 404 → HTTP 404
+  ok  B использует вопрос банка A в своём материале → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  GET материала B после отклонённого PUT → HTTP 200
+  ok  у B материал не создан после попытки использовать банк A
+  ok  материал A не изменился после попытки B
+  ok  B копирует собственный вопрос банка qB2 в свой материал → HTTP 200
+  ok  материал B / вопрос 1 (bank qB2): собственный id вопроса материала (не id банка)
+  ok  материал B / вопрос 1 (bank qB2): prompt скопирован из банка
+  ok  материал B / вопрос 1 (bank qB2): explanation скопировано из банка
+  ok  материал B / вопрос 1 (bank qB2): варианты (текст, порядок, правильность) совпадают с банком
+  ok  материал B / вопрос 1 (bank qB2): correctOptionId указывает на собственный правильный вариант материала
+  ok  материал B / вопрос 1 (bank qB2): id вариантов материала не совпадают с id вариантов банка
+  ok  материал B / вопрос 1 (bank qB2): provenance copiedFromBankQuestionId = id исходного вопроса банка
+  ok  материал B / вопрос 1 (bank qB2): provenance copiedFromBankRevision = 1 (ревизия банка на момент копирования)
+  ok  материал B / вопрос 1 (bank qB2): набор полей вопроса материала
+  ok  материал A не изменился после копирования B своего вопроса
+  ok  ученик не может PUT материала с bankQuestionId → 403 → HTTP 403
+  ok  ученик не может PUT материала с bankQuestionId → 403 → код FORBIDDEN
+  ok  материал 1 не изменился после попытки ученика
+
+== D4. БД: provenance-ссылка — внешний ключ на банк; содержимое материала от неё не зависит ==
+  ok  SQL: provenance на несуществующий вопрос банка → FK: БД отклонила (SQLSTATE 23503)
+  ok  SQL: source_bank_question_id без source_bank_revision → CHECK: БД отклонила (SQLSTATE 23514)
+  ok  SQL: source_bank_revision без source_bank_question_id → CHECK: БД отклонила (SQLSTATE 23514)
+  ok  SQL: source_bank_revision=0 → CHECK: БД отклонила (SQLSTATE 23514)
+  ok  после отклонённых UPDATE строка вопроса материала не изменилась
+
+== E. Попытки ученика по материалу 1 (копии из банка) до правки банка ==
+  ok  s1 стартует урок n1 курса 1 → HTTP 200
+  ok  s1 старт попытки 1 (2 вопроса из материала 1) → HTTP 201
+  ok  попытка 1: resumed=false
+  ok  попытка 1: номер 1, in_progress, 2 вопроса, passScore 2, порог 60
+  ok  попытка 1: вопросы = сохранённый материал 1 (id/порядок/тексты/варианты)
+  ok  попытка 1: ответов нет
+  ok  активная попытка 1: в JSON ученика нет ключа «isCorrect»
+  ok  активная попытка 1: в JSON ученика нет ключа «correctOptionId»
+  ok  активная попытка 1: в JSON ученика нет ключа «explanation»
+  ok  активная попытка 1: в JSON ученика нет ключа «copiedFromBankQuestionId»
+  ok  активная попытка 1: в JSON ученика нет ключа «copiedFromBankRevision»
+  ok  попытка 1: верный ответ на вопрос 1 → HTTP 200
+  ok  попытка 1 / вопрос 1: correct=true, раскрыты правильный вариант и объяснение из материала
+  ok  попытка 1 / вопрос 1: progress 1/2, score 1
+  ok  попытка 1 / вопрос 1: result=null
+  ok  попытка 1: верный ответ на вопрос 2 → HTTP 200
+  ok  попытка 1 / вопрос 2: correct=true, объяснение из копии материала
+  ok  попытка 1 завершена: passed, score 2/2
+  ok  попытка 1: result — passed, 2/2, 100 %
+  ok  s1 старт попытки 2 → HTTP 201
+  ok  попытка 2: resumed=false (новая попытка)
+  ok  попытка 2: новый id, номер 2, in_progress, 2 вопроса
+  ok  попытка 2: вопросы = материал 1
+  ok  активная попытка 2: в JSON ученика нет ключа «isCorrect»
+  ok  активная попытка 2: в JSON ученика нет ключа «correctOptionId»
+  ok  активная попытка 2: в JSON ученика нет ключа «explanation»
+  ok  активная попытка 2: в JSON ученика нет ключа «copiedFromBankQuestionId»
+  ok  активная попытка 2: в JSON ученика нет ключа «copiedFromBankRevision»
+  ok  попытка 2: верный ответ только на вопрос 1 (вопрос 2 остаётся без ответа) → HTTP 200
+  ok  попытка 2: отвечен 1 из 2, score 1, in_progress, result=null
+  ok  GET teacher материала 1 до правки банка → HTTP 200
+  ok  GET teacher материала 2 до правки банка → HTTP 200
+  ok  GET teacher материала 3 до правки банка → HTTP 200
+  ok  GET teacher материала 4 до правки банка → HTTP 200
+  ok  GET teacher материала 1 перед правкой банка: revision 1, 2 вопроса, provenance (q1, rev 2) и (q2, rev 1)
+  ok  GET teacher материала 2 перед правкой банка: revision 1, курс 2, provenance (q1, rev 2) и (q2, rev 1)
+  ok  материал 1 хранит актуальные на момент копирования тексты банка (rev 2 / rev 1)
+  ok  student GET материала 1 до правки банка → HTTP 200
+  ok  student GET до правки банка: активная попытка 2, отвечен 1 из 2
+  ok  student GET до правки банка: текущие вопросы = копии материала 1
+  ok  student GET до правки банка: вопросы активной попытки — старые копии материала
+  ok  student GET до правки банка (текущий материал и вопросы активной попытки; раскрытые ответы в activeAttempt.answers — штатное раскрытие уже отвеченного): в JSON ученика нет ключа «isCorrect»
+  ok  student GET до правки банка (текущий материал и вопросы активной попытки; раскрытые ответы в activeAttempt.answers — штатное раскрытие уже отвеченного): в JSON ученика нет ключа «correctOptionId»
+  ok  student GET до правки банка (текущий материал и вопросы активной попытки; раскрытые ответы в activeAttempt.answers — штатное раскрытие уже отвеченного): в JSON ученика нет ключа «explanation»
+  ok  student GET до правки банка (текущий материал и вопросы активной попытки; раскрытые ответы в activeAttempt.answers — штатное раскрытие уже отвеченного): в JSON ученика нет ключа «copiedFromBankQuestionId»
+  ok  student GET до правки банка (текущий материал и вопросы активной попытки; раскрытые ответы в activeAttempt.answers — штатное раскрытие уже отвеченного): в JSON ученика нет ключа «copiedFromBankRevision»
+  ok  student GET истории до правки банка → HTTP 200
+  ok  история до правки банка: [попытка 2 (in_progress), попытка 1 (passed)]
+  ok  история: попытка 1 — passed, score 2, 100 %, 2 верных ответа с раскрытием
+  ok  история: в ответах попытки 1 сохранены старые тексты вопросов
+  ok  история: DTO попыток не содержит provenance-полей
+  ok  teacher GET истории ученика до правки банка → HTTP 200
+  ok  история учителя до правки банка: [a2, a1]
+  ok  БД до правки банка: 2 попытки, 3 ответа, по 2 строки вопросов в материалах 1 и 2
+  ok  БД до правки банка: попытка 1 passed/2, попытка 2 in_progress/1
+
+== F. Правка банка (prompt, варианты, правильный ответ, объяснение) НЕ меняет материалы, попытки, историю и подсчёт ==
+  ok  PUT банка q1 rev 2 → 3: новый текст, объяснение, 4 варианта, правильный ответ переехал на позицию 2 → HTTP 200
+  ok  q1v3: id/position прежние, revision 3, новые prompt/explanation
+  ok  q1v3: новые варианты, правильный теперь «Мадрид» (позиция 2)
+  ok  q1v3: correctOptionId — «Мадрид»
+  ok  q1v3: правильный вариант получил новый id (не совпадает со старым «Берлин»)
+  ok  q1v3: createdAt не изменился
+  ok  PUT банка q2 rev 1 → 2: новый текст, объяснение, 4 варианта, правильный ответ переехал на позицию 3 → HTTP 200
+  ok  q2v2: id/position прежние, revision 2, новые prompt/explanation
+  ok  q2v2: новые варианты, правильный теперь «16» (позиция 3)
+  ok  q2v2: correctOptionId — «16»
+  ok  q2v2: правильный вариант получил новый id (не совпадает со старым «4»)
+  ok  q2v2: createdAt не изменился
+  ok  правка банка изменила prompt и explanation обоих вопросов
+  ok  GET банка q1 = q1v3 (revision 3)
+  ok  GET банка q2 = q2v2 (revision 2)
+  ok  список банка A после правки: [q1v3, q2v2, q3]
+  ok  поиск: новая версия q1 находится по новому тексту/варианту → HTTP 200
+  ok  поиск: новая версия q1 находится по новому тексту/варианту: найдены ожидаемые вопросы в порядке position
+  ok  поиск: новая версия q1 находится по новому тексту/варианту: total=1
+  ok  поиск: новая версия q1 находится по новому тексту/варианту: query в ответе = trim(запроса)
+  ok  поиск: новая версия q1 находится по новому explanation → HTTP 200
+  ok  поиск: новая версия q1 находится по новому explanation: найдены ожидаемые вопросы в порядке position
+  ok  поиск: новая версия q1 находится по новому explanation: total=1
+  ok  поиск: новая версия q1 находится по новому explanation: query в ответе = trim(запроса)
+  ok  поиск: старый вариант q1 больше не находится → HTTP 200
+  ok  поиск: старый вариант q1 больше не находится: найдены ожидаемые вопросы в порядке position
+  ok  поиск: старый вариант q1 больше не находится: total=0
+  ok  поиск: старый вариант q1 больше не находится: query в ответе = trim(запроса)
+  ok  поиск: новая версия q2 находится по новому explanation → HTTP 200
+  ok  поиск: новая версия q2 находится по новому explanation: найдены ожидаемые вопросы в порядке position
+  ok  поиск: новая версия q2 находится по новому explanation: total=1
+  ok  поиск: новая версия q2 находится по новому explanation: query в ответе = trim(запроса)
+  ok  поиск: старый текст q2 («2 × 2») больше не находится → HTTP 200
+  ok  поиск: старый текст q2 («2 × 2») больше не находится: найдены ожидаемые вопросы в порядке position
+  ok  поиск: старый текст q2 («2 × 2») больше не находится: total=0
+  ok  поиск: старый текст q2 («2 × 2») больше не находится: query в ответе = trim(запроса)
+  ok  GET teacher материала 1 после правки банка → HTTP 200
+  ok  GET teacher материала 1 после правки банка deepEqual t1Before (все поля, включая revision/provenance/updatedAt)
+  ok  GET teacher материала 2 после правки банка → HTTP 200
+  ok  GET teacher материала 2 после правки банка deepEqual t2Before
+  ok  GET teacher материала 3 после правки банка → HTTP 200
+  ok  GET teacher материала 3 после правки банка deepEqual t3Before
+  ok  GET teacher материала 4 после правки банка → HTTP 200
+  ok  GET teacher материала 4 после правки банка deepEqual t4Before
+  ok  БД: строки попыток 1–2 после правки банка deepEqual снимку (questions_snapshot, content_snapshot, status, score, score_percent, updated_at)
+  ok  БД: строки ответов попыток 1–2 не изменились после правки банка
+  ok  БД: строка материала 1 не изменилась после правки банка
+  ok  БД: строка материала 2 не изменилась после правки банка
+  ok  БД: строка материала 3 не изменилась после правки банка
+  ok  БД: строка материала 4 не изменилась после правки банка
+  ok  БД: вопросы и варианты материала 1 (тексты, id, source_bank_revision) не изменились после правки банка
+  ok  БД: вопросы и варианты материала 2 не изменились после правки банка
+  ok  student GET материала 1 после правки банка (активная попытка 2) → HTTP 200
+  ok  student GET после правки банка: activeAttempt (вопросы, варианты, уже раскрытый ответ) deepEqual снимку до правки банка
+  ok  student GET: test (state/attemptsCount/bestScore/lastAttempt) не изменился
+  ok  student GET: progress не изменился
+  ok  student GET: массив questions не изменился
+  ok  student GET: materialId не изменился
+  ok  student GET после правки банка не содержит новых текстов q1/q2 из банка
+  ok  student GET после правки банка (текущий материал и вопросы активной попытки; activeAttempt.answers — штатное раскрытие уже отвеченного): в JSON ученика нет ключа «isCorrect»
+  ok  student GET после правки банка (текущий материал и вопросы активной попытки; activeAttempt.answers — штатное раскрытие уже отвеченного): в JSON ученика нет ключа «correctOptionId»
+  ok  student GET после правки банка (текущий материал и вопросы активной попытки; activeAttempt.answers — штатное раскрытие уже отвеченного): в JSON ученика нет ключа «explanation»
+  ok  student GET после правки банка (текущий материал и вопросы активной попытки; activeAttempt.answers — штатное раскрытие уже отвеченного): в JSON ученика нет ключа «copiedFromBankQuestionId»
+  ok  student GET после правки банка (текущий материал и вопросы активной попытки; activeAttempt.answers — штатное раскрытие уже отвеченного): в JSON ученика нет ключа «copiedFromBankRevision»
+  ok  student GET истории после правки банка → HTTP 200
+  ok  история ученика после правки банка: те же 2 попытки
+  ok  история ученика: попытка 1 deepEqual снимку до правки банка (ответы, explanation, score)
+  ok  teacher GET истории ученика после правки банка → HTTP 200
+  ok  история учителя: попытка 1 deepEqual снимку до правки банка
+  ok  student GET материала 2 (курс 2) после правки банка: копии материала 2 со старыми текстами, попыток нет
+  ok  student GET материала 2 после правки банка: в JSON ученика нет ключа «isCorrect»
+  ok  student GET материала 2 после правки банка: в JSON ученика нет ключа «correctOptionId»
+  ok  student GET материала 2 после правки банка: в JSON ученика нет ключа «explanation»
+  ok  student GET материала 2 после правки банка: в JSON ученика нет ключа «copiedFromBankQuestionId»
+  ok  student GET материала 2 после правки банка: в JSON ученика нет ключа «copiedFromBankRevision»
+  ok  попытка 2: ответ на вопрос 2 СТАРЫМ правильным вариантом «4» (в новом банке правильный — «16») → HTTP 200
+  ok  оценка активной попытки по её снапшоту: correct=true, правильный вариант и объяснение — старые (из материала/снапшота)
+  ok  ответ попытки 2 не содержит новых данных из банка
+  ok  попытка 2 завершена по старому снапшоту: passed, score 2/2
+  ok  попытка 2: result — passed, 2/2, 100 %
+  ok  БД попытки 2: passed / 2 / 100 % (правка банка не повлияла на подсчёт)
+
+== E2. Новая попытка 3 после правки банка использует сохранённый материал 1, а не новые версии банка ==
+  ok  student GET материала 1 после завершения попытки 2 → HTTP 200
+  ok  после завершения попытки 2 активной попытки нет
+  ok  student GET (current): вопросы = сохранённый материал 1 (id/порядок/тексты/варианты), не новые правки банка
+  ok  student GET (current): старые тексты материала 1
+  ok  student GET (current) не содержит новых текстов банка
+  ok  student GET текущего материала после правки банка: в JSON ученика нет ключа «isCorrect»
+  ok  student GET текущего материала после правки банка: в JSON ученика нет ключа «correctOptionId»
+  ok  student GET текущего материала после правки банка: в JSON ученика нет ключа «explanation»
+  ok  student GET текущего материала после правки банка: в JSON ученика нет ключа «copiedFromBankQuestionId»
+  ok  student GET текущего материала после правки банка: в JSON ученика нет ключа «copiedFromBankRevision»
+  ok  s1 старт попытки 3 после правки банка → HTTP 201
+  ok  попытка 3: номер 3, in_progress, 2 вопроса
+  ok  попытка 3: вопросы = сохранённый материал 1 (id/тексты/варианты), а не новые правки банка
+  ok  активная попытка 3: в JSON ученика нет ключа «isCorrect»
+  ok  активная попытка 3: в JSON ученика нет ключа «correctOptionId»
+  ok  активная попытка 3: в JSON ученика нет ключа «explanation»
+  ok  активная попытка 3: в JSON ученика нет ключа «copiedFromBankQuestionId»
+  ok  активная попытка 3: в JSON ученика нет ключа «copiedFromBankRevision»
+  ok  попытка 3: верный ответ на вопрос 1 по сохранённому материалу (вариант "Берлин") → HTTP 200
+  ok  попытка 3 / вопрос 1: correct=true
+  ok  попытка 3: верный ответ на вопрос 2 по сохранённому материалу (вариант "4") → HTTP 200
+  ok  попытка 3 / вопрос 2: correct=true
+  ok  попытка 3: passed, 2/2, 100 % — по материалу, не по новому банку
+  ok  student GET истории после попыток 2–3 → HTTP 200
+  ok  история: 3 попытки [a3, a2, a1] (от новой к старой)
+  ok  история: попытка 1 всё ещё deepEqual снимку до правки банка (и после попыток 2–3)
+  ok  история: попытка 2 — passed, оба ответа верны по старому снапшоту
+  ok  история: попытка 3 — passed, 100 %
+  ok  БД: строка попытки 1 не изменилась и после новых попыток 2–3
+  ok  БД: ответы попытки 1 не изменились
+  ok  БД: материал 1 не изменился за все попытки
+
+== G. Правка скопированного вопроса в материале 1 (полный объект без bankQuestionId) не меняет банк, материал 2 и историю ==
+  ok  GET материала 1 перед ручной правкой → HTTP 200
+  ok  материал 1 перед ручной правкой всё ещё равен t1Before (попытки не меняют материал)
+  ok  PUT материала 1 с устаревшей expectedRevision 0 → 409 → HTTP 409
+  ok  PUT материала 1 с устаревшей expectedRevision 0 → 409 → код VERSION_CONFLICT
+  ok  после 409 материал 1 не изменился
+  ok  PUT материала 1: полная ручная копия без bankQuestionId (expectedRevision 1) → HTTP 200
+  ok  материал 1 после ручной правки: revision 2, новый title, questionCount=2, passScore=2
+  ok  материал 1: вопрос 1 отредактирован (prompt/объяснение/варианты), старые данные банка q1v2 не вернулись
+  ok  материал 1: correctOptionId отредактированного вопроса — «Берлин»
+  ok  материал 1: у отредактированной копии новые id вопроса и вариантов
+  ok  материал 1: ручное сохранение делает вопрос самостоятельной копией (provenance null/null)
+  ok  материал 1: вопрос 2 отправлен полным объектом и сохранён как прислано
+  ok  материал 1: вопрос 2 при ручном сохранении тоже без provenance (copiedFrom* в GET — только информация, не команда копирования)
+  ok  GET материала 1 = mat1Edited (revision 2)
+  ok  GET материала 2 после правки материала 1 → HTTP 200
+  ok  материал 2 не изменился после правки материала 1
+  ok  БД материала 2 не изменилась после правки материала 1 (строки вопросов/вариантов/provenance)
+  ok  GET материала 3 после правки материала 1 → HTTP 200
+  ok  материал 3 не изменился после правки материала 1
+  ok  GET материала 4 после правки материала 1 → HTTP 200
+  ok  материал 4 не изменился после правки материала 1
+  ok  БД банка A не изменилась после правки материала 1 (prompt/explanation/revision/updated_at/варианты)
+  ok  GET банка q1 после правки материала 1 → HTTP 200
+  ok  GET банка q1 после правки материала 1 = q1v3 (rev 3)
+  ok  GET банка q2 после правки материала 1 → HTTP 200
+  ok  GET банка q2 после правки материала 1 = q2v2 (rev 2)
+  ok  список банка A после правки материала 1: [q1v3, q2v2, q3]
+  ok  PUT банка q1 с устаревшей expectedRevision 1 после правок → 409 → HTTP 409
+  ok  PUT банка q1 с устаревшей expectedRevision 1 после правок → 409 → код VERSION_CONFLICT
+  ok  после 409 банк q1 не изменился
+  ok  повторный PUT материала 1 с устаревшей expectedRevision 1 → 409 → HTTP 409
+  ok  повторный PUT материала 1 с устаревшей expectedRevision 1 → 409 → код VERSION_CONFLICT
+  ok  после 409 материал 1 не изменился
+  ok  student GET материала 1 после ручной правки материала → HTTP 200
+  ok  student GET после ручной правки материала 1: активной попытки нет
+  ok  student GET (current): вопросы — отредактированный материал 1
+  ok  student GET (current): id вопросов = id отредактированного материала 1
+  ok  student GET после ручной правки материала 1 не содержит новых данных банка q1/q2
+  ok  student GET после ручной правки материала 1: в JSON ученика нет ключа «isCorrect»
+  ok  student GET после ручной правки материала 1: в JSON ученика нет ключа «correctOptionId»
+  ok  student GET после ручной правки материала 1: в JSON ученика нет ключа «explanation»
+  ok  student GET после ручной правки материала 1: в JSON ученика нет ключа «copiedFromBankQuestionId»
+  ok  student GET после ручной правки материала 1: в JSON ученика нет ключа «copiedFromBankRevision»
+  ok  student GET истории после ручной правки материала 1 → HTTP 200
+  ok  история после правки материала 1: те же 3 попытки
+  ok  история: попытка 1 не изменилась после правки материала 1
+  ok  БД: попытка 1 не изменилась после правки материала 1
+
+== H. Повторное использование тех же bank id в новом (пятом) материале даёт актуальную версию банка ==
+  ok  PUT материала 5 курса 2: те же bank id q1 и q2 ПОСЛЕ правки банка → HTTP 200
+  ok  материал 5: новый узел курса 2, revision 1, questionCount=2, passScore=2
+  ok  материал 5 / вопрос 1 (q1, актуальная rev 3): собственный id вопроса материала (не id банка)
+  ok  материал 5 / вопрос 1 (q1, актуальная rev 3): prompt скопирован из банка
+  ok  материал 5 / вопрос 1 (q1, актуальная rev 3): explanation скопировано из банка
+  ok  материал 5 / вопрос 1 (q1, актуальная rev 3): варианты (текст, порядок, правильность) совпадают с банком
+  ok  материал 5 / вопрос 1 (q1, актуальная rev 3): correctOptionId указывает на собственный правильный вариант материала
+  ok  материал 5 / вопрос 1 (q1, актуальная rev 3): id вариантов материала не совпадают с id вариантов банка
+  ok  материал 5 / вопрос 1 (q1, актуальная rev 3): provenance copiedFromBankQuestionId = id исходного вопроса банка
+  ok  материал 5 / вопрос 1 (q1, актуальная rev 3): provenance copiedFromBankRevision = 3 (ревизия банка на момент копирования)
+  ok  материал 5 / вопрос 1 (q1, актуальная rev 3): набор полей вопроса материала
+  ok  материал 5 / вопрос 2 (q2, актуальная rev 2): собственный id вопроса материала (не id банка)
+  ok  материал 5 / вопрос 2 (q2, актуальная rev 2): prompt скопирован из банка
+  ok  материал 5 / вопрос 2 (q2, актуальная rev 2): explanation скопировано из банка
+  ok  материал 5 / вопрос 2 (q2, актуальная rev 2): варианты (текст, порядок, правильность) совпадают с банком
+  ok  материал 5 / вопрос 2 (q2, актуальная rev 2): correctOptionId указывает на собственный правильный вариант материала
+  ok  материал 5 / вопрос 2 (q2, актуальная rev 2): id вариантов материала не совпадают с id вариантов банка
+  ok  материал 5 / вопрос 2 (q2, актуальная rev 2): provenance copiedFromBankQuestionId = id исходного вопроса банка
+  ok  материал 5 / вопрос 2 (q2, актуальная rev 2): provenance copiedFromBankRevision = 2 (ревизия банка на момент копирования)
+  ok  материал 5 / вопрос 2 (q2, актуальная rev 2): набор полей вопроса материала
+  ok  материал 5: новые тексты и новые правильные ответы (Мадрид — вариант 2, «16» — вариант 3)
+  ok  материал 5: новые объяснения из банка
+  ok  материал 5: новые варианты из банка
+  ok  материал 5: собственные новые id (не совпадают с банком и материалами 1–4)
+  ok  GET отредактированного материала 1 после копирования в материал 5 → HTTP 200
+  ok  новое копирование из банка в материал 5 не изменило отредактированный материал 1
+  ok  GET материала 2 после копирования в материал 5 → HTTP 200
+  ok  материал 2 не изменился и после нового копирования в материал 5
+  ok  БД материала 5: source q1/rev 3 и q2/rev 2, тексты — актуальные из банка
+  ok  БД материала 2 не изменилась и после материала 5
+  ok  копирование в материал 5 не изменило банк A
+  ok  student GET материала 5 (курс 2) → HTTP 200
+  ok  student GET материала 5: видит актуальные копии материала 5, попыток нет
+  ok  student GET материала 5: в JSON ученика нет ключа «isCorrect»
+  ok  student GET материала 5: в JSON ученика нет ключа «correctOptionId»
+  ok  student GET материала 5: в JSON ученика нет ключа «explanation»
+  ok  student GET материала 5: в JSON ученика нет ключа «copiedFromBankQuestionId»
+  ok  student GET материала 5: в JSON ученика нет ключа «copiedFromBankRevision»
+
+== I. Удаление вопроса банка (только прямым SQL; DELETE API нет) обнуляет provenance, но не меняет содержимое материала ==
+  ok  A POST временного вопроса qTmp (position 4) → HTTP 201
+  ok  qTmp: position=4, revision=1
+  ok  в банке A 4 вопроса (добавлен qTmp)
+  ok  PUT материала в k3: bank qTmp + ручной вопрос → HTTP 200
+  ok  временный материал: revision 1, questionCount=2
+  ok  временный материал / вопрос 1 (qTmp): собственный id вопроса материала (не id банка)
+  ok  временный материал / вопрос 1 (qTmp): prompt скопирован из банка
+  ok  временный материал / вопрос 1 (qTmp): explanation скопировано из банка
+  ok  временный материал / вопрос 1 (qTmp): варианты (текст, порядок, правильность) совпадают с банком
+  ok  временный материал / вопрос 1 (qTmp): correctOptionId указывает на собственный правильный вариант материала
+  ok  временный материал / вопрос 1 (qTmp): id вариантов материала не совпадают с id вариантов банка
+  ok  временный материал / вопрос 1 (qTmp): provenance copiedFromBankQuestionId = id исходного вопроса банка
+  ok  временный материал / вопрос 1 (qTmp): provenance copiedFromBankRevision = 1 (ревизия банка на момент копирования)
+  ok  временный материал / вопрос 1 (qTmp): набор полей вопроса материала
+  ok  SQL: удалён только вопрос банка qTmp
+  ok  удалённый qTmp → 404 → HTTP 404
+  ok  удалённый qTmp → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  банк A снова [q1, q2, q3]
+  ok  GET материала после удаления вопроса банка → HTTP 200
+  ok  материал существует после удаления вопроса банка
+  ok  материал: revision/questionCount/maxScore/title не изменились
+  ok  копия вопроса в материале не изменилась: id/prompt/explanation/варианты/correctOptionId те же
+  ok  provenance обнулена (SET NULL): copiedFromBankQuestionId/Revision = null
+  ok  ручной сосед не изменился
+  ok  блоки и разделы материала не изменились
+  ok  БД: provenance NULL, prompt/explanation на месте
+  ok  БД: 2 варианта вопроса материала целы
+  ok  БД: варианты удалённого вопроса банка удалены каскадом
+  ok  student GET материала с удалённым bank-источником → HTTP 200
+  ok  ученик по-прежнему видит вопрос материала после удаления вопроса банка
+  ok  student GET материала с удалённым bank-источником: в JSON ученика нет ключа «isCorrect»
+  ok  student GET материала с удалённым bank-источником: в JSON ученика нет ключа «correctOptionId»
+  ok  student GET материала с удалённым bank-источником: в JSON ученика нет ключа «explanation»
+  ok  student GET материала с удалённым bank-источником: в JSON ученика нет ключа «copiedFromBankQuestionId»
+  ok  student GET материала с удалённым bank-источником: в JSON ученика нет ключа «copiedFromBankRevision»
+
+== J. Финальная сверка: банки A и B, количества вопросов материалов 1–5 ==
+  ok  финальный список банка A: q1 rev 3, q2 rev 2, q3 rev 1
+  ok  финальный список банка B: только qB1 rev 1, qB2 rev 1
+  ok  B не может прочитать q1 → 404 → HTTP 404
+  ok  B не может прочитать q1 → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  A не может прочитать qB1 → 404 → HTTP 404
+  ok  A не может прочитать qB1 → 404 → код BANK_QUESTION_NOT_FOUND
+  ok  БД: в банке A ровно 3 вопроса
+  ok  материал 1: questionCount=maxScore=questions.length=2, позиции 1..2
+  ok  материал 2: questionCount=maxScore=questions.length=2, позиции 1..2
+  ok  материал 3: questionCount=maxScore=questions.length=5, позиции 1..5
+  ok  материал 4: questionCount=maxScore=questions.length=3, позиции 1..3
+  ok  материал 5: questionCount=maxScore=questions.length=2, позиции 1..2
+  ok  смешанные материалы 3 и 4 содержат 8 вопросов (bank+manual) суммарно
+
+[synthetic DB tutor_flow_bank удалена; собственный backend на 3109 остановлен]
+ИТОГ: пройдено 823, провалено 0, пропущено 0
