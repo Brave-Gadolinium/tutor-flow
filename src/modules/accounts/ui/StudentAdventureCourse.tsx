@@ -3,7 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Spinner } from "../../../shared/design";
 import { ApiError, cloudApi, type CloudStudentCourseView } from "../api/client";
 import { StudentLessonAccordion } from "./StudentLessonAccordion";
-import { buildAdventureMap, getNodeRequirement, type AdventureMap } from "./studentAdventureModel";
+import { buildAdventureMap, getNodeRequirement } from "./studentAdventureModel";
+import { drawAdventureLandscape, type AdventureLandscapeOverlay } from "./studentAdventureLandscape";
 import { StudentAvatarArt, StudentPixelArt } from "./StudentPixelArt";
 import { useStudentAppearance } from "./useStudentAppearance";
 import "./cloudCourses.css";
@@ -12,73 +13,38 @@ import "./studentAdventure.css";
 const kindLabel = { lesson: "Дом знаний", practice: "Мастерская", checkpoint: "Башня", boss: "Крепость" };
 const statusLabel = { locked: "Закрыто", available: "Можно начать", in_progress: "Продолжить", completed: "Пройдено" };
 
-function drawLandscape(canvas: HTMLCanvasElement, map: AdventureMap) {
-  canvas.width = map.width;
-  canvas.height = map.height;
-  const c = canvas.getContext("2d");
-  if (!c) return;
-  c.fillStyle = "#35c7df"; c.fillRect(0, 0, map.width, map.height);
-  for (let y = 12; y < map.height; y += 18) for (let x = (y % 36) * 7; x < map.width; x += 65) {
-    c.fillStyle = (x + y) % 3 ? "#94ecdd" : "#168dca"; c.fillRect(x, y, 15, 2);
-    c.fillRect(x + 21, y + 5, 6, 2);
-  }
-  const islands = new Map<number, typeof map.points>();
-  map.points.forEach((point, index) => {
-    const section = Math.floor(index / 5);
-    islands.set(section, [...(islands.get(section) ?? []), point]);
-  });
-  if (!map.points.length) islands.set(0, []);
-  islands.forEach((points, section) => {
-    const cy = 185 + section * 210;
-    for (const [cx, rx, ry] of [[225, 200, 118], [520, 165, 108], [815, 200, 118]] as const) {
-      for (const [extra, color] of [[18, "#fff5b8"], [12, "#f6bf68"], [6, "#aee767"], [0, "#7bca4a"]] as const) {
-        c.fillStyle = color;
-        c.beginPath(); c.ellipse(cx, cy + (cx === 520 ? 9 : 0), rx + extra, ry + extra, 0, 0, 2 * Math.PI); c.fill();
-      }
-    }
-    for (let i = 0; i < 57; i++) {
-      const x = 90 + ((i * 181 + section * 83) % 870);
-      const y = cy - 85 + ((i * 71) % 160);
-      c.fillStyle = i % 4 === 0 ? "#ed7ca0" : "#247965";
-      c.fillRect(x - 7, y - 12, 14, 14);
-      c.fillStyle = i % 4 === 0 ? "#ffb1c2" : "#4baa60";
-      c.fillRect(x - 5, y - 16, 10, 9);
-      c.fillStyle = "#72563b"; c.fillRect(x - 2, y + 1, 4, 8);
-    }
-    if (points.length) {
-      c.fillStyle = "#ffe1bb";
-      for (const x of [430, 690]) {
-        c.beginPath(); c.moveTo(x - 45, cy - 54); c.lineTo(x, cy - 115); c.lineTo(x + 45, cy - 54); c.closePath(); c.fill();
-        c.fillStyle = "#8e7a9c";
-        c.beginPath(); c.moveTo(x - 45, cy - 54); c.lineTo(x, cy - 115); c.lineTo(x + 45, cy - 54); c.closePath(); c.fill();
-        c.fillStyle = "#fff7ef";
-        c.beginPath(); c.moveTo(x - 15, cy - 94); c.lineTo(x, cy - 115); c.lineTo(x + 15, cy - 94); c.closePath(); c.fill();
-      }
-    }
-  });
-  const byId = new Map(map.points.map((point) => [point.node.id, point]));
-  c.lineWidth = 14; c.strokeStyle = "#9e583f";
-  for (const point of map.points) for (const id of point.node.prerequisiteNodeIds) {
-    const source = byId.get(id);
-    if (!source) continue;
-    c.beginPath(); c.moveTo(source.x, source.y); c.lineTo(point.x, point.y); c.stroke();
-  }
-  c.lineWidth = 7; c.strokeStyle = "#ffe0a2"; c.setLineDash([10, 7]);
-  for (const point of map.points) for (const id of point.node.prerequisiteNodeIds) {
-    const source = byId.get(id);
-    if (!source) continue;
-    c.beginPath(); c.moveTo(source.x, source.y); c.lineTo(point.x, point.y); c.stroke();
-  }
-  c.setLineDash([]);
-}
-
-function AdventureScene({ map, onSelect, selectedId, equipped }: { map: AdventureMap; onSelect: (id: string) => void; selectedId: string | null; equipped: ReturnType<typeof useStudentAppearance> }) {
+function AdventureScene({ map, onSelect, selectedId, equipped }: { map: ReturnType<typeof buildAdventureMap>; onSelect: (id: string) => void; selectedId: string | null; equipped: ReturnType<typeof useStudentAppearance> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
+  const walkTimer = useRef<number | null>(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
-  useEffect(() => { if (canvasRef.current) drawLandscape(canvasRef.current, map); }, [map]);
+  const [overlay, setOverlay] = useState<AdventureLandscapeOverlay>({ sparkles: [], boats: [] });
+  const focus = map.points.find((point) => point.node.id === map.focusId) ?? null;
+  const lastFocus = useRef<string | null>(map.focusId);
+  const [hero, setHero] = useState<{ x: number; y: number } | null>(focus ? { x: focus.x, y: focus.y } : null);
+  const [walking, setWalking] = useState(false);
+  useEffect(() => { if (canvasRef.current) setOverlay(drawAdventureLandscape(canvasRef.current, map)); }, [map]);
+  useEffect(() => {
+    const previous = lastFocus.current;
+    lastFocus.current = map.focusId;
+    if (!focus) { setHero(null); setWalking(false); return; }
+    const from = previous && previous !== focus.node.id ? map.points.find((point) => point.node.id === previous) : undefined;
+    if (from && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Сначала возвращаем героя на прежний остров, затем следующим кадром запускаем CSS-переход к новому.
+      setHero({ x: from.x, y: from.y });
+      setWalking(true);
+      const frame = requestAnimationFrame(() => setHero({ x: focus.x, y: focus.y }));
+      if (walkTimer.current) window.clearTimeout(walkTimer.current);
+      walkTimer.current = window.setTimeout(() => { setWalking(false); walkTimer.current = null; }, 1250);
+      return () => cancelAnimationFrame(frame);
+    }
+    setWalking(false);
+    setHero({ x: focus.x, y: focus.y });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map.focusId]);
+  useEffect(() => () => { if (walkTimer.current) window.clearTimeout(walkTimer.current); }, []);
   const clampOffset = useCallback((x: number, y: number, scale: number) => {
     const box = viewportRef.current;
     if (!box) return { x, y };
@@ -87,10 +53,10 @@ function AdventureScene({ map, onSelect, selectedId, equipped }: { map: Adventur
     return { x: Math.max(minX, Math.min(0, x)), y: Math.max(minY, Math.min(0, y)) };
   }, [map.height, map.width]);
   const center = useCallback((scale = zoom) => {
-    const focus = map.points.find((point) => point.node.id === map.focusId);
+    const target = map.points.find((point) => point.node.id === map.focusId);
     const box = viewportRef.current;
-    if (!box || !focus) return;
-    setOffset(clampOffset(box.clientWidth / 2 - focus.x * scale, box.clientHeight * (box.clientWidth <= 600 ? .32 : .5) - focus.y * scale, scale));
+    if (!box || !target) return;
+    setOffset(clampOffset(box.clientWidth / 2 - target.x * scale, box.clientHeight * (box.clientWidth <= 600 ? .32 : .5) - target.y * scale, scale));
   }, [clampOffset, map, zoom]);
   useEffect(() => { center(); }, [map.focusId, map.width, map.height]);
   useEffect(() => { const box = viewportRef.current; if (!box) return; const observer = new ResizeObserver(() => center()); observer.observe(box); return () => observer.disconnect(); }, [center]);
@@ -111,12 +77,16 @@ function AdventureScene({ map, onSelect, selectedId, equipped }: { map: Adventur
     <div ref={viewportRef} className="tf-adventure-map__viewport" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
       <div className="tf-adventure-map__world" style={{ width: map.width, height: map.height, transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})` }}>
         <canvas ref={canvasRef} className="tf-adventure-map__canvas" aria-hidden="true" />
+        <div className="tf-adventure-map__decor" aria-hidden="true">
+          {overlay.sparkles.map((sparkle, index) => <i key={`sparkle-${index}`} className="tf-adventure-sparkle" style={{ left: sparkle.x, top: sparkle.y, width: sparkle.size, height: sparkle.size, animationDelay: `${sparkle.delay}s` }} />)}
+          {overlay.boats.map((boat, index) => <span key={`boat-${index}`} className={`tf-adventure-boat${boat.flip ? " is-flipped" : ""}`} style={{ left: boat.x, top: boat.y }}><span className="tf-adventure-boat__sprite" style={{ animationDelay: `${boat.delay}s` }}><StudentPixelArt name="boat" /></span></span>)}
+        </div>
         {map.points.map(({ node, x, y, status }) => <button key={node.id} type="button" data-node-id={node.id} className={`tf-adventure-point is-${status} is-${node.kind}`} style={{ left: x, top: y }} onClick={() => onSelect(node.id)} aria-label={`${node.title}. ${statusLabel[status]}. ${kindLabel[node.kind]}`}>
           <span className="tf-adventure-point__building" aria-hidden="true"><span /></span>
-          <span className="tf-adventure-point__mark" aria-hidden="true">{status === "completed" ? "✓" : status === "locked" ? "×" : status === "in_progress" ? "↻" : "▶"}</span>
+          <span className="tf-adventure-point__mark" aria-hidden="true">{status === "completed" ? "✓" : status === "locked" ? <StudentPixelArt name="lock" className="tf-adventure-point__lock" /> : "▶"}</span>
           <span className="tf-adventure-point__title">{node.title}</span>
         </button>)}
-        {map.points.find((point) => point.node.id === map.focusId) ? <div className="tf-adventure-hero" style={{ left: map.points.find((point) => point.node.id === map.focusId)!.x, top: map.points.find((point) => point.node.id === map.focusId)!.y }} aria-hidden="true"><StudentAvatarArt equipped={equipped} companion /></div> : null}
+        {hero ? <div className={`tf-adventure-hero${walking ? " is-walking" : ""}`} style={{ left: hero.x, top: hero.y }} aria-hidden="true"><StudentAvatarArt equipped={equipped} companion /></div> : null}
       </div>
     </div>
     <div className="tf-adventure-map__controls" aria-label="Управление картой">
@@ -149,10 +119,15 @@ export function StudentAdventureCourse() {
     if (!silent) setLoading(true);
     setError(null);
     try { const result = await cloudApi.myCourses(); if (request === sequence.current) setView(result.current); }
-    catch (cause) { if (request === sequence.current) { if (cause instanceof ApiError && cause.status === 401) navigate("/login", { replace: true }); else setError("Не удалось загрузить курс. Проверь соединение и повтори."); } }
+    catch (cause) { if (request === sequence.current) { if (cause instanceof ApiError && cause.status === 401) navigate("/login", { replace: true }); else if (!silent) setError("Не удалось загрузить курс. Проверь соединение и повтори."); } }
     finally { if (request === sequence.current) setLoading(false); }
   }, [navigate]);
   useEffect(() => { void load(); return () => { sequence.current++; }; }, [load]);
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible") void load(true); };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [load]);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (selected && dialog && !dialog.open) dialog.showModal();

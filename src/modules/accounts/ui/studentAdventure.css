@@ -9,25 +9,35 @@
   background: var(--tf-ad-paper); color: var(--tf-ad-ink); font: inherit; font-weight: 800; cursor: pointer;
 }
 .tf-adventure-tabs button[aria-pressed="true"], .tf-adventure-summary button { background: var(--tf-ad-yellow); box-shadow: 3px 3px 0 var(--tf-ad-ink); }
-.tf-adventure-map { position: relative; overflow: hidden; min-height: 470px; border: 2px solid var(--tf-ad-ink); border-radius: 24px; background: #35c7df; box-shadow: 5px 6px 0 var(--tf-ad-ink); }
-.tf-adventure-map__viewport { height: min(57vw, 495px); min-height: 460px; overflow: hidden; touch-action: none; cursor: grab; }
+.tf-adventure-map { position: relative; overflow: hidden; min-height: 470px; border: 2px solid var(--tf-ad-ink); border-radius: 24px; background: #27b7d9; box-shadow: 5px 6px 0 var(--tf-ad-ink); }
+.tf-adventure-map__viewport { height: min(58vw, 520px); min-height: 460px; overflow: hidden; touch-action: none; cursor: grab; }
 .tf-adventure-map__viewport:active { cursor: grabbing; }
 .tf-adventure-map__world { position: relative; transform-origin: 0 0; }
-.tf-adventure-map__canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-.tf-adventure-point { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; min-width: 114px; min-height: 108px; padding: 0; transform: translate(-50%, -50%); border: 0; background: transparent; color: var(--tf-ad-ink); font: inherit; cursor: pointer; }
-.tf-adventure-point__building { position: relative; display: block; width: 52px; height: 42px; margin: 0 0 3px; border: 3px solid #2e2840; background: #ffe0aa; box-shadow: inset -8px 0 #e7aa81; }
-.tf-adventure-point__building::before { content: ""; position: absolute; bottom: 100%; left: -9px; width: 63px; height: 18px; border: 3px solid #2e2840; background: #e85c6f; clip-path: polygon(0 100%, 50% 0, 100% 100%); }
-.tf-adventure-point__building span { position: absolute; left: 18px; bottom: 0; width: 12px; height: 19px; border: 2px solid #2e2840; border-bottom: 0; background: #684772; }
-.tf-adventure-point.is-practice .tf-adventure-point__building { background: #a9e3b2; }
-.tf-adventure-point.is-checkpoint .tf-adventure-point__building { height: 55px; width: 37px; background: #c1d9ec; }
-.tf-adventure-point.is-boss .tf-adventure-point__building { width: 67px; height: 57px; background: #9c79ff; }
-.tf-adventure-point.is-locked .tf-adventure-point__building { filter: grayscale(1); opacity: .8; }
-.tf-adventure-point__mark { display: grid; place-items: center; width: 39px; height: 39px; margin-top: -19px; z-index: 1; border: 3px solid #221f31; border-radius: 50%; background: #b3b0c1; box-shadow: 2px 3px 0 #221f31; font-size: 20px; font-weight: 900; }
-.tf-adventure-point.is-available .tf-adventure-point__mark, .tf-adventure-point.is-in_progress .tf-adventure-point__mark { background: var(--tf-ad-yellow); }
+.tf-adventure-map__canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.tf-adventure-map__decor { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.tf-adventure-sparkle { position: absolute; display: block; background: #fffdf0; clip-path: polygon(50% 0, 60% 38%, 100% 50%, 62% 60%, 50% 100%, 40% 62%, 0 50%, 38% 40%); opacity: .25; animation: tf-adventure-shine 3.6s linear infinite; filter: drop-shadow(0 0 4px rgb(255 255 255 / .7)); }
+@keyframes tf-adventure-shine { 0%, 68%, 100% { opacity: .12; transform: scale(.5) rotate(0deg); } 78% { opacity: 1; transform: scale(1) rotate(45deg); } 90% { opacity: .35; transform: scale(.75) rotate(90deg); } }
+.tf-adventure-boat { position: absolute; display: block; width: 58px; transform: translate(-50%, -50%); pointer-events: none; }
+.tf-adventure-boat.is-flipped { transform: translate(-50%, -50%) scaleX(-1); }
+.tf-adventure-boat__sprite { display: block; width: 100%; animation: tf-adventure-bob 4.6s ease-in-out infinite; }
+.tf-adventure-boat .tf-adventure-pixel { display: block; width: 100%; height: auto; }
+@keyframes tf-adventure-bob { 0%, 100% { transform: translateY(0) rotate(-2.5deg); } 50% { transform: translateY(-5px) rotate(2.5deg); } }
+.tf-adventure-point { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 48px; min-height: 44px; padding: 0; transform: translate(-50%, -50%); border: 0; background: transparent; color: var(--tf-ad-ink); font: inherit; cursor: pointer; }
+.tf-adventure-point__building { display: none; }
+.tf-adventure-point__mark { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid #221f31; border-radius: 50%; background: #b3b0c1; box-shadow: 2px 3px 0 #221f31; font-size: 18px; font-weight: 900; line-height: 1; transition: transform .16s ease; }
+.tf-adventure-point:hover .tf-adventure-point__mark { transform: translateY(-2px); }
+.tf-adventure-point__mark .tf-adventure-point__lock { display: block; width: 23px; height: 23px; }
+.tf-adventure-point.is-available .tf-adventure-point__mark { background: var(--tf-ad-yellow); }
+.tf-adventure-point.is-in_progress .tf-adventure-point__mark { background: var(--tf-ad-yellow); animation: tf-adventure-pulse 1.8s ease-in-out infinite; }
 .tf-adventure-point.is-completed .tf-adventure-point__mark { background: #50e797; }
-.tf-adventure-point__title { max-width: 152px; padding: 3px 7px; border: 2px solid #221f31; border-radius: 9px; background: #fffef9; box-shadow: 2px 3px 0 #221f31; font-size: 13px; font-weight: 850; line-height: 1.2; overflow-wrap: anywhere; }
+@keyframes tf-adventure-pulse { 0%, 100% { box-shadow: 2px 3px 0 #221f31, 0 0 0 0 rgb(255 218 80 / .65); } 50% { box-shadow: 2px 3px 0 #221f31, 0 0 0 8px rgb(255 218 80 / 0); } }
+.tf-adventure-point__title { max-width: 180px; margin-top: 8px; padding: 4px 10px; border: 2px solid #221f31; border-radius: 10px; background: #fffef9; box-shadow: 2px 3px 0 #221f31; font-size: 15px; font-weight: 850; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .tf-adventure-point.is-in_progress .tf-adventure-point__title { background: var(--tf-ad-yellow); }
-.tf-adventure-hero { position: absolute; z-index: 3; display: flex; align-items: flex-end; gap: 0; pointer-events: none; transform: translate(-50%, -132%); }
+.tf-adventure-point.is-completed .tf-adventure-point__title { background: #f2fff6; }
+.tf-adventure-point.is-locked .tf-adventure-point__title { background: #f1eef6; color: #5d5872; }
+.tf-adventure-point:focus-visible { outline: 3px solid #6b3de1; outline-offset: 4px; border-radius: 14px; }
+.tf-adventure-hero { position: absolute; z-index: 3; display: flex; align-items: flex-end; gap: 0; pointer-events: none; transform: translate(-50%, -152%); }
+.tf-adventure-hero.is-walking { transition: left 1.15s cubic-bezier(.45, .05, .3, 1), top 1.15s cubic-bezier(.45, .05, .3, 1); }
 .tf-adventure-hero .tf-adventure-avatar-art { min-width: 90px; min-height: 72px; }
 .tf-adventure-hero .tf-adventure-pixel:first-child { width: 72px; height: 72px; }
 .tf-adventure-hero .tf-adventure-avatar-art__fox { width: 31px; height: 31px; margin-left: -10px; }
