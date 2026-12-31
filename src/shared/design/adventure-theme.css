@@ -1,0 +1,187 @@
+@font-face {
+  font-family: "Adventure Manrope";
+  src: url("/adventure/Manrope.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* Одна игровая оболочка для учителя, ученика и страниц входа. */
+.tf-app {
+  background-color: var(--tf-bg);
+  background-image: radial-gradient(circle at 8% 12%, #ddceff 0 2px, transparent 3px), radial-gradient(circle at 91% 30%, #cbdcf1 0 3px, transparent 4px), radial-gradient(circle at 54% 76%, #e8dfff 0 2px, transparent 3px);
+  background-size: 246px 235px, 320px 291px, 381px 327px;
+  font-weight: 650;
+}
+.tf-app :focus-visible, .tf-dialog-overlay :focus-visible { outline: 3px solid var(--tf-focus); outline-offset: 3px; }
+.tf-cloud-sidebar, .tf-sidebar { border-right: 2px solid var(--tf-ink); background: var(--tf-surface); }
+.tf-cloud-brand, .tf-brand { font-weight: 850; }
+.tf-brand__mark { border: 2px solid var(--tf-ink); border-radius: 9px; background: var(--tf-accent); color: var(--tf-ink); box-shadow: 2px 3px 0 var(--tf-ink); font-family: var(--tf-font-body); font-weight: 900; }
+.tf-brand__name { font-weight: 850; letter-spacing: -.05em; }
+.tf-workspace-card { border: 2px solid var(--tf-ink); background: #e8ddff; box-shadow: 2px 3px 0 var(--tf-ink); }
+.tf-nav-item { min-height: 48px; border-width: 2px; color: var(--tf-ink); font-weight: 800; }
+.tf-nav-item:hover { background: #eee8ff; transform: translateX(2px); }
+.tf-nav-item[aria-current="page"] { border-color: var(--tf-ink); background: var(--tf-accent); color: var(--tf-ink); box-shadow: 3px 4px 0 var(--tf-ink); }
+.tf-nav-item[aria-current="page"] svg { color: var(--tf-ink); }
+.tf-cloud-topbar { border-bottom: 2px solid var(--tf-ink); background: rgb(255 254 249 / .94); backdrop-filter: blur(8px); max-width: none; min-height: 68px; padding: 10px clamp(16px, 3vw, 36px); }
+.tf-cloud-main { padding-top: 24px; }
+.tf-page-title { font-weight: 850; font-size: clamp(2rem, 3.2vw, 3.25rem); letter-spacing: -.05em; }
+.tf-page-eyebrow { color: #5a378f; font-weight: 900; }
+.tf-card { border: 2px solid var(--tf-ink); box-shadow: var(--tf-shadow-card); }
+.tf-card h2, .tf-card h3, .tf-section-title { font-family: var(--tf-font-display); font-weight: 850; letter-spacing: -.03em; }
+.tf-btn { border-width: 2px; border-color: var(--tf-ink); font-weight: 850; box-shadow: 2px 3px 0 var(--tf-ink); transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease; }
+.tf-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 3px 5px 0 var(--tf-ink); }
+.tf-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 1px 1px 0 var(--tf-ink); }
+.tf-btn--primary { background: var(--tf-accent); border-color: var(--tf-ink); color: var(--tf-ink); }
+.tf-btn--secondary { background: #e8ddff; border-color: var(--tf-ink); color: var(--tf-ink); }
+.tf-btn--ghost, .tf-btn--quiet { border-color: var(--tf-ink); color: var(--tf-ink); }
+.tf-btn--danger { background: #ec6a6d; border-color: var(--tf-ink); color: var(--tf-ink); }
+.tf-input, .tf-textarea { border: 2px solid var(--tf-line-strong); background: #fff; }
+.tf-alert { border: 2px solid var(--tf-ink); box-shadow: 2px 3px 0 rgb(34 31 49 / .32); }
+.tf-state__icon { width: 64px; height: 64px; border: 2px solid var(--tf-ink); background: #e1d5ff; box-shadow: 3px 4px 0 var(--tf-ink); }
+.tf-state__title { font-weight: 850; }
+.tf-dialog, .tf-cloud-auth__card { border: 2px solid var(--tf-ink); box-shadow: var(--tf-shadow-pop); }
+.tf-dialog__header, .tf-dialog__footer { border-color: var(--tf-ink); border-width: 2px; }
+.tf-dialog__title, .tf-cloud-auth__title { font-weight: 850; letter-spacing: -.045em; }
+.tf-dialog__eyebrow { color: #5a378f; font-weight: 900; }
+.tf-cloud-auth { background: radial-gradient(circle at 20% 20%, #d7edff 0, transparent 30%), radial-gradient(circle at 85% 75%, #e3d6ff 0, transparent 35%), var(--tf-bg); }
+.tf-cloud-auth__card { background: var(--tf-surface); }
+.tf-cloud-auth__card::before { content: "✦  ПУТЬ НАЧИНАЕТСЯ ЗДЕСЬ"; display: block; margin: -8px 0 16px; color: #5a378f; font-size: .75rem; font-weight: 900; letter-spacing: .12em; }
+.tf-cloud-auth__foot { border-color: var(--tf-ink); }
+.tf-cloud-auth .tf-cloud-auth__card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .75fr); width: min(940px, 100%); padding: 0; overflow: hidden; border: 2px solid var(--tf-ink); border-radius: 22px; box-shadow: 6px 7px 0 var(--tf-ink); }
+.tf-cloud-auth .tf-cloud-auth__title { font-weight: 850; letter-spacing: -.045em; }
+.tf-cloud-auth__card::before { display: none; }
+.tf-cloud-auth__content { min-width: 0; padding: clamp(24px, 4vw, 46px); }
+.tf-cloud-auth__content > .tf-page-eyebrow { color: #51369a; font-weight: 900; }
+.tf-cloud-auth__world { position: relative; min-height: 490px; overflow: hidden; border-left: 2px solid var(--tf-ink); background: linear-gradient(#73d8ed 0 64%, #28b7d5 64%); }
+.tf-cloud-auth__sun { position: absolute; top: 12%; right: 16%; width: 90px; height: 90px; border-radius: 50%; background: #ffda50; box-shadow: 0 0 0 22px rgb(255 218 80 / .22); }
+.tf-cloud-auth__island { position: absolute; left: -20%; right: -20%; bottom: -7%; height: 48%; border: 12px solid #f8df7c; border-radius: 50% 50% 0 0; background: linear-gradient(#91da57 0 65%, #51b34e 65%); box-shadow: 0 -12px 0 #fdf2aa; }
+.tf-cloud-auth__world .tf-adventure-pixel { position: absolute; z-index: 1; bottom: 18%; width: 115px; height: 115px; filter: drop-shadow(4px 6px 0 rgb(34 31 49 / .3)); }
+.tf-cloud-auth__world .tf-adventure-pixel:nth-of-type(1) { left: 20%; }
+.tf-cloud-auth__world .tf-adventure-pixel:nth-of-type(2) { left: 52%; bottom: 19%; width: 66px; height: 66px; }
+.tf-cloud-auth__world .tf-adventure-pixel:nth-of-type(3) { right: 7%; bottom: 19%; width: 84px; height: 84px; }
+.tf-cloud-student-hero { background: linear-gradient(125deg, #fff5c6, #e1d5ff); }
+
+/* В рабочих разделах поверхности отличаются по назначению, а не только по цвету. */
+.tf-cloud[data-role="teacher"] .tf-page-head, .tf-cloud:not(.tf-student-adventure) .tf-page-head { padding: clamp(16px, 2vw, 28px); border: 2px solid var(--tf-ink); border-radius: 20px; background: linear-gradient(115deg, #fff6cf 0%, #fffef9 65%, #e9dfff 100%); box-shadow: 4px 5px 0 var(--tf-ink); }
+.tf-cloud:not(.tf-student-adventure) .tf-page-head .tf-page-eyebrow { color: #51369a; }
+.tf-cloud:not(.tf-student-adventure) .tf-page-head .tf-page-title { color: var(--tf-ink); }
+.tf-cloud:not(.tf-student-adventure) .tf-page-head .tf-page-lead { color: var(--tf-ink-2); }
+.tf-courses .tf-course-pick, .tf-schedule-editor, .tf-shop-item, .tf-rewards-tx, .tf-hw-list-item { border-color: var(--tf-ink); border-width: 2px; box-shadow: 2px 3px 0 rgb(34 31 49 / .3); }
+.tf-courses .tf-course-pick.is-active { background: #fff2aa; }
+.tf-course-node, .tf-course-map__item { border-width: 2px; border-color: var(--tf-ink); }
+.tf-course-node.is-completed, .tf-course-map__item.is-completed { background: #e3f7de; }
+.tf-course-node.is-in_progress { background: #fff4bb; }
+.tf-course-node.is-locked { background: #ebe7f2; }
+
+/* Общая интерактивная механика кнопок и ссылок-кнопок в духе прототипа. */
+.tf-app :is(.tf-btn, .tf-nav-item, .tf-student-daily-gift, .tf-node-quest-link, button:not(.tf-adventure-point), .tf-adventure-header a) {
+  transition: transform .18s ease, background .2s ease, box-shadow .2s ease;
+}
+.tf-app :is(.tf-btn, .tf-nav-item, .tf-student-daily-gift, .tf-node-quest-link, button:not(.tf-adventure-point), .tf-adventure-header a):hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+.tf-app :is(.tf-btn, .tf-nav-item, .tf-student-daily-gift, .tf-node-quest-link, button:not(.tf-adventure-point), .tf-adventure-header a):active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.tf-app .tf-btn {
+  border-width: 2.5px;
+  border-radius: 13px;
+  box-shadow: 3px 4px 0 var(--tf-ink);
+}
+.tf-app .tf-btn:hover:not(:disabled),
+.tf-app .tf-btn:active:not(:disabled) {
+  box-shadow: 3px 4px 0 var(--tf-ink);
+}
+.tf-app .tf-btn--primary {
+  background: var(--tf-accent);
+  border-color: var(--tf-ink);
+  color: var(--tf-ink);
+}
+
+.tf-app .tf-nav-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  border-width: 2.5px;
+  border-radius: 13px;
+}
+.tf-app .tf-nav-item[aria-current="page"] {
+  background: var(--tf-accent);
+  border-color: var(--tf-ink);
+  box-shadow: 3px 4px 0 var(--tf-ink);
+}
+
+/* Разделы ученика используют ту же сцену, что карта: земля, спутник и добыча. */
+.tf-student-adventure .tf-page-head.tf-adventure-page-head { display: flex !important; align-items: stretch; justify-content: space-between; gap: 20px; min-height: 180px; padding: 0; }
+.tf-student-adventure .tf-adventure-page-head__copy { position: relative; z-index: 1; align-self: center; padding: clamp(20px, 3vw, 36px); }
+.tf-student-adventure .tf-adventure-page-head__scene { position: relative; flex: 0 0 clamp(175px, 28%, 330px); align-self: stretch; overflow: hidden; background: linear-gradient(160deg, #9d7de1 0 45%, #59c5de 45% 70%, #2775b8 70%); }
+.tf-student-adventure .tf-adventure-page-head__scene::before { content: ""; position: absolute; inset: 20px auto auto 20px; width: 65px; height: 65px; border-radius: 50%; background: #ffda50; box-shadow: 0 0 0 12px rgb(255 218 80 / .2); }
+.tf-student-adventure .tf-adventure-page-head__scene::after { content: ""; position: absolute; inset: auto -15% -45px; height: 105px; border-top: 9px solid #f8e394; border-radius: 50% 50% 0 0; background: #67be55; }
+.tf-student-adventure .tf-adventure-page-head__scene.is-treasure { background: linear-gradient(145deg, #62479e, #9572d5 58%, #48b9ca 58%); }
+.tf-student-adventure .tf-adventure-page-head__scene.is-hero { background: linear-gradient(145deg, #74d4ee, #a5e8f2 60%, #39bed7 60%); }
+.tf-student-adventure .tf-adventure-page-head__scene .tf-adventure-pixel { position: absolute; z-index: 2; right: 25%; bottom: 24px; width: 98px; height: 98px; filter: drop-shadow(4px 5px 0 rgb(34 31 49 / .45)); }
+.tf-student-adventure .tf-adventure-page-head__scene.is-hero .tf-adventure-pixel { width: 107px; height: 115px; bottom: 13px; }
+.tf-student-adventure .tf-adventure-page-head__scene i { position: absolute; z-index: 1; width: 12px; height: 12px; background: #fffbd5; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: tf-adventure-shine 3.6s linear infinite; }
+.tf-student-adventure .tf-adventure-page-head__scene i:nth-of-type(1) { top: 24px; right: 26px; }
+.tf-student-adventure .tf-adventure-page-head__scene i:nth-of-type(2) { top: 65px; left: 36%; animation-delay: 1.4s; }
+.tf-student-adventure .tf-rewards-balance { gap: 14px; }
+.tf-student-adventure .tf-rewards-balance > div:not(.tf-rewards-progress) { min-height: 104px; padding: 14px 18px; border: 2px solid var(--tf-ink); border-radius: 15px; box-shadow: 3px 4px 0 var(--tf-ink); }
+.tf-student-adventure .tf-rewards-balance > div:nth-child(1) { background: #fff0a5; }
+.tf-student-adventure .tf-rewards-balance > div:nth-child(2) { background: #e4d7ff; }
+.tf-student-adventure .tf-rewards-balance > div:nth-child(3) { background: #c9efda; }
+.tf-student-adventure .tf-rewards-balance strong { font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.1; }
+.tf-student-adventure .tf-rewards-progress progress { height: 16px; border: 2px solid var(--tf-ink); border-radius: 99px; overflow: hidden; accent-color: #ffda50; }
+.tf-student-adventure .tf-rewards-achievements { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; }
+.tf-student-adventure .tf-rewards-achievement { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-content: start; min-height: 156px; padding: 18px; border: 2px solid var(--tf-ink); border-radius: 16px; box-shadow: 3px 4px 0 var(--tf-ink); }
+.tf-student-adventure .tf-rewards-achievement.is-open { background: linear-gradient(145deg, #fff5c3, #fffef9); }
+.tf-student-adventure .tf-rewards-achievement:not(.is-open) { background: #eeeaf5; }
+.tf-student-adventure .tf-rewards-achievement .tf-adventure-achievement-glyph { width: 52px; height: 52px; border-width: 2px; background: #ffda50; }
+.tf-student-adventure .tf-rewards-achievement:not(.is-open) .tf-adventure-achievement-glyph { background: #d7d0e5; }
+.tf-student-adventure .tf-rewards-achievement .tf-adventure-pixel { width: 37px; height: 37px; }
+.tf-student-adventure .tf-rewards-achievement strong { font-size: 1.06rem; }
+.tf-student-adventure .tf-rewards-achievement small { display: block; margin-top: 9px; line-height: 1.4; }
+.tf-student-adventure .tf-rewards-tx { background: #fffdf6; }
+.tf-student-adventure .tf-hw-list { grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 14px; }
+.tf-student-adventure .tf-hw-list-item { position: relative; min-height: 118px; align-items: flex-start; padding: 18px; border: 2px solid var(--tf-ink); border-radius: 16px; background: linear-gradient(140deg, #fff8d8, #fffef9); color: var(--tf-ink); box-shadow: 3px 4px 0 var(--tf-ink); }
+.tf-student-adventure .tf-hw-list-item::before { content: "✦"; position: absolute; right: 16px; bottom: 10px; color: #b688d9; font-size: 24px; }
+.tf-student-adventure .tf-hw-list-item.is-active { background: #fff0a5; box-shadow: 3px 4px 0 var(--tf-ink); }
+.tf-student-adventure .tf-hw-list-item strong { font-size: 1.05rem; }
+.tf-student-adventure .tf-hw-list-item small, .tf-student-adventure .tf-hw-muted, .tf-student-adventure .tf-hw-meta { color: #514762; }
+.tf-student-adventure .tf-hw-status { border: 2px solid var(--tf-ink); color: var(--tf-ink); font-weight: 850; }
+.tf-student-adventure .tf-hw-status.is-assigned { background: #e4d7ff; }
+.tf-student-adventure .tf-hw-status.is-submitted { background: #d4efff; }
+.tf-student-adventure .tf-hw-status.is-reviewed { background: #c9efda; }
+.tf-student-adventure .tf-hw-status.is-returned { background: #ffe0db; }
+.tf-student-adventure .tf-hw-submit { border: 2px dashed #7e61b7; border-radius: 16px; background: #f5efff; }
+.tf-student-adventure .tf-hw-revision { border: 2px solid var(--tf-ink); background: #fffdf5; }
+.tf-student-adventure .tf-homework .tf-input { border: 2px solid var(--tf-ink); border-radius: 11px; color: var(--tf-ink); background: #fff; }
+.tf-student-adventure .tf-homework :is(h2,h3,label) { color: var(--tf-ink); }
+.tf-student-adventure .tf-hw-link, .tf-student-adventure .tf-hw-download { color: #51369a; }
+
+@media (max-width: 1099px) {
+  .tf-cloud-sidebar, .tf-sidebar { border-right: 0; }
+  .tf-cloud:not(.tf-student-adventure) .tf-page-head { flex-wrap: wrap; }
+  .tf-cloud:not(.tf-student-adventure) .tf-cloud-main { padding-bottom: 96px; }
+}
+@media (max-width: 760px) {
+  .tf-cloud-auth .tf-cloud-auth__card { display: flex; flex-direction: column-reverse; }
+  .tf-cloud-auth__world { min-height: 140px; border-left: 0; border-bottom: 2px solid var(--tf-ink); }
+  .tf-cloud-auth__world .tf-adventure-pixel { bottom: 10px; width: 76px; height: 76px; }
+  .tf-cloud-auth__world .tf-adventure-pixel:nth-of-type(2) { width: 45px; height: 45px; }
+  .tf-cloud-auth__world .tf-adventure-pixel:nth-of-type(3) { width: 53px; height: 53px; }
+}
+@media (max-width: 600px) {
+  .tf-student-adventure .tf-page-head.tf-adventure-page-head { min-height: 145px; }
+  .tf-student-adventure .tf-adventure-page-head__scene { flex-basis: 110px; }
+  .tf-student-adventure .tf-adventure-page-head__scene .tf-adventure-pixel { right: 13px; width: 70px; height: 70px; }
+  .tf-student-adventure .tf-adventure-page-head__scene.is-hero .tf-adventure-pixel { right: 7px; width: 80px; height: 85px; }
+  .tf-student-adventure .tf-adventure-page-head__copy { padding: 16px; }
+  .tf-student-adventure .tf-adventure-page-head .tf-page-lead { font-size: 13px; }
+  .tf-cloud:not(.tf-student-adventure) .tf-page-head { padding: 15px; }
+  .tf-cloud-topbar { min-height: 60px; padding: 8px 14px; }
+  .tf-card { padding: 16px; }
+  .tf-page-title { font-size: clamp(1.7rem, 7vw, 2.25rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-app *, .tf-dialog-overlay * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

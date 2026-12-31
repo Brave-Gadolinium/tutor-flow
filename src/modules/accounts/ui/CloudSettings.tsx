@@ -16,15 +16,15 @@ function readPermission(): PermissionStatus {
   return typeof window !== "undefined" && "Notification" in window ? Notification.permission : "unsupported";
 }
 const permissionCopy: Record<PermissionStatus, string> = {
-  default: "Не запрошено. Браузерное уведомление появится только после вашего разрешения.",
-  granted: "Разрешено. Открытая вкладка может показать браузерное уведомление.",
-  denied: "Запрещено в браузере. Баннер в приложении продолжит работать; разрешение можно изменить в настройках сайта.",
-  unsupported: "Браузер не поддерживает Notification API. Доступен баннер в приложении.",
+  default: "Разрешите уведомления, чтобы получать напоминания о занятиях.",
+  granted: "Уведомления разрешены.",
+  denied: "Уведомления запрещены. Баннер в приложении продолжит работать; разрешение можно изменить в настройках сайта.",
+  unsupported: "В этом браузере недоступны уведомления. Баннер в приложении продолжит работать.",
 };
 const modeCopy: Record<CloudReminderMode, string> = {
-  "banner-and-browser": "Баннер в открытом кабинете и браузерное уведомление, если разрешено.",
+  "banner-and-browser": "Баннер в кабинете и браузерное уведомление, если оно разрешено.",
   banner: "Только баннер в открытом кабинете.",
-  browser: "Только браузерное уведомление, если разрешено.",
+  browser: "Только браузерное уведомление, если оно разрешено.",
 };
 
 /** Личные настройки серверного пользователя. userId не передаётся: владелец определяется сессией. */
@@ -66,11 +66,11 @@ export function CloudSettingsWorkspace() {
     try {
       const result = await cloudApi.saveSettings({ reminderMinutes: value, reminderMode: mode, timeFormat });
       setOriginal(result.settings); setMinutes(String(result.settings.reminderMinutes)); setMode(result.settings.reminderMode); setTimeFormat(result.settings.timeFormat);
-      setNotice(result.persisted ? "Настройки сохранены на сервере." : "Настройки сохранены.");
+      setNotice("Настройки сохранены.");
       window.dispatchEvent(new Event("tf-cloud-settings-updated"));
     } catch (cause) {
       setFormError(cause instanceof ApiError && cause.code === "NETWORK_ERROR"
-        ? "Сохранение не подтверждено: связь прервалась. Проверьте значения и повторите — настройки вступят в силу только после ответа сервера."
+        ? "Не удалось сохранить настройки. Проверьте связь и повторите попытку."
         : cloudErrorMessage(cause, "Не удалось сохранить настройки."));
     } finally { setSaving(false); }
   }
@@ -85,13 +85,13 @@ export function CloudSettingsWorkspace() {
     <div className="tf-settings">
       <div className="tf-page-head">
         <div><p className="tf-eyebrow">Личные настройки</p><h1 className="tf-page-title">Настройки и напоминания</h1>
-          <p className="tf-page-lead">Минуты, формат времени и способ напоминания. Они применяются только к вашему аккаунту и не меняют чужие данные. Разрешение на браузерные уведомления действует в этом браузере.</p></div>
+          <p className="tf-page-lead">Выберите время, формат и способ напоминания о занятиях. Настройки применяются только к вашему аккаунту.</p></div>
       </div>
       {error ? <Alert tone={stale ? "warning" : "danger"} title={stale ? "Показаны последние загруженные настройки" : "Настройки недоступны"}>{error}</Alert> : null}
       <div className="tf-settings-grid">
         <Card className="tf-settings-card">
           <h2>Когда и как напоминать</h2>
-          <p className="tf-settings-muted">Сервер хранит ваши предпочтения. Напоминание формирует открытая вкладка кабинета: фоновые уведомления при закрытом браузере не обещаются.</p>
+          <p className="tf-settings-muted">Напоминание появится в кабинете, а при разрешении уведомлений может также прийти как уведомление браузера.</p>
           <form className="tf-settings-form" noValidate onSubmit={(e) => void save(e)}>
             <Field id="cloud-settings-minutes" label="Напоминать за, минут" required hint="Целое число от 1 до 60.">
               {({ id, describedBy }) => <input id={id} className="tf-input" type="number" min={1} max={60} step={1} inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} aria-describedby={describedBy} disabled={saving} />}
@@ -111,7 +111,7 @@ export function CloudSettingsWorkspace() {
               </select>}
             </Field>
             {formError ? <Alert tone={formError.startsWith("Сохранение не подтверждено") ? "warning" : "danger"} title={formError.startsWith("Сохранение не подтверждено") ? "Сохранение не подтверждено" : "Проверьте настройки"}>{formError}</Alert> : null}
-            {notice ? <Alert tone="success" title="Сохранено на сервере">{notice}</Alert> : null}
+            {notice ? <Alert tone="success" title="Сохранено">{notice}</Alert> : null}
             <div className="tf-settings-actions">
               <Button type="submit" loading={saving} disabled={!dirty}>Сохранить настройки</Button>
               <Button type="button" variant="secondary" disabled={saving || !dirty} onClick={() => { setMinutes(String(original.reminderMinutes)); setMode(original.reminderMode); setTimeFormat(original.timeFormat); setFormError(null); setNotice(null); }}>Отменить изменения</Button>
@@ -127,9 +127,9 @@ export function CloudSettingsWorkspace() {
             {permission !== "unsupported" ? <Button type="button" variant="secondary" onClick={() => void requestPermission()} disabled={permission === "granted"}>{permission === "granted" ? "Разрешение уже выдано" : permission === "denied" ? "Запросить повторно" : "Разрешить уведомления"}</Button> : null}
           </div>
           <hr className="tf-settings-divider" />
-          <h2>Проверка и повторы</h2>
-          <p className="tf-settings-muted">Напоминание показывается один раз для каждого экземпляра занятия. При задержке таймера используется окно в две минуты; повторная проверка не создаёт дубль. Отказ в разрешении не мешает баннеру, если выбран соответствующий способ.</p>
-          <Button type="button" variant="secondary" onClick={() => void load(true)}>Проверить настройки на сервере</Button>
+          <h2>Обновление настроек</h2>
+          <p className="tf-settings-muted">Каждое занятие напомнит о себе один раз. Если преподаватель изменил расписание, обновите настройки.</p>
+          <Button type="button" variant="secondary" onClick={() => void load(true)}>Обновить настройки</Button>
         </Card>
       </div>
       <CloudAccountSecurity />

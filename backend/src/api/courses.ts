@@ -31,6 +31,9 @@ export async function handleCoursesRequest(request:IncomingMessage,response:Serv
     throw new HttpError(405,"METHOD_NOT_ALLOWED","Method not allowed");
   }
   const t=svc.teacherOnly(user);
+  if(p==="/api/v1/courses/templates/unity-adventure"&&method==="POST"){ const r=await svc.importUnityAdventureCourse(pool,t.id,keyOf(request)); sendJson(response,r.replayed||r.reused?200:201,{course:r.course,nodes:r.nodes,reused:r.reused,replayed:r.replayed},requestId); return true; }
+  if(p==="/api/v1/courses/templates/python-foundations"&&method==="POST"){ const r=await svc.importPythonFoundationsCourse(pool,t.id,keyOf(request)); sendJson(response,r.replayed||r.reused?200:201,{course:r.course,nodes:r.nodes,reused:r.reused,replayed:r.replayed},requestId); return true; }
+  if(p==="/api/v1/courses/templates/roblox-studio"&&method==="POST"){ const r=await svc.importRobloxStudioCourse(pool,t.id,keyOf(request)); sendJson(response,r.replayed||r.reused?200:201,{course:r.course,nodes:r.nodes,reused:r.reused,replayed:r.replayed},requestId); return true; }
   if(p==="/api/v1/courses"&&method==="GET"){ sendJson(response,200,{courses:await svc.listCourses(pool,t.id)},requestId); return true; }
   if(p==="/api/v1/courses"&&method==="POST"){ const r=await svc.createCourse(pool,t.id,parse(courseCreate,await readJson(request)),keyOf(request)); sendJson(response,r.replayed?200:201,{course:r.course,replayed:r.replayed},requestId); return true; }
   let m=/^\/api\/v1\/courses\/([^/]+)$/.exec(p); if(m){ const id=decodeURIComponent(m[1]); if(method==="GET"){ sendJson(response,200,await svc.getCourseDetails(pool,t.id,id),requestId); return true; } if(method==="PATCH"){ const r=await svc.updateCourse(pool,t.id,id,parse(coursePatch,await readJson(request)),keyOf(request)); sendJson(response,200,{course:r.course,replayed:r.replayed},requestId); return true; } throw new HttpError(405,"METHOD_NOT_ALLOWED","Method not allowed"); }

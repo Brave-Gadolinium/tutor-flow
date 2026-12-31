@@ -78,7 +78,7 @@ export async function awardPair(client: pg.PoolClient, teacherId: string, studen
 export function trailingHomeworkStreak(rows: Array<{ rewarded: boolean }>): number {
   return rows.reduce((streak, row) => (row.rewarded ? streak + 1 : 0), 0);
 }
-async function criteria(client: pg.PoolClient, studentId: string) {
+async function criteria(client: Db, studentId: string) {
   const b = await profileBalance(client, studentId);
   const c = await client.query<{ lesson_rewards: string; streak: number; homework_rewards: number; bosses_defeated: number; bosses_bonus: number }>(
     `WITH rewards AS (
@@ -155,10 +155,11 @@ export async function getStudentRewards(db: Db, teacherId: string, studentId: st
 }
 export async function getMyRewards(profileId: string, db: Db) {
   const balance = await profileBalance(db, profileId);
+  const streakDays = (await criteria(db, profileId)).longestDayStreak;
   const txs = (await db.query("SELECT rt.*,u.email AS creator_email FROM learning_reward_transactions rt LEFT JOIN users u ON u.id=rt.created_by WHERE rt.student_id=$1 ORDER BY rt.created_at DESC,rt.id DESC", [profileId])).rows;
   const defs = (await db.query("SELECT * FROM achievement_definitions ORDER BY code")).rows;
   const um = new Map((await db.query("SELECT * FROM student_achievements WHERE student_id=$1", [profileId])).rows.map((u: any) => [u.achievement_id, u]));
-  return { balance, transactions: txs.map(txDto), achievements: defs.map((d: any) => ({ id: d.id, code: d.code, title: d.title, description: d.description, iconId: d.icon_id, rewardCoins: d.reward_coins, rewardXp: d.reward_xp, unlockedAt: um.get(d.id) ? iso(um.get(d.id).unlocked_at) : null })) };
+  return { balance, streakDays, transactions: txs.map(txDto), achievements: defs.map((d: any) => ({ id: d.id, code: d.code, title: d.title, description: d.description, iconId: d.icon_id, rewardCoins: d.reward_coins, rewardXp: d.reward_xp, unlockedAt: um.get(d.id) ? iso(um.get(d.id).unlocked_at) : null })) };
 }
 export async function setAttendance(pool: pg.Pool, user: { id: string; role: string }, occurrenceRef: string, studentId: string, input: { status: string; note?: string }, key: string | null) {
   const t = actor(user);

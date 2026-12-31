@@ -1,12 +1,10 @@
-/*
- * Утверждённое направление A «Тёплая бумага».
- * Токены действуют внутри слоя .tf-* — единственного интерфейса Tutor Flow.
- */
+/* Общая палитра и ритм игрового мира Tutor Flow. */
 .tf-app,
 .tf-dialog-overlay,
-.tf-portal-theme {
-  --tf-font-display: Georgia, "Times New Roman", serif;
-  --tf-font-body: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+.tf-portal-theme,
+.tf-adventure-dialog {
+  --tf-font-display: "Adventure Manrope", Manrope, sans-serif;
+  --tf-font-body: "Adventure Manrope", Manrope, sans-serif;
   --tf-fs-xs: 0.75rem;
   --tf-fs-sm: 0.8125rem;
   --tf-fs-md: 0.9375rem;
@@ -20,44 +18,44 @@
   --tf-space-5: 20px;
   --tf-space-6: 24px;
   --tf-space-8: 32px;
-  --tf-radius-sm: 7px;
-  --tf-radius-md: 11px;
-  --tf-radius-lg: 18px;
+  --tf-radius-sm: 10px;
+  --tf-radius-md: 14px;
+  --tf-radius-lg: 20px;
   --tf-radius-pill: 999px;
   --tf-ease: 160ms cubic-bezier(0.2, 0, 0, 1);
-  --tf-sidebar-w: 252px;
+  --tf-sidebar-w: 232px;
   --tf-content-max: 1480px;
   --tf-header-height: 56px;
   --tf-mobile-nav-height: 64px;
 
-  --tf-bg: #f3efe6;
-  --tf-surface: #fffdf8;
-  --tf-surface-2: #f9f4ea;
-  --tf-surface-3: #eee6d8;
-  --tf-surface-inverse: #1f2924;
-  --tf-ink: #1f2420;
-  --tf-ink-2: #58635b;
-  --tf-ink-3: #5d665f;
-  --tf-line: #e4dbcc;
-  --tf-line-strong: #cdbfab;
-  --tf-accent: #b4472e;
-  --tf-accent-hover: #9b3b25;
-  --tf-on-accent: #ffffff;
-  --tf-accent-soft: #f6e3d9;
-  --tf-accent-soft-strong: #efd1c1;
-  --tf-accent-text: #8a3622;
-  --tf-focus: #245b9c;
-  --tf-ok: #2e6b4f;
-  --tf-ok-bg: #e4f0e7;
-  --tf-warn: #875614;
-  --tf-warn-bg: #fbefd7;
-  --tf-danger: #ad2a20;
-  --tf-danger-bg: #fae4e0;
-  --tf-info: #335b9d;
-  --tf-info-bg: #e6edf8;
-  --tf-shadow-card: 0 1px 2px rgb(45 35 20 / 0.05), 0 8px 24px rgb(45 35 20 / 0.04);
-  --tf-shadow-pop: 0 24px 64px rgb(25 24 20 / 0.24);
-  --tf-backdrop: rgb(25 24 20 / 0.48);
-  --tf-skeleton: #ede5d8;
-  --tf-skeleton-shine: #f8f3ea;
+  --tf-bg: #f8f6ed;
+  --tf-surface: #fffef9;
+  --tf-surface-2: #f1eafd;
+  --tf-surface-3: #e1d5ff;
+  --tf-surface-inverse: #221f31;
+  --tf-ink: #221f31;
+  --tf-ink-2: #514762;
+  --tf-ink-3: #665c76;
+  --tf-line: #8b809e;
+  --tf-line-strong: #221f31;
+  --tf-accent: #ffda50;
+  --tf-accent-hover: #ffe478;
+  --tf-on-accent: #221f31;
+  --tf-accent-soft: #fff2b0;
+  --tf-accent-soft-strong: #ffda50;
+  --tf-accent-text: #3a247d;
+  --tf-focus: #6b3de1;
+  --tf-ok: #175f3d;
+  --tf-ok-bg: #c9f2cf;
+  --tf-warn: #714017;
+  --tf-warn-bg: #ffedba;
+  --tf-danger: #aa2b31;
+  --tf-danger-bg: #ffe0db;
+  --tf-info: #254e83;
+  --tf-info-bg: #d7edff;
+  --tf-shadow-card: 4px 5px 0 #221f31;
+  --tf-shadow-pop: 8px 10px 0 #221f31;
+  --tf-backdrop: rgb(25 20 47 / .72);
+  --tf-skeleton: #e4d8ff;
+  --tf-skeleton-shine: #f9f4ff;
 }

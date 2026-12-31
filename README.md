@@ -18,7 +18,7 @@ npm run db:migrate
 
 # Один раз для изолированной синтетической БД. Значения задайте сами.
 BOOTSTRAP_TEACHER_EMAIL='teacher@example.test' \
-BOOTSTRAP_TEACHER_PASSWORD='…' \
+BOOTSTRAP_TEACHER_PASSWORD='12345' \
 npm run backend:bootstrap-teacher
 
 PORT=3001 npm run backend:start          # отдельный терминал

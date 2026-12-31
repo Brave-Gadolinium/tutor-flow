@@ -2,6 +2,55 @@ import type { CloudInventoryEntry, CloudShopSlot } from "../api/client";
 
 const palette: Record<string, string> = { x: "#241f36", w: "#fffde5", y: "#ffda46", o: "#f58c2e", r: "#fb5451", b: "#ab3444", p: "#9862ff", v: "#5434ae", s: "#ffbc83", g: "#71da52", d: "#218060", a: "#50c7ff", t: "#3b65ae", m: "#985237" };
 const sprites = {
+  sword: `
+.........xxx
+........xwwx
+.......xwwax
+......xwwax
+.....xwwax
+.x..xwwax
+xyxxwwax
+.xyxxax
+..xyxx
+..xoxyx
+.xox.xy x
+xyx...x
+.x`.replace(" ", ""),
+  flame: `
+.....xx
+....xrx
+....xrrx
+..xx xrrx
+..xrxrorxx
+.xrrooorxrx
+.xroooyoorx
+xrooyyoorx
+xrooywyyoox
+.xoywwwyox
+..xoyyyox
+...xxxxx`.replace(" ", ""),
+  coin: `
+...xxxxx
+..xwyyyox
+.xwyyoyoox
+.xwyowyyox
+.xwyowyyo x
+.xyyowyyo x
+.xyyoooyox
+..xyyyyox
+...xxxxx`.replace(" ", ""),
+  star: `
+.....xx
+....xyyx
+....xwyx
+xxxxwwyyxxxx
+xwyyyyyyyyox
+.xyyyyyyyox
+..xyyyyyox
+..xyyyyyo x
+..xyyxxyo x
+.xoxx..xxox
+.xx......xx`.replaceAll(" ", ""),
   dragon: `
 .....x.........x
 .....xyx.....xyx

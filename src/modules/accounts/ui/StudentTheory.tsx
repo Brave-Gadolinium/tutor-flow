@@ -45,7 +45,7 @@ function theoryStatus(theory: CloudStudentTheory): { label: "Не начато" 
   }
   const started = progress.studiedCount > 0 || test.attemptsCount > 0 || test.passed;
   if (!started) {
-    return { label: "Не начато", tone: "neutral", hint: "Отмечайте изученные разделы и пройдите мини-тест — прогресс сохраняется на сервере." };
+    return { label: "Не начато", tone: "neutral", hint: "Отмечайте изученные разделы и пройдите мини-тест — так вы сохраните свой прогресс." };
   }
   let hint: string;
   if (!studiedAll && required && !test.passed) {
@@ -306,7 +306,7 @@ export function StudentTheory({
       setSelectedOption(null);
     } catch (e) {
       if (!mountedRef.current) return;
-      const message = cloudErrorMessage(e, "Ответ не принят сервером");
+      const message = cloudErrorMessage(e, "Ответ не принят. Попробуйте ещё раз.");
       if (e instanceof ApiError && (e.code === "ATTEMPT_FINISHED" || e.code === "ATTEMPT_NOT_FOUND")) {
         setTestError(message);
         // Состояние попытки устарело — синхронизируем с сервером, чтобы показать актуальный итог.
@@ -344,7 +344,7 @@ export function StudentTheory({
       const r = await cloudApi.markTheoryProgress(courseId, nodeId, { sectionId });
       if (!mountedRef.current) return;
       setTheory((t) => (t ? { ...t, progress: r.progress } : t));
-      setSectionNotice(r.alreadyStudied ? "Раздел уже был отмечен как изученный." : "Раздел отмечен как изученный — отметка сохранена на сервере.");
+      setSectionNotice(r.alreadyStudied ? "Раздел уже был отмечен как изученный." : "Раздел отмечен как изученный — прогресс сохранён.");
     } catch (e) {
       if (mountedRef.current) setSectionError(cloudErrorMessage(e, "Не удалось отметить раздел"));
     } finally {
@@ -605,7 +605,7 @@ export function StudentTheory({
               </div>
               {frontier === -1 ? (
                 <div className="tf-theory-test__refresh">
-                  <p className="tf-theory-test__rule">Все ответы приняты сервером. Обновите теорию, чтобы увидеть итог попытки.</p>
+                  <p className="tf-theory-test__rule">Все ответы приняты. Обновите теорию, чтобы увидеть итог попытки.</p>
                   <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => { void loadTheory(); void fetchHistory(); }}>Обновить теорию</Button>
                 </div>
               ) : null}
@@ -682,7 +682,7 @@ export function StudentTheory({
           )}
           <p className="tf-theory-result__note">Мини-тест не завершает урок. Завершение урока подтверждает преподаватель.</p>
           <div className="tf-theory-test__actions">
-            {readOnly ? <p className="tf-theory__muted">Материал снят с публикации — новые попытки недоступны.</p> : (
+          {readOnly ? <p className="tf-theory__muted">Тест временно недоступен — новые попытки пока нельзя начать.</p> : (
               <Button variant="primary" loading={busy === "start"} disabled={busy !== null} onClick={() => void startAttempt()}>Пройти ещё раз</Button>
             )}
             <Button variant="ghost" disabled={busy !== null} onClick={() => setFinished(null)}>К описанию теста</Button>
@@ -702,8 +702,8 @@ export function StudentTheory({
           </dl>
           <ul className="tf-theory-test__rules">
             <li>Вопросы показываются по одному. Выберите один вариант и нажмите «Проверить» — после проверки ответ изменить нельзя.</li>
-            <li>Правильность и порог определяет сервер. Попытки не ограничены; награда начисляется только за первое успешное прохождение.</li>
-            <li>{material.requiredForProgression ? "Мини-тест обязателен для перехода к зависимым узлам." : "Мини-тест необязателен для перехода к зависимым узлам."} При этом тест не завершает урок: завершение подтверждает преподаватель.</li>
+            <li>Результат проверяется после ответа. Попытки не ограничены; награда начисляется только за первое успешное прохождение.</li>
+            <li>{material.requiredForProgression ? "Мини-тест обязателен для перехода к следующим темам." : "Мини-тест необязателен для перехода к следующим темам."} При этом тест не завершает урок: завершение подтверждает преподаватель.</li>
           </ul>
           {test.lastAttempt && test.lastAttempt.status !== "in_progress" ? (
             <p className="tf-theory-test__last">
@@ -712,7 +712,7 @@ export function StudentTheory({
           ) : null}
           {testError ? <Alert tone="danger" title="Действие не выполнено">{testError}</Alert> : null}
           {readOnly ? (
-            <Alert tone="warning" title="Материал снят с публикации">Новые попытки сейчас недоступны. Ранее сохранённые результаты и история остаются ниже.</Alert>
+            <Alert tone="warning" title="Тест временно недоступен">Новые попытки сейчас недоступны. Ранее сохранённые результаты и история остаются ниже.</Alert>
           ) : (
             <div className="tf-theory-test__actions">
               <Button variant="primary" loading={busy === "start"} disabled={busy !== null} onClick={() => void startAttempt()}>

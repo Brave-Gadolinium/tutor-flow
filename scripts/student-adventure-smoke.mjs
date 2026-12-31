@@ -129,9 +129,11 @@ async function checkTeacher() {
   await page.goto(`${base}/app/teacher`);
   await page.getByRole("link", { name: /Мои ученики/ }).waitFor();
   if (await page.locator(".tf-student-adventure").count()) throw new Error("Student styles applied to teacher");
+  if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) throw new Error("Teacher screen has horizontal overflow");
+  await page.screenshot({ path: resolve(shots, "teacher-1440.png"), fullPage: true });
   if (errors.length) throw new Error(errors.join("\n"));
   await context.close();
-  return { teacher: "unchanged shell", errors: 0 };
+  return { teacher: "themed shell, no overflow", errors: 0 };
 }
 
 async function checkDirectHomework() {

@@ -6,6 +6,7 @@ import { ErrorBoundary } from "./app/ErrorBoundary";
 import "./shared/design/base.css";
 import "./shared/design/tokens.css";
 import "./shared/design/design.css";
+import "./shared/design/adventure-theme.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

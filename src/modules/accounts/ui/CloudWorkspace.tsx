@@ -30,7 +30,7 @@ import { CloudFinancePanel } from "./CloudFinance";
 import { CloudReminderCenter } from "./CloudSettings";
 import { ShowMoreButton, useVisibleItems } from "./ShowMore";
 import { StudentAdventureHeader } from "./StudentAdventureHeader";
-import { StudentAvatarArt } from "./StudentPixelArt";
+import { StudentAvatarArt, StudentPixelArt } from "./StudentPixelArt";
 import { useStudentAppearance } from "./useStudentAppearance";
 import "./cloudDirectory.css";
 import "./cloudWorkspace.css";
@@ -49,10 +49,10 @@ function initials(name: string): string {
   return parts.slice(0, 2).map((part) => Array.from(part)[0]?.toUpperCase() ?? "").join("");
 }
 
-function Brand({ caption }: { caption: string }) {
+function Brand({ caption, adventure = false }: { caption: string; adventure?: boolean }) {
   return (
     <span className="tf-cloud-brand">
-      <span className="tf-brand__mark" aria-hidden="true">TF</span>
+      {adventure ? <StudentPixelArt name="sword" className="tf-student-brand-art" /> : <span className="tf-brand__mark" aria-hidden="true">TF</span>}
       <span className="tf-brand__name">
         Tutor Flow
         <small>{caption}</small>
@@ -75,12 +75,15 @@ export function AuthLayout({
   return (
     <div className="tf-app tf-cloud-auth">
       <main className="tf-cloud-auth__card">
-        <div className="tf-cloud-auth__brand"><Brand caption="Общий серверный контур" /></div>
-        <p className="tf-page-eyebrow">{eyebrow}</p>
-        <h1 className="tf-cloud-auth__title">{title}</h1>
-        <p className="tf-cloud-auth__lead">{description}</p>
-        {children}
-        <p className="tf-cloud-auth__foot">Аккаунты и общие данные работают через сервер.</p>
+        <div className="tf-cloud-auth__content">
+          <div className="tf-cloud-auth__brand"><Brand caption="Портал приключений" /></div>
+          <p className="tf-page-eyebrow">{eyebrow}</p>
+          <h1 className="tf-cloud-auth__title">{title}</h1>
+          <p className="tf-cloud-auth__lead">{description}</p>
+          {children}
+          <p className="tf-cloud-auth__foot">Твой путь и результаты сохраняются.</p>
+        </div>
+        <div className="tf-cloud-auth__world" aria-hidden="true"><div className="tf-cloud-auth__sun"/><div className="tf-cloud-auth__island"/><StudentPixelArt name="hero"/><StudentPixelArt name="fox"/><StudentPixelArt name="chest"/></div>
       </main>
     </div>
   );
@@ -289,7 +292,7 @@ export function CloudShell({
       <a className="tf-skip-link" href="#cloud-main">Перейти к содержимому</a>
       <aside className="tf-cloud-sidebar" aria-label="Навигация аккаунта">
         <Link to={home} className="tf-cloud-brand-link">
-          <Brand caption={isTeacher ? "Кабинет преподавателя" : "Кабинет ученика"} />
+          <Brand adventure={!isTeacher} caption={isTeacher ? "Кабинет преподавателя" : "Кабинет ученика"} />
         </Link>
         {isTeacher && <div className="tf-workspace-card">
           <p className="tf-workspace-card__kicker">Серверный аккаунт</p>
@@ -297,8 +300,8 @@ export function CloudShell({
           <p className="tf-workspace-card__hint">Общие данные · вход подтверждён</p>
         </div>}
         <nav className="tf-nav" aria-label="Разделы">
-          <Link to={home} className="tf-nav-item" aria-current={isTeacher ? (studentsActive ? "page" : undefined) : (location.pathname === "/app/student" && !["profile", "schedule"].includes(new URLSearchParams(location.search).get("view") ?? "") ? "page" : undefined)}>
-            <span className="tf-nav-item__icon"><Icon name={isTeacher ? "students" : "today"} size={19} /></span>
+            <Link to={home} className="tf-nav-item" aria-current={isTeacher ? (studentsActive ? "page" : undefined) : (location.pathname === "/app/student" && !["profile", "schedule"].includes(new URLSearchParams(location.search).get("view") ?? "") ? "page" : undefined)}>
+            <span className="tf-nav-item__icon"><Icon name={isTeacher ? "students" : "map"} size={19} /></span>
             <span className="tf-nav-item__text">
               <span className="tf-nav-item__label">{isTeacher ? "Мои ученики" : "Карта мира"}</span>
               {isTeacher && <span className="tf-nav-item__hint">доступ и карточки</span>}
@@ -324,7 +327,7 @@ export function CloudShell({
                 <span className="tf-nav-item__hint">оплаты по периодам</span>
               </span>
             </Link><Link to="/app/teacher/courses" className="tf-nav-item" aria-current={coursesActive ? "page" : undefined}>
-              <span className="tf-nav-item__icon"><Icon name="courses" size={19} /></span>
+              <span className="tf-nav-item__icon"><Icon name="sparkles" size={19} /></span>
               <span className="tf-nav-item__text">
                 <span className="tf-nav-item__label">Курсы</span>
                 <span className="tf-nav-item__hint">маршруты и прогресс</span>
@@ -336,11 +339,11 @@ export function CloudShell({
                 <span className="tf-nav-item__hint">личные вопросы для тестов</span>
               </span>
             </Link><Link to="/app/teacher/homework" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/teacher/homework") ? "page" : undefined}>
-              <span className="tf-nav-item__icon" aria-hidden="true"><Icon name="courses" /></span>
+              <span className="tf-nav-item__icon" aria-hidden="true"><Icon name="clipboard" /></span>
               <span className="tf-nav-item__label">Домашние задания</span>
             </Link>
             <Link to="/app/teacher/rewards" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/teacher/rewards") ? "page" : undefined}>
-              <span className="tf-nav-item__icon"><Icon name="courses" size={19} /></span>
+              <span className="tf-nav-item__icon"><Icon name="bag" size={19} /></span>
               <span className="tf-nav-item__text">
                 <span className="tf-nav-item__label">Награды</span>
                 <span className="tf-nav-item__hint">посещаемость и прогресс</span>
@@ -352,7 +355,7 @@ export function CloudShell({
             </Link></>
           ) : (<>
             <Link to="/app/student/courses?view=skills" className="tf-nav-item" aria-current={location.pathname.startsWith("/app/student/courses") && new URLSearchParams(location.search).get("view") === "skills" ? "page" : undefined}>
-              <span className="tf-nav-item__icon"><Icon name="courses" size={19} /></span>
+              <span className="tf-nav-item__icon"><Icon name="trophy" size={19} /></span>
               <span className="tf-nav-item__text">
                 <span className="tf-nav-item__label">Навыки</span>
               </span>
@@ -380,8 +383,12 @@ export function CloudShell({
             </span>
           </Link>
         </nav>
+        {!isTeacher && <Link className="tf-student-daily-gift" to="/app/student/rewards" aria-label="Открыть подарок дня">
+          <StudentPixelArt name="chest" />
+          <strong>Подарок дня</strong>
+        </Link>}
         <div className="tf-cloud-sidebar__foot">
-          <span className="tf-cloud-email">{user.email}</span>
+          {isTeacher ? <span className="tf-cloud-email">{user.email}</span> : null}
           <Button variant="secondary" size="sm" onClick={() => void onLogout()}>Выйти</Button>
         </div>
       </aside>
@@ -446,7 +453,7 @@ export function CloudGate({ role, children }: { role: "teacher" | "student" | "a
   if (loading) {
     return (
       <div className="tf-app tf-cloud-center" role="status">
-        <Spinner /><span>Проверяем сессию…</span>
+        <Spinner /><span>Загружаем ваш кабинет…</span>
       </div>
     );
   }
@@ -457,7 +464,7 @@ export function CloudGate({ role, children }: { role: "teacher" | "student" | "a
           <StateMessage
             tone="danger"
             icon="alert"
-            title="Нет связи с сервером"
+            title="Не удалось загрузить кабинет"
             description={error ?? "Проверьте подключение и повторите."}
             action={<Button variant="secondary" onClick={() => setRetryToken((value) => value + 1)}>Повторить</Button>}
           />
@@ -558,7 +565,7 @@ function CloudLessons({ lessons }: { lessons: CloudLesson[] }) {
       <StateMessage
         icon="calendar"
         title="Занятий пока нет"
-        description="Преподаватель ещё не назначил занятий. Когда урок появится на сервере, он отобразится здесь."
+        description="Преподаватель ещё не назначил занятий. Когда урок появится, он отобразится здесь."
       />
     );
   }
@@ -1281,13 +1288,13 @@ function CloudStudentWorkspace() {
       <PageHeader
         eyebrow="Личный кабинет"
         title="Мой профиль"
-        subtitle="Здесь только ваши данные и ваше расписание. Их сохраняет сервер Tutor Flow."
+        subtitle="Здесь ваши данные и расписание."
         action={<Button variant="secondary" onClick={() => void load(true)}>Обновить</Button>}
       />
       <div className="tf-content tf-cloud-content">
         {error ? <Alert tone={stale ? "warning" : "danger"} title={stale ? "Данные могли устареть" : "Не удалось загрузить профиль"}>{error}</Alert> : null}
         {loading ? (
-          <Card><div className="tf-loading" role="status"><Spinner /><span>Загружаем данные ученика с сервера…</span></div></Card>
+          <Card><div className="tf-loading" role="status"><Spinner /><span>Загружаем ваш профиль…</span></div></Card>
         ) : !data ? (
           <Card>
             <StateMessage
@@ -1315,7 +1322,7 @@ function CloudStudentWorkspace() {
               </div>
               <p className="tf-cloud-source">
                 <Icon name="settings" size={16} />
-                {updatedAt ? `Данные получены с сервера в ${updatedAt}. ` : "Данные получены с сервера. "}
+                {updatedAt ? `Обновлено в ${updatedAt}. ` : "Данные обновлены. "}
                 Если преподаватель что-то изменил, нажмите «Обновить».
               </p>
             </Card>

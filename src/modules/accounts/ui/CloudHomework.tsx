@@ -3,31 +3,32 @@ import { Alert, Button, Card, StateMessage } from "../../../shared/design";
 import { ApiError, cloudApi, cloudErrorMessage, type CloudHomeworkAssignment, type CloudHomeworkDetail, type CloudHomeworkStatus, type CloudHomeworkSubmission, type CloudStudent } from "../api/client";
 import { CloudGate } from "./CloudWorkspace";
 import { ShowMoreButton, useVisibleItems } from "./ShowMore";
+import { AdventurePageHead } from "./AdventurePageHead";
 import "./cloudHomework.css";
 const key = () => crypto.randomUUID();
 const statusName: Record<CloudHomeworkStatus, string> = { assigned: "Назначено", submitted: "Сдано на проверку", reviewed: "Проверено", returned: "Возвращено на доработку" };
 const tierName: Record<string, string> = { low: "Низкий", standard: "Стандартный", high: "Высокий" };
 const fmt = (v: string) => new Date(v).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" });
 const bytes = (n: number) => n < 1024 ? `${n} Б` : n < 1048576 ? `${(n / 1024).toFixed(1)} КБ` : `${(n / 1048576).toFixed(2)} МБ`;
-function Head({ eyebrow, title, lead }: { eyebrow: string; title: string; lead: string }) { return <div className="tf-page-head tf-homework-head"><div><p className="tf-page-eyebrow">{eyebrow}</p><h1 className="tf-page-title">{title}</h1><p className="tf-page-lead">{lead}</p></div></div>; }
+function Head({ eyebrow, title, lead, student = false }: { eyebrow: string; title: string; lead: string; student?: boolean }) { return <AdventurePageHead eyebrow={eyebrow} title={title} lead={lead} className="tf-homework-head" scene={student ? "quest" : undefined}/>; }
 function Status({ s }: { s: CloudHomeworkStatus }) { return <span className={`tf-hw-status is-${s}`}>{statusName[s]}</span>; }
-function Revision({ item }: { item: CloudHomeworkSubmission }) {
+function Revision({ item, student = false }: { item: CloudHomeworkSubmission; student?: boolean }) {
   return <article className="tf-hw-revision" data-revision={item.revision}>
-    <div className="tf-hw-revision-head"><h3>Ревизия {item.revision}</h3><span className="tf-hw-muted">Отправлена {fmt(item.submittedAt)}</span></div>
+    <div className="tf-hw-revision-head"><h3>{student ? "Версия ответа" : "Ревизия"} {item.revision}</h3><span className="tf-hw-muted">Отправлена {fmt(item.submittedAt)}</span></div>
     {item.submissionText && <p className="tf-hw-answer">{item.submissionText}</p>}
     {item.submissionUrl && <p><a className="tf-hw-link" href={item.submissionUrl} target="_blank" rel="noopener noreferrer">Ссылка на работу ↗</a></p>}
-    {item.attachments.length > 0 && <ul className="tf-hw-files">{item.attachments.map(a => <li key={a.id}><a href={a.downloadUrl} download={a.name} className="tf-hw-download">{a.name}</a><small>{bytes(a.sizeBytes)} · {a.mimeType}</small></li>)}</ul>}
+    {item.attachments.length > 0 && <ul className="tf-hw-files">{item.attachments.map(a => <li key={a.id}><a href={a.downloadUrl} download={a.name} className="tf-hw-download">{a.name}</a><small>{bytes(a.sizeBytes)}{student ? "" : ` · ${a.mimeType}`}</small></li>)}</ul>}
     {item.teacherComment && <div className="tf-hw-comment"><strong>Комментарий преподавателя{item.reviewedAt ? ` · ${fmt(item.reviewedAt)}` : ""}</strong><p>{item.teacherComment}</p>{item.reviewedAt && <small>Награда: {item.coinsAwarded} монет и {item.xpAwarded} XP · уровень {tierName[item.rewardTier ?? ""] ?? item.rewardTier}</small>}</div>}
   </article>;
 }
-function Detail({ detail, children }: { detail: CloudHomeworkDetail; children?: React.ReactNode }) {
+function Detail({ detail, children, student = false }: { detail: CloudHomeworkDetail; children?: React.ReactNode; student?: boolean }) {
   const a = detail.assignment;
   const submissions = useVisibleItems(detail.submissions, 10);
   return <div className="tf-hw-detail"><Card><div className="tf-hw-detail-head"><div><p className="tf-page-eyebrow">Домашнее задание</p><h2>{a.title}</h2></div><Status s={a.status}/></div>
     {a.description && <p className="tf-hw-description">{a.description}</p>}
-    <p className="tf-hw-meta">{a.dueAt ? `Срок: ${fmt(a.dueAt)}` : "Без срока"} · Ревизия {a.revision}{a.lessonTitle ? ` · Занятие: ${a.lessonTitle}` : ""}{a.courseNodeTitle ? ` · Узел: ${a.courseNodeTitle}` : ""}</p>
+    <p className="tf-hw-meta">{a.dueAt ? `Срок: ${fmt(a.dueAt)}` : "Без срока"} · {student ? "Версия" : "Ревизия"} {a.revision}{a.lessonTitle ? ` · Занятие: ${a.lessonTitle}` : ""}{a.courseNodeTitle ? ` · Тема: ${a.courseNodeTitle}` : ""}</p>
     {children}
-    {detail.submissions.length === 0 ? <p className="tf-hw-muted">Ученик ещё не отправлял решение.</p> : <>{submissions.visibleItems.map(s => <Revision key={s.id} item={s}/>)}<ShowMoreButton remaining={submissions.remaining} pageSize={10} onClick={submissions.showMore}/></>}
+    {detail.submissions.length === 0 ? <p className="tf-hw-muted">{student ? "Вы ещё не отправляли решение." : "Ученик ещё не отправлял решение."}</p> : <>{submissions.visibleItems.map(s => <Revision key={s.id} item={s} student={student}/>)}<ShowMoreButton remaining={submissions.remaining} pageSize={10} onClick={submissions.showMore}/></>}
   </Card></div>;
 }
 function TeacherBody() {
@@ -84,23 +85,23 @@ function StudentBody() {
       if (files.some(f => !/\.(png|jpe?g|webp|gif|pdf|txt|csv|docx|xlsx)$/i.test(f.name))) throw new Error("Этот формат файла не поддерживается");
       const attachments = await Promise.all(files.map(async f => ({ name: f.name, mimeType: f.type || "application/octet-stream", dataBase64: await toBase64(f), size: f.size })));
       const r = await cloudApi.submitHomework(current.id, { submissionText: text, submissionUrl: url, expectedRevision: current.revision, attachments: attachments.map(({ size: _size, ...a }) => a) }, key());
-      setDetail(r); setText(""); setUrl(""); setFiles([]); setNotice(`Ревизия ${r.assignment.revision} отправлена на проверку`); await loadList();
-    } catch (err) { if (err instanceof ApiError && err.status === 409) { try { setDetail(await cloudApi.myHomeworkDetail(current.id)); setConflict(true); setError("Задание изменилось. Проверь новые условия и реши, отправлять ли подготовленный ответ. Текст и файлы сохранены в этом окне."); } catch { setError("Задание изменилось, но не удалось загрузить новую версию. Повтори попытку позже."); } } else setError(err instanceof Error && !(err instanceof ApiError) ? err.message : cloudErrorMessage(err, "Отправка не подтверждена сервером. Обновите задание и проверьте, сохранилась ли ревизия")); } finally { setBusy(false); }
+      setDetail(r); setText(""); setUrl(""); setFiles([]); setNotice(`Версия ${r.assignment.revision} отправлена на проверку`); await loadList();
+    } catch (err) { if (err instanceof ApiError && err.status === 409) { try { setDetail(await cloudApi.myHomeworkDetail(current.id)); setConflict(true); setError("Задание изменилось. Проверь новые условия и реши, отправлять ли подготовленный ответ. Текст и файлы сохранены в этом окне."); } catch { setError("Задание изменилось, но не удалось загрузить новую версию. Повтори попытку позже."); } } else setError(err instanceof Error && !(err instanceof ApiError) ? err.message : cloudErrorMessage(err, "Не удалось отправить ответ. Обновите задание и проверьте результат.")); } finally { setBusy(false); }
   })(); };
-  return <div className="tf-shell-content tf-homework"><Head eyebrow="Моя учёба" title="Домашние задания" lead="Читай задание преподавателя, прикрепляй решение и следи за проверкой. Каждая отправка сохраняет отдельную ревизию."/>
-    {error && <Alert tone="danger" title="Действие не выполнено">{error}</Alert>}{notice && <Alert tone="success" title="Отправлено на сервер">{notice}</Alert>}
-    <Card><h2>Мои задания <span className="tf-hw-count">{items.length}</span></h2>{loading && !items.length ? <p className="tf-hw-muted">Загружаем задания…</p> : items.length === 0 ? <StateMessage title="Заданий пока нет" description="Когда преподаватель назначит работу, она появится здесь."/> : <><div className="tf-hw-list">{visibleItems.visibleItems.map(a => <button type="button" key={a.id} className={`tf-hw-list-item${detail?.assignment.id === a.id ? " is-active" : ""}`} aria-pressed={detail?.assignment.id === a.id} onClick={() => void open(a.id)}><span><strong>{a.title}</strong><small>Ревизия {a.revision}{a.dueAt ? ` · срок ${fmt(a.dueAt)}` : ""}</small></span><Status s={a.status}/></button>)}</div><ShowMoreButton remaining={visibleItems.remaining} pageSize={10} onClick={visibleItems.showMore}/></>}</Card>
-    {detail && <Detail detail={detail}>
-      {(detail.assignment.status === "assigned" || detail.assignment.status === "returned" || detail.assignment.status === "submitted") && <form className="tf-hw-submit" onSubmit={submit}><h3>{detail.assignment.status === "assigned" ? "Отправить решение" : "Отправить новую ревизию"}</h3>
+  return <div className="tf-shell-content tf-homework"><Head eyebrow="Моя учёба" title="Домашние задания" lead="Читай задание преподавателя, прикрепляй решение и следи за проверкой. Каждая отправка сохраняет новую версию ответа." student/>
+    {error && <Alert tone="danger" title="Действие не выполнено">{error}</Alert>}{notice && <Alert tone="success" title="Ответ отправлен">{notice}</Alert>}
+    <Card><h2>Мои задания <span className="tf-hw-count">{items.length}</span></h2>{loading && !items.length ? <p className="tf-hw-muted">Загружаем задания…</p> : items.length === 0 ? <StateMessage title="Заданий пока нет" description="Когда преподаватель назначит работу, она появится здесь."/> : <><div className="tf-hw-list">{visibleItems.visibleItems.map(a => <button type="button" key={a.id} className={`tf-hw-list-item${detail?.assignment.id === a.id ? " is-active" : ""}`} aria-pressed={detail?.assignment.id === a.id} onClick={() => void open(a.id)}><span><strong>{a.title}</strong><small>Версия {a.revision}{a.dueAt ? ` · срок ${fmt(a.dueAt)}` : ""}</small></span><Status s={a.status}/></button>)}</div><ShowMoreButton remaining={visibleItems.remaining} pageSize={10} onClick={visibleItems.showMore}/></>}</Card>
+    {detail && <Detail detail={detail} student>
+      {(detail.assignment.status === "assigned" || detail.assignment.status === "returned" || detail.assignment.status === "submitted") && <form className="tf-hw-submit" onSubmit={submit}><h3>{detail.assignment.status === "assigned" ? "Отправить решение" : "Отправить новую версию"}</h3>
         <div><label htmlFor="hw-text">Текст ответа</label><textarea id="hw-text" className="tf-input" rows={4} maxLength={20000} value={text} onChange={e => setText(e.target.value)}/></div>
         <div><label htmlFor="hw-url">Ссылка на работу (http или https)</label><input id="hw-url" className="tf-input" type="url" maxLength={2000} value={url} onChange={e => setUrl(e.target.value)} placeholder="https://…"/></div>
-        <div><label htmlFor="hw-files">Файлы: до 3, каждый до 5 МБ</label><input id="hw-files" className="tf-input" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/csv,.docx,.xlsx" onChange={e => setFiles(Array.from(e.target.files ?? []))}/><small className="tf-hw-muted">PNG, JPEG, WebP, GIF, PDF, TXT, CSV, DOCX или XLSX. Тип и содержимое проверяются сервером.</small></div>
+        <div><label htmlFor="hw-files">Файлы: до 3, каждый до 5 МБ</label><input id="hw-files" className="tf-input" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/csv,.docx,.xlsx" onChange={e => setFiles(Array.from(e.target.files ?? []))}/><small className="tf-hw-muted">PNG, JPEG, WebP, GIF, PDF, TXT, CSV, DOCX или XLSX.</small></div>
         {files.length > 0 && <ul className="tf-hw-files">{files.map((f, i) => <li key={`${f.name}-${i}`}><span>{f.name}</span><small>{bytes(f.size)}</small></li>)}</ul>}
         {conflict && <Button type="button" variant="secondary" onClick={() => { setConflict(false); setError(null); }}>Проверил изменения, отправить ответ</Button>}
-        <Button type="submit" disabled={busy || conflict}>{busy ? "Отправляем…" : "Отправить ревизию"}</Button>
-        <p className="tf-hw-muted">Если связь оборвётся, ответ не считается сохранённым, пока сервер не подтвердит новую ревизию.</p>
+        <Button type="submit" disabled={busy || conflict}>{busy ? "Отправляем…" : "Отправить ответ"}</Button>
+        <p className="tf-hw-muted">После отправки дождитесь сообщения о сохранении ответа.</p>
       </form>}
-      {detail.assignment.status === "reviewed" && <p className="tf-hw-muted">Работа проверена. Если преподаватель вернёт её на доработку, появится возможность отправить новую ревизию.</p>}
+      {detail.assignment.status === "reviewed" && <p className="tf-hw-muted">Работа проверена. Если преподаватель вернёт её на доработку, появится возможность отправить новую версию.</p>}
     </Detail>}
   </div>;
 }

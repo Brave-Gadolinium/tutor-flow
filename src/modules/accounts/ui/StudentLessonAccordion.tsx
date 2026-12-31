@@ -5,7 +5,7 @@ import { StudentTheory } from "./StudentTheory";
 
 const kindName: Record<CloudNodeKind, string> = { lesson: "Урок", practice: "Практика", checkpoint: "Контрольная точка", boss: "Босс" };
 const statusName: Record<CloudNodeStatus, string> = { locked: "Закрыт", available: "Доступен", in_progress: "В процессе", completed: "Пройден" };
-/** Раскрывающиеся карточки маршрута с серверными статусами и материалами. */
+/** Раскрывающиеся карточки маршрута с доступными статусами и материалами. */
 export function StudentLessonAccordion({ nodes, allNodes = nodes, onStart, busy, onCourseRefresh }: { nodes: CloudCourseNode[]; allNodes?: CloudCourseNode[]; onStart: (id: string) => void; busy: string | null; onCourseRefresh?: () => void | Promise<void> }) {
   const baseId = useId();
   const initial = nodes.find(n => n.status === "in_progress")?.id ?? nodes.find(n => n.status === "available")?.id ?? nodes[0]?.id ?? null;
@@ -30,9 +30,9 @@ export function StudentLessonAccordion({ nodes, allNodes = nodes, onStart, busy,
           <p className="tf-lesson-card__description">{n.description || "Преподаватель пока не добавил описание. Доступные действия и статус этапа указаны ниже."}</p>
           {n.theory && (n.theory.isPublished || n.theory.attemptsCount > 0) ? <StudentTheory key={n.id} courseId={n.courseId} nodeId={n.id} onCourseRefresh={onCourseRefresh} /> : null}
           {n.prerequisiteNodeIds.length ? <p className="tf-lesson-card__after">После: {n.prerequisiteNodeIds.map(id => allNodes.find(x => x.id === id)?.title ?? "предыдущий этап").join(", ")}</p> : null}
-          <p className="tf-lesson-card__reward">Завершение занятия подтверждает преподаватель. Награду за первый пройденный мини-тест сервер начисляет отдельно.</p>
-          {status === "available" ? <div className="tf-lesson-card__actions"><Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => onStart(n.id)}>{busy === n.id ? "Сохраняем…" : "Начать узел"}</Button></div> : null}
-          {status === "in_progress" ? <p className="tf-lesson-card__state">Узел уже в работе. Завершение подтверждает преподаватель.</p> : null}
+          <p className="tf-lesson-card__reward">Завершение занятия подтверждает преподаватель. Награда за первый пройденный мини-тест начисляется отдельно.</p>
+          {status === "available" ? <div className="tf-lesson-card__actions"><Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => onStart(n.id)}>{busy === n.id ? "Сохраняем…" : "Начать тему"}</Button></div> : null}
+          {status === "in_progress" ? <p className="tf-lesson-card__state">Тема уже начата. Завершение подтверждает преподаватель.</p> : null}
           {status === "locked" ? <p className="tf-lesson-card__state">Сначала пройдите предыдущие этапы маршрута (включая обязательный мини-тест по теории, если он задан).</p> : null}
           {status === "completed" ? <p className="tf-lesson-card__state is-done">Этап завершён преподавателем.</p> : null}
         </div></div> : null}

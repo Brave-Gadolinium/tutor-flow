@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Spinner } from "../../../shared/design";
-import { ApiError, cloudApi, type CloudStudentCourseView } from "../api/client";
+import { ApiError, cloudApi, type CloudCourseNode, type CloudStudentCourseView } from "../api/client";
 import { StudentLessonAccordion } from "./StudentLessonAccordion";
 import { buildAdventureMap, getNodeRequirement } from "./studentAdventureModel";
 import { drawAdventureLandscape, type AdventureLandscapeOverlay } from "./studentAdventureLandscape";
@@ -12,6 +12,16 @@ import "./studentAdventure.css";
 
 const kindLabel = { lesson: "Дом знаний", practice: "Мастерская", checkpoint: "Башня", boss: "Крепость" };
 const statusLabel = { locked: "Закрыто", available: "Можно начать", in_progress: "Продолжить", completed: "Пройдено" };
+
+function AdventureNodeBanner({ node, equipped }: { node: CloudCourseNode; equipped: ReturnType<typeof useStudentAppearance> }) {
+  const status = node.status ?? "locked";
+  return <div className={`tf-node-banner is-${node.kind} is-${status}`}>
+    <div className="tf-node-banner__sky" aria-hidden="true"><i /><i /><i /></div>
+    <div className="tf-node-banner__land" aria-hidden="true"><span className="tf-node-banner__hill" /><span className="tf-node-banner__hill" /><span className="tf-node-banner__hill" /></div>
+    <div className="tf-node-banner__figure"><StudentAvatarArt equipped={equipped} companion /><span className="tf-node-banner__object"><StudentPixelArt name={status === "locked" ? "lock" : node.kind === "boss" ? "dragon" : "chest"} /></span></div>
+    <div className="tf-node-banner__caption"><span>Глава маршрута · точка {node.position}</span><strong>{kindLabel[node.kind]}</strong></div>
+  </div>;
+}
 
 function AdventureScene({ map, onSelect, selectedId, equipped }: { map: ReturnType<typeof buildAdventureMap>; onSelect: (id: string) => void; selectedId: string | null; equipped: ReturnType<typeof useStudentAppearance> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -154,7 +164,16 @@ export function StudentAdventureCourse() {
       <div className="tf-adventure-summary"><div><span>Твой путь</span><strong>{view.completedCount} из {view.total} тем пройдено</strong><progress max={Math.max(1, view.total)} value={view.completedCount} aria-label="Прогресс курса" /></div><div><span>Следующий шаг</span><strong>{current?.node.title ?? "Все темы пройдены"}</strong>{current && <button type="button" onClick={() => choose(current.node.id)}>{current.status === "locked" ? "Узнать условие" : current.status === "completed" ? "Повторить" : "Открыть тему"}</button>}</div></div>
     </>}
     <dialog ref={dialogRef} className="tf-adventure-dialog" aria-labelledby="adventure-dialog-title" onCancel={(event) => { event.preventDefault(); close(); }}>
-      {selected && view && <><div className="tf-adventure-dialog__head"><div><p className="tf-adventure-kicker">{kindLabel[selected.kind]}</p><h2 id="adventure-dialog-title">{selected.title}</h2></div><button type="button" onClick={close} aria-label="Закрыть тему">×</button></div><div className="tf-adventure-dialog__body"><p>{selected.description || "Описание появится, когда преподаватель его добавит."}</p><p><strong>{statusLabel[selected.status ?? "locked"]}</strong></p>{selected.status === "locked" ? <p>{getNodeRequirement(selected, view.nodes, view.level)}</p> : selected.kind === "boss" ? <p><Link to={`/app/student/shop?view=boss#boss-${encodeURIComponent(selected.id)}`}>Результаты контрольной</Link></p> : <>{selected.status === "available" && <Button disabled={busy !== null} onClick={() => void start(selected.id)}>{busy ? "Открываем…" : "Начать тему"}</Button>}<StudentLessonAccordion key={selected.id} nodes={[selected]} allNodes={view.nodes} onStart={(id) => void start(id)} busy={busy} onCourseRefresh={() => load(true)} /></>}{selected.kind !== "boss" && <Link to="/app/student/homework">Мои задания</Link>}</div><div className="tf-adventure-dialog__foot"><button type="button" onClick={close}>Вернуться на карту</button></div></>}
+      {selected && view && <>
+        <div className="tf-adventure-dialog__head"><div><p className="tf-adventure-kicker">{view.course.title} · точка {selected.position}</p><h2 id="adventure-dialog-title">{selected.title}</h2></div><button type="button" onClick={close} aria-label="Закрыть тему">×</button></div>
+        <div className="tf-adventure-dialog__body">
+          <AdventureNodeBanner node={selected} equipped={equipped} />
+          <div className="tf-node-brief"><div><span className={`tf-node-brief__status is-${selected.status ?? "locked"}`}>{statusLabel[selected.status ?? "locked"]}</span><h3>{selected.status === "locked" ? "Путь пока закрыт" : selected.status === "completed" ? "Этап пройден" : selected.status === "in_progress" ? "Приключение продолжается" : "Новая территория ждёт"}</h3><p>{selected.description || "Преподаватель пока не добавил описание этой темы."}</p></div>{selected.status === "available" && <Button disabled={busy !== null} onClick={() => void start(selected.id)}>{busy ? "Открываем…" : "Начать тему →"}</Button>}</div>
+          {selected.status === "locked" ? <><div className="tf-node-guidance"><StudentPixelArt name="lock" /><div><strong>Как открыть путь</strong><p>{getNodeRequirement(selected, view.nodes, view.level)}</p></div></div>{selected.theory && (selected.theory.isPublished || selected.theory.attemptsCount > 0) && <StudentLessonAccordion key={selected.id} nodes={[selected]} allNodes={view.nodes} onStart={(id) => void start(id)} busy={busy} onCourseRefresh={() => load(true)} />}</> : selected.kind === "boss" ? <Link className="tf-node-quest-link" to={`/app/student/shop?view=boss#boss-${encodeURIComponent(selected.id)}`}>К испытанию стража →</Link> : <StudentLessonAccordion key={selected.id} nodes={[selected]} allNodes={view.nodes} onStart={(id) => void start(id)} busy={busy} onCourseRefresh={() => load(true)} />}
+          {selected.kind !== "boss" && <Link className="tf-node-quest-link" to="/app/student/homework">Мои задания →</Link>}
+        </div>
+        <div className="tf-adventure-dialog__foot"><button type="button" onClick={close}>← Вернуться на карту</button><span>Завершение этапа подтверждает преподаватель</span></div>
+      </>}
     </dialog>
   </section>;
 }

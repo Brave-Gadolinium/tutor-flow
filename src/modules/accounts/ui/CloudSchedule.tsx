@@ -823,8 +823,8 @@ export function StudentSchedulePanel({ refreshToken = 0, onRefreshProfile }: { r
   const visible = selectedDay ? items.filter((item) => dateInZone(item.startsAt, tz) === selectedDay) : items;
   return (
     <Card className="tf-student-schedule">
-      <div className="tf-section-head"><div><p className="tf-page-eyebrow">Серверное расписание</p><h2 className="tf-section-title">Моё расписание по датам</h2><p className="tf-cloud-muted">Здесь только занятия, где вы участник. Время показано в вашем часовом поясе: {tz}.</p></div><Button variant="secondary" onClick={() => { void load(true).then((success) => { if (success) void onRefreshProfile?.(); }); }} loading={refreshing}>Обновить расписание</Button></div>
-      {error ? <Alert tone={stale ? "warning" : "danger"} title={stale ? "Данные расписания могли устареть" : "Расписание недоступно"}>{error}{loaded ? " Показаны последние подтверждённые данные." : ""}</Alert> : null}
+      <div className="tf-section-head"><div><p className="tf-page-eyebrow">Расписание</p><h2 className="tf-section-title">Моё расписание по датам</h2><p className="tf-cloud-muted">Здесь только занятия, где вы участник. Время показано по вашему местному времени.</p></div><Button variant="secondary" onClick={() => { void load(true).then((success) => { if (success) void onRefreshProfile?.(); }); }} loading={refreshing}>Обновить расписание</Button></div>
+      {error ? <Alert tone={stale ? "warning" : "danger"} title={stale ? "Данные расписания могли устареть" : "Расписание недоступно"}>{error}{loaded ? " Показаны данные до последнего успешного обновления." : ""}</Alert> : null}
       {!loaded && loading ? <div className="tf-loading" role="status"><Spinner /><span>Загружаем ваше расписание…</span></div> : null}
       {!loaded && !loading && error ? <StateMessage tone="danger" icon="alert" title="Не удалось загрузить расписание" description={error} action={<Button variant="secondary" onClick={() => void load(false)}>Повторить</Button>} /> : null}
       {loaded ? (

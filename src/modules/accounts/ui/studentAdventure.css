@@ -87,3 +87,59 @@
   .tf-adventure-dialog { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; box-shadow: none; }
   .tf-adventure-dialog__body { max-height: calc(100dvh - 160px); }
 }
+
+/* Окно точки маршрута продолжает мир карты и сохраняет серверные действия. */
+.tf-adventure-dialog { width: min(940px, calc(100vw - 28px)); background: #f8f6ed; font-family: "Adventure Manrope", Manrope, sans-serif; }
+.tf-adventure-dialog__head { background: #fffef9; padding: 18px clamp(18px, 3vw, 32px); }
+.tf-adventure-dialog__head h2 { font-size: clamp(29px, 3.8vw, 46px); font-weight: 900; letter-spacing: -.05em; }
+.tf-adventure-dialog__body { padding: clamp(14px, 2.5vw, 26px); max-height: min(650px, calc(100dvh - 175px)); }
+.tf-node-banner { position: relative; isolation: isolate; overflow: hidden; min-height: 225px; border: 3px solid #221f31; border-radius: 20px; background: linear-gradient(#73d8ed 0 58%, #31b9d1 58% 100%); box-shadow: 4px 5px 0 #221f31; }
+.tf-node-banner.is-in_progress { min-height: 155px; }
+.tf-node-banner.is-in_progress .tf-node-banner__figure .tf-adventure-avatar-art { width: 82px; height: 88px; }
+.tf-node-banner.is-in_progress .tf-node-banner__figure .tf-adventure-avatar-art__sprite > .tf-adventure-pixel { width: 76px; height: 83px; }
+.tf-node-banner.is-in_progress .tf-node-banner__object { width: 50px; }
+.tf-node-banner.is-practice { background: linear-gradient(#bce9fa 0 58%, #39bed7 58% 100%); }
+.tf-node-banner.is-checkpoint { background: linear-gradient(#c9b9f4 0 58%, #347bb0 58% 100%); }
+.tf-node-banner.is-boss { background: linear-gradient(#a58bd6 0 58%, #555f9e 58% 100%); }
+.tf-node-banner__sky i { position: absolute; width: 15px; height: 15px; background: #fffdd2; clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%); }
+.tf-node-banner__sky i:nth-child(1) { top: 16%; left: 15%; }.tf-node-banner__sky i:nth-child(2) { top: 28%; right: 18%; transform: scale(.7); }.tf-node-banner__sky i:nth-child(3) { top: 12%; right: 40%; transform: scale(.45); }
+.tf-node-banner__land { position: absolute; inset: auto 0 0; height: 52%; background: linear-gradient(to bottom, #f8df7c 0 10%, #99dd58 10% 47%, #54b64b 47% 100%); clip-path: polygon(0 53%, 10% 46%, 20% 39%, 33% 33%, 49% 39%, 61% 27%, 74% 35%, 87% 27%, 100% 37%, 100% 100%, 0 100%); }
+.tf-node-banner.is-boss .tf-node-banner__land { filter: hue-rotate(70deg) saturate(.8); }
+.tf-node-banner__hill { position: absolute; bottom: 5%; width: 22%; height: 38%; border-radius: 50% 50% 0 0; background: #48a74a; }
+.tf-node-banner__hill:nth-child(1) { left: 7%; }.tf-node-banner__hill:nth-child(2) { left: 46%; height: 48%; }.tf-node-banner__hill:nth-child(3) { right: 3%; }
+.tf-node-banner__figure { position: absolute; z-index: 2; left: 50%; bottom: 17px; display: flex; align-items: flex-end; gap: clamp(20px, 5vw, 60px); transform: translateX(-50%); }
+.tf-node-banner__figure .tf-adventure-avatar-art { width: 110px; height: 120px; filter: drop-shadow(4px 6px 0 rgb(34 31 49 / .3)); }
+.tf-node-banner__figure .tf-adventure-avatar-art__sprite > .tf-adventure-pixel { width: 100px; height: 115px; }
+.tf-node-banner__figure .tf-adventure-avatar-art__fox { width: 40px; height: 40px; }
+.tf-node-banner__object { width: 66px; margin-bottom: 5px; filter: drop-shadow(3px 4px 0 rgb(34 31 49 / .35)); }
+.tf-node-banner__object .tf-adventure-pixel { display: block; width: 100%; height: auto; }
+.tf-node-banner__caption { position: absolute; z-index: 3; left: 14px; top: 14px; display: grid; gap: 2px; padding: 8px 13px; border: 2px solid #221f31; border-radius: 10px; background: #fffef9; box-shadow: 2px 3px 0 #221f31; font-size: 13px; font-weight: 850; }
+.tf-node-banner__caption strong { font-size: 18px; }
+.tf-node-brief { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin: 18px 0 14px; padding: 14px 18px; border: 2px solid #221f31; border-radius: 18px; background: #fffef9; box-shadow: 3px 4px 0 #221f31; }
+.tf-node-brief > div { flex: 1 1 320px; min-width: 0; }.tf-node-brief h3 { margin: 7px 0 5px; font-size: clamp(20px, 2.5vw, 28px); letter-spacing: -.035em; }.tf-node-brief p { margin: 0; line-height: 1.5; }
+.tf-node-brief__status { display: inline-flex; padding: 3px 10px; border: 2px solid #221f31; border-radius: 999px; background: #ffda50; font-size: 12px; font-weight: 900; }.tf-node-brief__status.is-locked { background: #ded8e8; }.tf-node-brief__status.is-completed { background: #9af0af; }
+.tf-node-guidance { display: flex; align-items: center; gap: 16px; padding: 16px; border: 2px solid #221f31; border-radius: 16px; background: #e9e2ff; }.tf-node-guidance .tf-adventure-pixel { flex: 0 0 54px; width: 54px; height: 54px; }.tf-node-guidance p { margin: 4px 0 0; }
+.tf-node-quest-link { display: inline-flex; align-items: center; min-height: 44px; margin: 8px 0 12px; padding: 8px 14px; border: 2px solid #221f31; border-radius: 12px; background: #e9e2ff; box-shadow: 2px 3px 0 #221f31; color: #221f31; font-weight: 900; text-decoration: none; }
+.tf-adventure-dialog .tf-lesson-card__reward { padding: 12px 14px; border-left: 4px solid #9862ff; border-radius: 9px; background: #f1eafd; color: #393248; font-size: 13px; }
+.tf-adventure-dialog .tf-lesson-card__state { background: #fff3bb; border: 2px solid #221f31; border-radius: 11px; padding: 10px 12px; }
+.tf-adventure-dialog .tf-theory { padding: 18px; border: 2px solid #221f31; border-radius: 16px; background: #fffef9; }
+.tf-adventure-dialog .tf-theory-test, .tf-adventure-dialog .tf-theory-result { border-color: #221f31; }
+.tf-adventure-dialog__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top-width: 2px; }.tf-adventure-dialog__foot span { color: #4b425c; font-size: 12px; font-weight: 800; }
+
+/* Кнопки карты, вкладок, навыков и закрытия диалога получают общий hover/active. */
+.tf-student-adventure :is(.tf-adventure-tabs button, .tf-adventure-summary button, .tf-adventure-dialog__foot button, .tf-adventure-skill-grid button, .tf-adventure-dialog__head button, .tf-adventure-map__controls button) {
+  transition: transform .18s ease, background .2s ease, box-shadow .2s ease;
+}
+.tf-student-adventure :is(.tf-adventure-tabs button, .tf-adventure-summary button, .tf-adventure-dialog__foot button, .tf-adventure-skill-grid button, .tf-adventure-dialog__head button, .tf-adventure-map__controls button):hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+.tf-student-adventure :is(.tf-adventure-tabs button, .tf-adventure-summary button, .tf-adventure-dialog__foot button, .tf-adventure-skill-grid button, .tf-adventure-dialog__head button, .tf-adventure-map__controls button):active:not(:disabled) {
+  transform: translateY(2px);
+}
+@media (max-width: 600px) {
+  .tf-adventure-dialog { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .tf-adventure-dialog__body { max-height: calc(100dvh - 155px); }
+  .tf-node-banner { min-height: 190px; }.tf-node-banner__figure .tf-adventure-avatar-art { width: 82px; height: 90px; }.tf-node-banner__figure .tf-adventure-avatar-art__sprite > .tf-adventure-pixel { width: 78px; height: 85px; }.tf-node-banner__object { width: 52px; }
+  .tf-node-banner__caption { left: 9px; top: 9px; padding: 5px 8px; font-size: 11px; }.tf-node-banner__caption strong { font-size: 14px; }
+  .tf-adventure-dialog__foot span { display: none; }
+}

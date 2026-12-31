@@ -35,6 +35,20 @@ async function fill(route, body, status = 200) {
   await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 }
 
+async function checkAuth(width, height) {
+  const context = await browser.newContext({ viewport: { width, height } });
+  const page = await context.newPage();
+  await page.goto(`${base}/login`);
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  const contentWidth = await page.locator(".tf-cloud-auth__content").evaluate((node) => node.getBoundingClientRect().width);
+  if (contentWidth < Math.min(width - 48, 300)) throw new Error(`Auth form too narrow at ${width}px: ${contentWidth}`);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) throw new Error(`Auth overflow at ${width}px`);
+  await page.screenshot({ path: resolve(shots, `login-${width}.png`), fullPage: true });
+  const axe = await new AxeBuilder({ page }).analyze();
+  if (axe.violations.length) throw new Error(`Auth axe at ${width}: ${axe.violations.map((item) => item.id).join(", ")}`);
+  await context.close();
+}
+
 async function checkScreens(width, height) {
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
@@ -59,8 +73,8 @@ async function checkScreens(width, height) {
   await page.getByRole("button", { name: /Ключи и переменные/ }).first().waitFor();
   await page.getByRole("button", { name: /Ключи и переменные/ }).first().click();
   await page.getByText("Посчитай ключи в рюкзаке", { exact: false }).first().waitFor();
-  const headColor = await page.locator(".tf-page-head").evaluate((node) => getComputedStyle(node).backgroundColor);
-  if (headColor !== "rgb(43, 35, 80)") throw new Error(`Page head not themed: ${headColor}`);
+  const headStyle = await page.locator(".tf-page-head").evaluate((node) => ({ background: getComputedStyle(node).backgroundImage, border: getComputedStyle(node).borderColor }));
+  if (!headStyle.background.includes("linear-gradient") || headStyle.border !== "rgb(34, 31, 49)") throw new Error(`Page head not themed: ${JSON.stringify(headStyle)}`);
   const result = { width, screens: {} };
   for (const [name, url, heading, ready] of [
     ["homework", "/app/student/homework", "Домашние задания", /Ключи и переменные/],
@@ -178,6 +192,8 @@ async function checkLayerPreview() {
 }
 
 try {
+  await checkAuth(1440, 1000);
+  await checkAuth(390, 844);
   const results = [await checkScreens(1440, 1000), await checkScreens(390, 844), await checkPurchaseSurvivesReload(), await checkLayerPreview()];
   console.log(JSON.stringify(results));
 } finally {

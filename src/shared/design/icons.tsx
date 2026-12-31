@@ -18,7 +18,11 @@ export type IconName =
   | "search"
   | "arrowLeft"
   | "trophy"
-  | "flame";
+  | "flame"
+  | "map"
+  | "sparkles"
+  | "clipboard"
+  | "bag";
 
 const paths: Record<IconName, ReactNode> = {
   today: (
@@ -102,6 +106,10 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   flame: <path d="M12 3c1 4-4 5.5-4 10a4 4 0 0 0 8 0c0-2-1-3-1-4 2 1 3 3 3 6a6 6 0 0 1-12 0c0-5 5-7 6-12z" />,
+  map: <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z" /><path d="M9 3v15M15 6v15" /></>,
+  sparkles: <><path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5z" /><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z" /></>,
+  clipboard: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M8 11l2 2 5-5M8 17h8" /></>,
+  bag: <><path d="M5 8h14l1 13H4z" /><path d="M8 8V6a4 4 0 0 1 8 0v2" /><path d="M9 12h.01M15 12h.01" /></>,
 };
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {

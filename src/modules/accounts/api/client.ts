@@ -241,6 +241,7 @@ export const cloudApi = {
   revokeSession: (sessionId: string) => request<{ ok: true }>("/auth/sessions/revoke", { method: "POST", body: { sessionId } }),
   logoutAll: () => request<{ ok: true }>("/auth/logout-all", { method: "POST", body: {} }),
   listCourses: () => request<{courses: CloudCourse[]}>("/courses"),
+  importCourseTemplate: (template:"unity-adventure"|"python-foundations"|"roblox-studio",key:string) => request<{course:CloudCourse;nodes:CloudCourseNode[];reused:boolean}>(`/courses/templates/${template}`,{method:"POST",headers:{"x-idempotency-key":key}}),
   listCourseStudents: (courseId:string) => request<{students:Array<{id:string;name:string;view:CloudStudentCourseView}>}>(`/courses/${encodeURIComponent(courseId)}/students`),
   createCourse: (input: {title:string;description?:string;isActive?:boolean}, key: string) => request<{course: CloudCourse}>("/courses",{method:"POST",body:input,headers:{"x-idempotency-key":key}}),
   getCourse: (id:string) => request<{course: CloudCourse; nodes: CloudCourseNode[]}>(`/courses/${encodeURIComponent(id)}`),
@@ -344,7 +345,7 @@ export const cloudApi = {
   adjustCharge: (chargeId: string, input: { newAmount: number; expectedAmountKopecks: number; reason: string }, key: string) =>
     request<{ adjustment: CloudChargeAdjustment; summary: CloudFinanceSummary }>(`/finance/charges/${encodeURIComponent(chargeId)}/adjustments`, { method: "POST", body: input, headers: { "x-idempotency-key": key } }),
   getStudentRewards: (studentId: string) => request<{ student: {id:string;name:string}; balance: CloudRewardBalance; transactions: CloudRewardTransaction[]; achievements: CloudRewardAchievement[]; attendance: Array<{occurrenceId:string;status:string;note:string;updatedAt:string;title:string;startsAt:string}>; scope: {currencies:string;homework:string;boss:string} }>(`/learning/students/${encodeURIComponent(studentId)}/rewards`),
-  getMyRewards: () => request<{ balance: CloudRewardBalance; transactions: CloudRewardTransaction[]; achievements: CloudRewardAchievement[] }>("/me/rewards"),
+  getMyRewards: () => request<{ balance: CloudRewardBalance; streakDays: number; transactions: CloudRewardTransaction[]; achievements: CloudRewardAchievement[] }>("/me/rewards"),
   listAttendance: (occurrenceId: string) => request<{ occurrence: {id:string;title:string;status:string}; participants: Array<{studentId:string;studentName:string;status:CloudAttendanceStatus|null;note:string;updatedAt:string|null}> }>(`/learning/occurrences/${encodeURIComponent(occurrenceId)}/attendance`),
   setAttendance: (occurrenceId: string, studentId: string, input: {status:CloudAttendanceStatus;note?:string}, key: string) => request<{ attendance: {occurrenceId:string;studentId:string;status:CloudAttendanceStatus;note:string;updatedAt:string} }>(`/learning/occurrences/${encodeURIComponent(occurrenceId)}/attendance/${encodeURIComponent(studentId)}`, { method: "PUT", body: input, headers: { "x-idempotency-key": key } }),
   awardLesson: (occurrenceId: string, studentId: string, tier: "low"|"standard"|"high", key: string) => request<{ balance: CloudRewardBalance; newlyUnlocked: CloudRewardAchievement[]; replayed: boolean }>(`/learning/occurrences/${encodeURIComponent(occurrenceId)}/award/${encodeURIComponent(studentId)}`, { method: "POST", body: { tier }, headers: { "x-idempotency-key": key } }),
@@ -507,7 +508,7 @@ export function cloudErrorMessage(error: unknown, fallback: string): string {
     case "EMAIL_IN_USE":
       return "Этот адрес уже используется другим аккаунтом. Укажите другую почту или обратитесь к преподавателю.";
     case "NETWORK_ERROR":
-      return "Сервер недоступен. Проверьте соединение и повторите — данные формы сохранены.";
+      return "Не удалось связаться с приложением. Проверьте соединение и повторите попытку.";
     case "VALIDATION_ERROR":
       return error.message && /[А-Яа-яЁё]/.test(error.message)
         ? `Проверьте заполнение полей: ${error.message}`
@@ -531,11 +532,11 @@ export function cloudErrorMessage(error: unknown, fallback: string): string {
       return error.message || "Запись не найдена или уже недоступна.";
     // Теория и мини-тест (STAGE55_THEORY_API)
     case "THEORY_TEST_REQUIRED":
-      return "Сначала пройдите обязательный мини-тест по теории предыдущего узла.";
+      return "Сначала пройдите обязательный мини-тест по теории предыдущей темы.";
     case "THEORY_NOT_FOUND":
-      return "Теория для этого узла пока не опубликована преподавателем.";
+      return "Теория для этой темы пока не подготовлена преподавателем.";
     case "THEORY_NOT_PUBLISHED":
-      return "Материал сейчас не опубликован: начать тест нельзя. Историю попыток можно посмотреть ниже.";
+      return "Материал сейчас недоступен: начать тест нельзя. Историю попыток можно посмотреть ниже.";
     case "THEORY_INVALID":
       return "Материал теории ещё не настроен преподавателем. Попробуйте позже.";
     case "ATTEMPT_FINISHED":
@@ -553,9 +554,9 @@ export function cloudErrorMessage(error: unknown, fallback: string): string {
     case "BLOCK_NOT_FOUND":
       return "Блок теории не найден. Обновите страницу.";
     case "NODE_LOCKED":
-      return error.message || "Узел заблокирован: сначала пройдите предыдущие узлы.";
+      return "Тема пока закрыта: сначала пройдите предыдущие темы.";
     case "NODE_COMPLETED":
-      return "Узел уже завершён.";
+      return "Тема уже завершена.";
     case "COURSE_NOT_ASSIGNED":
       return error.message || "Курс ещё не назначен ученику.";
     default:
