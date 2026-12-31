@@ -10,7 +10,8 @@
 }
 .tf-adventure-tabs button[aria-pressed="true"], .tf-adventure-summary button { background: var(--tf-ad-yellow); box-shadow: 3px 3px 0 var(--tf-ad-ink); }
 .tf-adventure-map { position: relative; overflow: hidden; min-height: 470px; border: 2px solid var(--tf-ad-ink); border-radius: 24px; background: #27b7d9; box-shadow: 5px 6px 0 var(--tf-ad-ink); }
-.tf-adventure-map__viewport { height: min(58vw, 520px); min-height: 460px; overflow: hidden; touch-action: none; cursor: grab; }
+.tf-adventure-map::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 70px rgb(22 83 126 / .2); }
+.tf-adventure-map__viewport { height: clamp(440px, 56vw, 620px); min-height: 440px; overflow: hidden; touch-action: none; cursor: grab; }
 .tf-adventure-map__viewport:active { cursor: grabbing; }
 .tf-adventure-map__world { position: relative; transform-origin: 0 0; }
 .tf-adventure-map__canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; image-rendering: pixelated; }
@@ -25,13 +26,18 @@
 .tf-adventure-point { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 48px; min-height: 44px; padding: 0; transform: translate(-50%, -50%); border: 0; background: transparent; color: var(--tf-ad-ink); font: inherit; cursor: pointer; }
 .tf-adventure-point__building { display: none; }
 .tf-adventure-point__mark { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid #221f31; border-radius: 50%; background: #b3b0c1; box-shadow: 2px 3px 0 #221f31; font-size: 18px; font-weight: 900; line-height: 1; transition: transform .16s ease; }
+.tf-adventure-point.is-practice .tf-adventure-point__mark { border-radius: 12px; }
+.tf-adventure-point.is-checkpoint .tf-adventure-point__mark { border-radius: 10px 10px 50% 50%; }
+.tf-adventure-point.is-boss .tf-adventure-point__mark { border-radius: 12px 12px 50% 50%; }
 .tf-adventure-point:hover .tf-adventure-point__mark { transform: translateY(-2px); }
 .tf-adventure-point__mark .tf-adventure-point__lock { display: block; width: 23px; height: 23px; }
 .tf-adventure-point.is-available .tf-adventure-point__mark { background: var(--tf-ad-yellow); }
 .tf-adventure-point.is-in_progress .tf-adventure-point__mark { background: var(--tf-ad-yellow); animation: tf-adventure-pulse 1.8s ease-in-out infinite; }
 .tf-adventure-point.is-completed .tf-adventure-point__mark { background: #50e797; }
 @keyframes tf-adventure-pulse { 0%, 100% { box-shadow: 2px 3px 0 #221f31, 0 0 0 0 rgb(255 218 80 / .65); } 50% { box-shadow: 2px 3px 0 #221f31, 0 0 0 8px rgb(255 218 80 / 0); } }
-.tf-adventure-point__title { max-width: 180px; margin-top: 8px; padding: 4px 10px; border: 2px solid #221f31; border-radius: 10px; background: #fffef9; box-shadow: 2px 3px 0 #221f31; font-size: 15px; font-weight: 850; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.tf-adventure-point__title { display: grid; gap: 2px; width: min(172px, 18vw); margin-top: 8px; padding: 6px 9px; border: 2px solid #221f31; border-radius: 10px; background: #fffef9; box-shadow: 2px 3px 0 #221f31; font-size: 14px; font-weight: 850; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.tf-adventure-point__title small { color: #665a78; font-size: 10px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.tf-adventure-point__title strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .tf-adventure-point.is-in_progress .tf-adventure-point__title { background: var(--tf-ad-yellow); }
 .tf-adventure-point.is-completed .tf-adventure-point__title { background: #f2fff6; }
 .tf-adventure-point.is-locked .tf-adventure-point__title { background: #f1eef6; color: #5d5872; }
@@ -41,6 +47,12 @@
 .tf-adventure-hero .tf-adventure-avatar-art { min-width: 90px; min-height: 72px; }
 .tf-adventure-hero .tf-adventure-pixel:first-child { width: 72px; height: 72px; }
 .tf-adventure-hero .tf-adventure-avatar-art__fox { width: 31px; height: 31px; margin-left: -10px; }
+.tf-adventure-map__legend { position: absolute; z-index: 5; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 7px; max-width: min(620px, calc(100% - 24px)); padding: 8px 10px; border: 2px solid #221f31; border-radius: 12px; background: rgb(255 254 249 / .92); box-shadow: 3px 4px 0 rgb(34 31 49 / .7); color: #332b43; font-size: 11px; font-weight: 850; backdrop-filter: blur(5px); }
+.tf-adventure-map__legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tf-adventure-map__legend i { width: 10px; height: 10px; border: 2px solid #221f31; border-radius: 50%; background: #b3b0c1; }
+.tf-adventure-map__legend i.is-current { background: var(--tf-ad-yellow); }
+.tf-adventure-map__legend i.is-open { background: #fffef9; }
+.tf-adventure-map__legend i.is-done { background: #50e797; }
 .tf-adventure-map__controls { position: absolute; z-index: 5; right: 12px; bottom: 12px; display: flex; align-items: center; border: 2px solid #221f31; border-radius: 11px; background: #fffef9; box-shadow: 3px 4px 0 #221f31; }
 .tf-adventure-map__controls button { min-width: 44px; min-height: 44px; padding: 4px 8px; border: 0; background: transparent; color: #221f31; font: inherit; font-weight: 850; cursor: pointer; }
 .tf-adventure-map__controls button:disabled { opacity: .4; cursor: default; }
@@ -83,9 +95,16 @@
   .tf-adventure-course__head h1 { font-size: 30px; }
   .tf-adventure-course__head p:last-child { font-size: 15px; }
   .tf-adventure-map__viewport { height: min(62dvh, 500px); min-height: 395px; }
+  .tf-adventure-map__legend { right: 12px; font-size: 10px; }
+  .tf-adventure-point__title { width: 142px; font-size: 12px; }
+  .tf-adventure-point__title small { font-size: 9px; }
   .tf-adventure-summary, .tf-adventure-home-extra { grid-template-columns: 1fr; }
   .tf-adventure-dialog { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; box-shadow: none; }
   .tf-adventure-dialog__body { max-height: calc(100dvh - 160px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-adventure-map * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
 
 /* Окно точки маршрута продолжает мир карты и сохраняет серверные действия. */

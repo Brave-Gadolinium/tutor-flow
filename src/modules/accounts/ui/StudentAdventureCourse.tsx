@@ -29,12 +29,15 @@ function AdventureScene({ map, onSelect, selectedId, equipped }: { map: ReturnTy
   const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
   const walkTimer = useRef<number | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [viewportWidth, setViewportWidth] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [overlay, setOverlay] = useState<AdventureLandscapeOverlay>({ sparkles: [], boats: [] });
   const focus = map.points.find((point) => point.node.id === map.focusId) ?? null;
   const lastFocus = useRef<string | null>(map.focusId);
   const [hero, setHero] = useState<{ x: number; y: number } | null>(focus ? { x: focus.x, y: focus.y } : null);
   const [walking, setWalking] = useState(false);
+  const fitScale = viewportWidth > map.width ? viewportWidth / map.width : 1;
+  const renderScale = zoom * fitScale;
   useEffect(() => { if (canvasRef.current) setOverlay(drawAdventureLandscape(canvasRef.current, map)); }, [map]);
   useEffect(() => {
     const previous = lastFocus.current;
@@ -62,14 +65,22 @@ function AdventureScene({ map, onSelect, selectedId, equipped }: { map: ReturnTy
     const minY = Math.min(0, box.clientHeight - map.height * scale);
     return { x: Math.max(minX, Math.min(0, x)), y: Math.max(minY, Math.min(0, y)) };
   }, [map.height, map.width]);
-  const center = useCallback((scale = zoom) => {
+  const center = useCallback((nextZoom = zoom) => {
     const target = map.points.find((point) => point.node.id === map.focusId);
     const box = viewportRef.current;
     if (!box || !target) return;
+    const scale = nextZoom * Math.max(1, box.clientWidth / map.width);
     setOffset(clampOffset(box.clientWidth / 2 - target.x * scale, box.clientHeight * (box.clientWidth <= 600 ? .32 : .5) - target.y * scale, scale));
   }, [clampOffset, map, zoom]);
-  useEffect(() => { center(); }, [map.focusId, map.width, map.height]);
-  useEffect(() => { const box = viewportRef.current; if (!box) return; const observer = new ResizeObserver(() => center()); observer.observe(box); return () => observer.disconnect(); }, [center]);
+  useEffect(() => { center(); }, [center, map.focusId, map.width, map.height, viewportWidth]);
+  useEffect(() => {
+    const box = viewportRef.current;
+    if (!box) return;
+    const observer = new ResizeObserver(() => setViewportWidth(box.clientWidth));
+    setViewportWidth(box.clientWidth);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
   const changeZoom = (next: number) => { setZoom(next); center(next); };
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest("button, a")) return;
@@ -80,24 +91,29 @@ function AdventureScene({ map, onSelect, selectedId, equipped }: { map: ReturnTy
     if (!drag.current || selectedId) return;
     const dx = event.clientX - drag.current.x, dy = event.clientY - drag.current.y;
     if (Math.abs(dx) + Math.abs(dy) > 5) drag.current.moved = true;
-    if (drag.current.moved) setOffset(clampOffset(drag.current.left + dx, drag.current.top + dy, zoom));
+    if (drag.current.moved) setOffset(clampOffset(drag.current.left + dx, drag.current.top + dy, renderScale));
   };
   const stopDrag = () => { drag.current = null; };
-  return <div className="tf-adventure-map" aria-label="Карта курса">
+  return <div className="tf-adventure-map" aria-label="Карта курса. Перемещай карту и открывай точки маршрута">
     <div ref={viewportRef} className="tf-adventure-map__viewport" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
-      <div className="tf-adventure-map__world" style={{ width: map.width, height: map.height, transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})` }}>
+      <div className="tf-adventure-map__world" style={{ width: map.width, height: map.height, transform: `translate(${offset.x}px, ${offset.y}px) scale(${renderScale})` }}>
         <canvas ref={canvasRef} className="tf-adventure-map__canvas" aria-hidden="true" />
         <div className="tf-adventure-map__decor" aria-hidden="true">
           {overlay.sparkles.map((sparkle, index) => <i key={`sparkle-${index}`} className="tf-adventure-sparkle" style={{ left: sparkle.x, top: sparkle.y, width: sparkle.size, height: sparkle.size, animationDelay: `${sparkle.delay}s` }} />)}
           {overlay.boats.map((boat, index) => <span key={`boat-${index}`} className={`tf-adventure-boat${boat.flip ? " is-flipped" : ""}`} style={{ left: boat.x, top: boat.y }}><span className="tf-adventure-boat__sprite" style={{ animationDelay: `${boat.delay}s` }}><StudentPixelArt name="boat" /></span></span>)}
         </div>
-        {map.points.map(({ node, x, y, status }) => <button key={node.id} type="button" data-node-id={node.id} className={`tf-adventure-point is-${status} is-${node.kind}`} style={{ left: x, top: y }} onClick={() => onSelect(node.id)} aria-label={`${node.title}. ${statusLabel[status]}. ${kindLabel[node.kind]}`}>
+        {map.points.map(({ node, x, y, status }) => <button key={node.id} type="button" data-node-id={node.id} className={`tf-adventure-point is-${status} is-${node.kind}`} style={{ left: x, top: y }} onClick={() => onSelect(node.id)} aria-label={`Шаг ${node.position}. ${node.title}. ${statusLabel[status]}. ${kindLabel[node.kind]}`} title={node.title}>
           <span className="tf-adventure-point__building" aria-hidden="true"><span /></span>
           <span className="tf-adventure-point__mark" aria-hidden="true">{status === "completed" ? "✓" : status === "locked" ? <StudentPixelArt name="lock" className="tf-adventure-point__lock" /> : "▶"}</span>
-          <span className="tf-adventure-point__title">{node.title}</span>
+          <span className="tf-adventure-point__title"><small>Шаг {node.position}</small><strong>{node.title}</strong></span>
         </button>)}
         {hero ? <div className={`tf-adventure-hero${walking ? " is-walking" : ""}`} style={{ left: hero.x, top: hero.y }} aria-hidden="true"><StudentAvatarArt equipped={equipped} companion /></div> : null}
       </div>
+    </div>
+    <div className="tf-adventure-map__legend" aria-label="Обозначения карты">
+      <span><i className="is-current" />Текущий шаг</span>
+      <span><i className="is-open" />Можно открыть</span>
+      <span><i className="is-done" />Пройдено</span>
     </div>
     <div className="tf-adventure-map__controls" aria-label="Управление картой">
       <button type="button" onClick={() => changeZoom(Math.max(.65, +(zoom - .2).toFixed(2)))} disabled={zoom <= .65} aria-label="Уменьшить карту">−</button>

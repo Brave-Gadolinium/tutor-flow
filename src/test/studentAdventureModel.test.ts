@@ -45,21 +45,14 @@ describe("student adventure map", () => {
     expect(coords(reStatused)).toEqual(original);
   });
 
-  it("does not move existing islands when a new non-colliding node is inserted first", () => {
+  it("lays out the course in a deterministic serpentine route", () => {
     const nodes = Array.from({ length: 6 }, (_, index) => node(`n${index}`, index + 1, "available"));
-    const before = buildAdventureMap(view(nodes));
-    const usedSlots = new Set(before.points.map((point) => Math.round(slotOf(point.x, point.y))));
-    let freshId = "fresh";
-    for (let attempt = 0; attempt < 200; attempt++) {
-      const candidate = `fresh-${attempt}`;
-      if (!usedSlots.has(adventureSlot(candidate))) { freshId = candidate; break; }
-    }
-    expect(usedSlots.has(adventureSlot(freshId))).toBe(false);
-    const after = buildAdventureMap(view([node(freshId, 0, "available"), ...nodes.map((item) => ({ ...item, position: item.position + 1 }))]));
-    for (const point of before.points) {
-      const moved = after.points.find((candidate) => candidate.node.id === point.node.id);
-      expect(moved && { x: moved.x, y: moved.y }).toEqual({ x: point.x, y: point.y });
-    }
+    const map = buildAdventureMap(view(nodes));
+    expect(map.points.map((point) => point.node.id)).toEqual(nodes.map((item) => item.id));
+    expect(map.points.map((point) => `${point.x},${point.y}`)).toEqual([
+      "100,150", "288,174", "476,150", "664,174", "852,150", "1040,174",
+    ]);
+    expect(new Set(map.points.map((point) => `${point.x},${point.y}`)).size).toBe(nodes.length);
   });
 
   it("does not focus a locked or foreign node from a link", () => {

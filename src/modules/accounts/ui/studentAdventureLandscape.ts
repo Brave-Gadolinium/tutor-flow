@@ -208,38 +208,49 @@ export function drawAdventureLandscape(canvas: HTMLCanvasElement, map: Adventure
     }
   }
 
-  // 6. Дорожки и мостики по реальным зависимостям курса.
+  // 6. Главная дорожка идёт в порядке занятий. Зависимости ниже добавляют ответвления.
   const byId = new Map(map.points.map((point) => [point.node.id, point]));
+  const orderedPoints = [...map.points].sort((a, b) => a.node.position - b.node.position || a.node.id.localeCompare(b.node.id));
+  const mainLinks = new Set<string>();
+  const drawLink = (source: AdventurePoint, target: AdventurePoint, mainRoute: boolean) => {
+    const sx = source.x / 2, sy = source.y / 2 + 7, tx = target.x / 2, ty = target.y / 2 + 7;
+    const dx = tx - sx, dy = ty - sy, length = Math.hypot(dx, dy);
+    if (length < 1) return;
+    const bend = mainRoute ? ((hashText(source.node.id + ">" + target.node.id) % 5) - 2) * 2.4 : ((hashText(source.node.id + ">" + target.node.id) % 13) - 6) * 2.1;
+    const mx = (sx + tx) / 2 - (dy / length) * bend, my = (sy + ty) / 2 + (dx / length) * bend + 6;
+    const steps = Math.max(4, Math.ceil(length * 1.7));
+    const points: [number, number, boolean][] = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, a = (1 - t) * (1 - t), bq = 2 * (1 - t) * t, d = t * t;
+      const x = Math.round(a * sx + bq * mx + d * tx), y = Math.round(a * sy + bq * my + d * ty);
+      if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue;
+      points.push([x, y, coast[y * W + x] < 13]);
+    }
+    const active = source.status !== "locked" && target.status !== "locked";
+    c.fillStyle = mainRoute ? (active ? "#67413a" : "#92776d") : (active ? "#805149" : "#a58c80");
+    for (const [x, y] of points) c.fillRect(x - (mainRoute ? 2 : 1), y - (mainRoute ? 2 : 1), mainRoute ? 5 : 3, mainRoute ? 5 : 3);
+    for (let i = 0; i < points.length; i++) {
+      const [x, y, bridge] = points[i];
+      if (mainRoute) c.fillStyle = active ? (bridge ? (i % 9 < 2 ? "#743b32" : "#f6a552") : "#ffdf89") : (bridge ? "#bfa18c" : "#e8c79e");
+      else c.fillStyle = active ? (bridge ? "#d79e55" : "#f4d28d") : "#d3bca7";
+      c.fillRect(x - (mainRoute ? 1 : 0), y - (mainRoute ? 1 : 0), mainRoute ? 3 : 2, mainRoute ? 3 : 2);
+    }
+    if (mainRoute && active) {
+      c.fillStyle = "#fff3c4";
+      for (let i = 2; i < points.length; i += 9) { const [x, y] = points[i]; c.fillRect(x, y - 1, 2, 2); }
+    }
+  };
+  for (let index = 1; index < orderedPoints.length; index++) {
+    const source = orderedPoints[index - 1], target = orderedPoints[index];
+    mainLinks.add(`${source.node.id}>${target.node.id}`);
+    drawLink(source, target, true);
+  }
   for (const target of map.points) {
     for (const prerequisiteId of target.node.prerequisiteNodeIds) {
       const source = byId.get(prerequisiteId);
       if (!source) continue;
-      const sx = source.x / 2, sy = source.y / 2 + 7, tx = target.x / 2, ty = target.y / 2 + 7;
-      const dx = tx - sx, dy = ty - sy, length = Math.hypot(dx, dy);
-      if (length < 1) continue;
-      const bend = ((hashText(source.node.id + ">" + target.node.id) % 13) - 6) * 2.1;
-      const mx = (sx + tx) / 2 - (dy / length) * bend, my = (sy + ty) / 2 + (dx / length) * bend + 6;
-      const steps = Math.max(4, Math.ceil(length * 1.7));
-      const points: [number, number, boolean][] = [];
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps, a = (1 - t) * (1 - t), bq = 2 * (1 - t) * t, d = t * t;
-        const x = Math.round(a * sx + bq * mx + d * tx), y = Math.round(a * sy + bq * my + d * ty);
-        if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue;
-        points.push([x, y, coast[y * W + x] < 13]);
-      }
-      const active = target.status !== "locked";
-      c.fillStyle = active ? "#6b3a35" : "#8d5b4b";
-      for (const [x, y, bridge] of points) c.fillRect(x - 2, y - 2, 5, bridge ? 5 : 5);
-      for (let i = 0; i < points.length; i++) {
-        const [x, y, bridge] = points[i];
-        if (active) c.fillStyle = bridge ? (i % 9 < 2 ? "#743b32" : "#f6a552") : "#ffdf89";
-        else c.fillStyle = bridge ? (i % 9 < 2 ? "#7b4b3d" : "#d3ab86") : "#e8c79e";
-        c.fillRect(x - 1, y - 1, 3, 3);
-      }
-      if (active) {
-        c.fillStyle = "#fff3c4";
-        for (let i = 2; i < points.length; i += 9) { const [x, y] = points[i]; c.fillRect(x, y - 1, 2, 2); }
-      }
+      if (mainLinks.has(`${source.node.id}>${target.node.id}`)) continue;
+      drawLink(source, target, false);
     }
   }
 
