@@ -24,6 +24,9 @@ npm run backend:bootstrap-teacher
 PORT=3001 npm run backend:start          # отдельный терминал
 npm run build
 VITE_API_PROXY_TARGET='http://127.0.0.1:3001' npm run preview -- --host 127.0.0.1 --port 5183 --strictPort
+npm run typecheck
+npm run bundle:check
+npm run smoke:api
 ```
 
 Откройте <http://127.0.0.1:5183/login>. Корень `/` перенаправляет на вход, старые адреса вида `/students`, `/calendar`, `/student` возвращают страницу 404. Преподаватель создаёт ученика и выдаёт одноразовое приглашение; ученик открывает ссылку `/join?token=…` в отдельном приватном окне и задаёт пароль.
@@ -36,6 +39,9 @@ VITE_API_PROXY_TARGET='http://127.0.0.1:3001' npm run preview -- --host 127.0.0.
 npm test                 # активные unit-тесты: 7 файлов, 24 теста
 npm run backend:build    # компиляция backend
 npm run build            # tsc -b и production-сборка нового интерфейса в dist/
+npm run typecheck        # проверка frontend и backend
+npm run bundle:check     # контроль размера production-бандла
+npm run smoke:api        # smoke-проверка API
 ```
 
 Браузерные сценарии — отдельные Node-скрипты Playwright против собранного приложения и поднятого API на синтетической БД. Для проверки оболочки после очистки: `scripts/stage59-clean-shell-smoke.mjs`; теория и мини-тест: `scripts/stage55-browser-e2e.mjs` (Chromium, Firefox, WebKit); банк вопросов: `scripts/stage58-question-bank-browser-e2e.mjs` (Chromium). Параметры запуска и результаты — в [CLEANUP_LEGACY_UI.md](docs/rewrite/CLEANUP_LEGACY_UI.md).
@@ -54,3 +60,5 @@ Production-домен **https://tutor-flow-omega.vercel.app** опубликов
 - [CLEANUP_LEGACY_UI.md](docs/rewrite/CLEANUP_LEGACY_UI.md) — что удалено, что осталось, результаты проверок.
 - [STAGE55_THEORY_API.md](docs/rewrite/STAGE55_THEORY_API.md), [STAGE57_QUESTION_BANK_API.md](docs/rewrite/STAGE57_QUESTION_BANK_API.md), [STAGE58_QUESTION_BANK_UI.md](docs/rewrite/STAGE58_QUESTION_BANK_UI.md) — контракты теории и банка вопросов.
 - [ACCEPTANCE_REPORT.md](docs/rewrite/ACCEPTANCE_REPORT.md), [PARITY.md](docs/rewrite/PARITY.md) и остальные `STAGE*.md` — история серверных модулей и приёмки; не текущий статус.
+- [Production release acceptance](docs/production/15-release-acceptance.md) — чеклист выпуска.
+- [Backup and recovery](docs/production/14-backup-recovery.md) — резервное копирование и восстановление.

@@ -172,6 +172,12 @@
   margin-top: 2px;
 }
 
+.tf-cloud-form > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .tf-cloud-form .tf-btn:disabled {
   opacity: 0.65;
 }

@@ -11,13 +11,17 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "bundle:check": "node scripts/check-bundle-size.mjs",
     "preview": "vite preview",
+    "typecheck": "tsc -b && npm run backend:build",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "backend:build": "tsc -p backend/tsconfig.json",
     "backend:start": "tsx backend/src/server.ts",
     "db:migrate": "tsx backend/src/db/migrate.ts",
-    "backend:bootstrap-teacher": "tsx backend/src/cli/bootstrapTeacher.ts"
+    "backend:bootstrap-teacher": "tsx backend/src/cli/bootstrapTeacher.ts",
+    "smoke:api": "node scripts/smoke-api.mjs"
   },
   "dependencies": {
     "date-fns": "^4.1.0",
